@@ -402,16 +402,16 @@ class WeeklyGroupsTest(unittest.TestCase):
 
     def test_launchd_plists_contract(self):
         expected_prog = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py'
-        for path, label, subcmd, hour, minute in (
-            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 17, 45),
-            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15),
+        for path, label, subcmd, hour, minute, alarm in (
+            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 14, 0, 18000),
+            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15, 5400),
         ):
             doc = plistlib.loads(path.read_bytes())
             self.assertEqual(doc['Label'], label)
             self.assertFalse(doc['RunAtLoad'])
             self.assertEqual(doc['Umask'], 0o077)
             pa = doc['ProgramArguments']
-            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', 'alarm 5400; exec @ARGV', '--'])
+            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV', '--'])
             self.assertIn(expected_prog, pa)
             self.assertIn(subcmd, pa)
             self.assertNotIn('open', pa)
@@ -636,7 +636,9 @@ class WeeklyGroupsTest(unittest.TestCase):
                     self.assertEqual([p.name for p in sub_groups_fail.iterdir() if not p.name.startswith('.') and p.name != 'receipts'], [])
                     alerts = [json.loads(l) for l in sub_alerts.read_text(encoding='utf-8').splitlines() if l.strip()]
                     self.assertEqual(len(alerts), 1)
-                    self.assertIn('人工補跑', alerts[0]['body'])
+                    self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+                    self.assertTrue(alerts[0]['body'].startswith('【測試】'), alerts[0])
+                    self.assertNotIn('人工補跑', alerts[0]['body'])
                     self.assertIn('不拿前一天頂替', alerts[0]['body'])
                 finally:
                     self.tmp_sub.cleanup()
@@ -963,16 +965,32 @@ class WeeklyGroupsTest(unittest.TestCase):
         stamps = [line.split(' ')[0].split('T')[1][:8] for line in r.stdout.strip().splitlines()]
         self.assertEqual(stamps, ['17:45:00', '17:55:00', '18:05:00', '18:15:00', '18:25:00', '18:35:00', '18:45:00'])
         self.assertEqual(len(self.read_alerts()), 1)
-        self.assertIn('--confirmed-last-day', self.read_alerts()[0]['body'])
+        self.assertTrue(self.read_alerts()[0]['title'].startswith('【測試】'))
+        self.assertNotIn('人工補跑', self.read_alerts()[0]['body'])
 
-        # Work exceeding deadline stops after attempt 1
+        # Work exceeding deadline without a prior --final-round runs exactly one catch-up final round
         self.brain_state.unlink(missing_ok=True)
         r_over = self.run_cli(
             'list', '--day', '2027-01-08', '--now', '2027-01-08T17:45:00+08:00',
             '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '3700',
         )
         self.assertEqual(r_over.returncode, 1)
-        self.assertEqual(len(r_over.stdout.strip().splitlines()), 1)
+        over_lines = r_over.stdout.strip().splitlines()
+        self.assertEqual(len(over_lines), 2, over_lines)
+        self.assertTrue(any('attempt=2 ' in l for l in over_lines), over_lines)
+        self.assertFalse(any('attempt=3 ' in l for l in over_lines), over_lines)
+
+        # Alarm budget too low (< 120s left after 60s buffer) stops without launching attempt 2
+        self.brain_state.unlink(missing_ok=True)
+        r_budget = self.run_cli(
+            'list', '--day', '2027-01-08', '--now', '2027-01-08T17:45:00+08:00',
+            '--clock-step-sec', '600', '--retry-interval-sec', '0',
+            '--sim-work-sec', '3700', '--alarm-budget-sec', '3800',
+        )
+        self.assertEqual(r_budget.returncode, 1)
+        self.assertIn('ALARM_BUDGET_EXHAUSTED', r_budget.stdout)
+        self.assertEqual(len(r_budget.stdout.strip().splitlines()), 2)
+        self.assertEqual(json.loads(self.brain_state.read_text(encoding='utf-8'))['calls'], 1)
 
     def test_m3_shared_lock_grade_waits_for_list_release(self):
         self._write_list_pair('EP86', '2026-12-31', prev_day='2026-12-24')
@@ -1055,7 +1073,15 @@ class WeeklyGroupsTest(unittest.TestCase):
         self.assertEqual(r_hint.returncode, 1)
         self.assertIn('alert=logged', r_hint.stdout)
         self.assertNotIn('人工補跑', r_hint.stdout)
-        self.assertIn('--confirmed-last-day', self.read_alerts()[-1]['body'])
+        self.assertTrue(self.read_alerts()[-1]['title'].startswith('【測試】'))
+        self.assertNotIn('人工補跑', self.read_alerts()[-1]['body'])
+        # Formal manual_rerun_hint still emits --confirmed-last-day
+        formal_args = wg_mod.build_parser().parse_args([
+            'list', '--registry', str(self.registry), '--finmind-env-file', str(self.env_file),
+            '--groups-dir', str(self.groups_dir), '--day', '2027-01-08',
+        ])
+        self.assertFalse(wg_mod._is_test_run(formal_args))
+        self.assertIn('--confirmed-last-day', wg_mod.manual_rerun_hint(formal_args, '2027-01-08', typhoon_hint=True))
 
     def test_b2_no_undefined_globals_static_check(self):
         import builtins
@@ -1166,8 +1192,8 @@ class WeeklyGroupsTest(unittest.TestCase):
         )
         self.assertEqual(r_l.returncode, 1)
         hint_l = self.read_alerts()[-1]['body']
-        self.assertIn('--day 2027-01-07', hint_l)
-        self.assertIn('--confirmed-last-day', hint_l)
+        self.assertTrue(hint_l.startswith('【測試】'), hint_l)
+        self.assertNotIn('人工補跑', hint_l)
 
         # m4 (manual --day 2027-02-01 run on 2/4 and 2/5): real clock date differs in alert body
         self._write_list_pair('EP91', '2027-01-29', prev_day='2027-01-22')
@@ -1251,16 +1277,39 @@ class WeeklyGroupsTest(unittest.TestCase):
         )
         self.assertEqual(r_sp_l.returncode, 1)
         body_sp_l = self.read_alerts()[-1]['body']
-        self.assertNotIn('<', body_sp_l)
-        self.assertNotIn('>', body_sp_l)
-        self.assertIn('把 YYYY-MM-DD 換成實際最後交易日', body_sp_l)
-        cmd_l = body_sp_l.split('人工補跑：', 1)[1].split('（', 1)[0]
+        self.assertTrue(body_sp_l.startswith('【測試】'), body_sp_l)
+        self.assertNotIn('人工補跑', body_sp_l)
+        # Formal manual_rerun_hint quotes space paths, uses YYYY-MM-DD (no angle brackets), and preserves flags
+        formal_sp = wg_mod.build_parser().parse_args([
+            'list', '--groups-dir', str(sp_groups), '--registry', str(self.registry),
+            '--finmind-env-file', str(sp_env), '--day', '2027-01-08',
+        ])
+        self.assertFalse(wg_mod._is_test_run(formal_sp))
+        hint_sp = wg_mod.manual_rerun_hint(formal_sp, '2027-01-08', typhoon_hint=True)
+        self.assertNotIn('<', hint_sp)
+        self.assertNotIn('>', hint_sp)
+        self.assertIn('把 YYYY-MM-DD 換成實際最後交易日', hint_sp)
+        cmd_l = hint_sp.split('人工補跑：', 1)[1].split('（', 1)[0]
         parsed_l = wg_mod.build_parser().parse_args(shlex.split(cmd_l)[3:])
         self.assertEqual(parsed_l.cmd, 'list')
         self.assertEqual(parsed_l.day, 'YYYY-MM-DD')
         self.assertTrue(parsed_l.confirmed_last_day)
         self.assertEqual(parsed_l.groups_dir, sp_groups)
         self.assertEqual(parsed_l.finmind_env_file, sp_env)
+
+    def test_inbox_folder_override_and_validation(self):
+        alt_id = 'fakealtinbox123456'
+        self.drive_state.files[alt_id] = {'id': alt_id, 'name': alt_id, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
+        r_bad = self.run_cli('list', '--day', '2026-12-31', '--now', '2026-12-31T14:00:00+08:00', '--inbox-folder', 'bad!')
+        self.assertEqual(r_bad.returncode, 1)
+        self.assertIn('INVALID_INBOX_FOLDER', r_bad.stdout)
+        self.assertEqual(self.drive_state.uploads, 0)
+
+        r_ok = self.run_cli('list', '--day', '2026-12-31', '--now', '2026-12-31T14:00:00+08:00', '--inbox-folder', alt_id)
+        self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+        self.assertEqual(self.drive_state.children_names(), [])
+        alt_children = sorted(v['name'] for v in self.drive_state.files.values() if alt_id in v.get('parents', []))
+        self.assertEqual(alt_children, ['族群名單-EP86-2026-12-31.json', '族群名單-EP86-2026-12-31.md'])
 
 
 if __name__ == '__main__':

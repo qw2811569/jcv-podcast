@@ -34,9 +34,13 @@ TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_GROUPS_DIR = Path('/Volumes/JCV-Projects/runtime/strategy-brain/groups')
 DEFAULT_HOLIDAY_DIR = TOOLS_DIR / 'lib' / 'twse-holiday-schedule'
 DEFAULT_BRAIN_SCRIPT = TOOLS_DIR / 'strategy-brain/jcv_brain.py'
+DEFAULT_LIST_SCRIPT = TOOLS_DIR / 'weekly_groups_official.py'
 UPLOADER_SCRIPT = TOOLS_DIR / 'lib/drive_api_uploader.py'
 SEND_OPS_ALERT_SCRIPT = TOOLS_DIR / 'send-ops-alert.mjs'
 FIRST_LIVE_GRADE_DAY = '2027-01-08'
+DEFAULT_ALARM_BUDGET_SEC = 18000.0
+ALARM_BUFFER_SEC = 60.0
+MIN_SUBPROC_BUDGET_SEC = 120.0
 NODE = 'node'
 LOCK_NAME = '.weekly-groups.lock'
 STALE_TMP_PREFIXES = ('.tmp-groups-', '.tmp-upload-', '.tmp-grade-')
@@ -44,13 +48,38 @@ SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
 LIST_NAME_RE = re.compile(r'^族群名單-(EP[1-9]\d*)-(\d{4}-\d{2}-\d{2})\.json$')
 TOKEN_LINE_RE = re.compile(r'^\s*(?:export\s+)?FINMIND_TOKEN\s*=\s*(.*?)\s*$')
 TRANSIENT_UPLOAD_ERRORS = frozenset({'DRIVE_READ_FAILED', 'TOKEN_REFRESH_TRANSPORT'})
+FORMAL_LIST_ARGS = frozenset({
+    'cmd', 'groups_dir', 'registry', 'finmind_env_file', 'holiday_dir',
+    'day', 'confirmed_last_day', 'deadline', 'retry_interval_sec', 'notification_root',
+})
 _MODULES = {}
 
 
 class SafeError(Exception):
-    def __init__(self, code, message, *, retryable=False):
+    def __init__(self, code, message, *, retryable=False, missing_ref=None):
         super().__init__(message)
-        self.code, self.message, self.retryable = code, message, retryable
+        self.code, self.message, self.retryable, self.missing_ref = code, message, retryable, missing_ref
+
+
+def _extract_missing_ref(stderr_val, stdout_val=''):
+    txt = '\n'.join(v.decode('utf-8', 'replace') if isinstance(v, bytes) else (v or '') for v in (stderr_val, stdout_val))
+    matches = re.findall(r'(\d+)\s*檔沒有參考價', txt)
+    return int(matches[-1]) if matches else None
+
+
+def _is_test_run(args):
+    if getattr(args, 'cmd', None) != 'list':
+        return False
+    defaults = vars(build_parser().parse_args(['list', '--registry', str(args.registry), '--finmind-env-file', str(args.finmind_env_file)]))
+    return any(v != defaults.get(k) for k, v in vars(args).items() if k not in FORMAL_LIST_ARGS)
+
+
+def _alert(args, title, body, hint='', token=''):
+    if _is_test_run(args):
+        title, body = f'【測試】{title}', f'【測試】{body}'
+    elif hint:
+        body = f'{body}{hint}'
+    return send_ops_alert(title, body, notification_root=args.notification_root, alert_log=args.alert_log, secret=token)
 
 
 def _load(key, rel):
@@ -65,6 +94,7 @@ def _load(key, rel):
 def _ambush(): return _load('wg_ambush', 'build-ambush-data.py')
 def _drive_cycle(): return _load('wg_drive_cycle', 'drive-cycle.py')
 def _formal_reader(): return _load('wg_formal_reader', 'lib/drive-session/formal-reader.py')
+def _uploader(): return _load('wg_uploader', 'lib/drive_api_uploader.py')
 def _sha256(data): return hashlib.sha256(data).hexdigest()
 
 
@@ -394,14 +424,27 @@ def manual_rerun_hint(args, base_str, *, typhoon_hint=False, prev_day=None):
     return f'人工補跑：{shlex.join(parts)}{note}'
 
 
-def run_brain(brain_script, cmd_args, token, tmp_home, clock):
+def _subproc_timeout(clock, alarm_budget_sec, max_sec):
+    elapsed = max(0.0, (clock.now() - clock.start).total_seconds())
+    remaining = alarm_budget_sec - elapsed - ALARM_BUFFER_SEC
+    if remaining < MIN_SUBPROC_BUDGET_SEC:
+        raise SafeError('ALARM_BUDGET_EXHAUSTED', '剩餘執行時間不足，停止啟動子程式')
+    return min(float(max_sec), remaining)
+
+
+def run_brain(brain_script, cmd_args, token, tmp_home, clock, *, timeout_sec=600):
     env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'TZ': 'Asia/Taipei',
            'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'HOME': str(tmp_home), 'FINMIND_TOKEN': token}
     try:
         return subprocess.run([sys.executable, '-I', str(brain_script), *cmd_args],
-                              capture_output=True, text=True, timeout=600, env=env, check=False)
-    except subprocess.TimeoutExpired:
-        raise SafeError('BRAIN_TIMEOUT', '子程式逾時', retryable=True) from None
+                              capture_output=True, text=True, timeout=timeout_sec, env=env, check=False)
+    except subprocess.TimeoutExpired as err:
+        raise SafeError(
+            'BRAIN_TIMEOUT',
+            '子程式逾時',
+            retryable=True,
+            missing_ref=_extract_missing_ref(err.stderr, err.stdout),
+        ) from None
     except OSError:
         raise SafeError('BRAIN_LAUNCH_ERROR', '子程式無法啟動') from None
     finally:
@@ -434,8 +477,10 @@ def _install_pair(tmp_json, tmp_md, dest_json, dest_md):
     _fsync_dir(dest_json.parent)
 
 
-def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=None, credentials=None, token=''):
-    inbox_id = _drive_cycle().INBOX_FOLDER
+def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=None, credentials=None, inbox_folder=None, token='', timeout_sec=300):
+    if inbox_folder is not None and not _uploader().ID_RE.fullmatch(inbox_folder):
+        raise SafeError('INVALID_INBOX_FOLDER', '無效的上傳資料夾代碼')
+    inbox_id = inbox_folder or _drive_cycle().INBOX_FOLDER
     receipts_dir = Path(groups_dir) / 'receipts'
     ensure_private_dir(receipts_dir)
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -459,7 +504,7 @@ def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=
             cmd += ['--credentials', str(credentials)]
         env = {k: v for k, v in os.environ.items() if k != 'FINMIND_TOKEN'}
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, check=False)
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec, env=env, check=False)
         except subprocess.TimeoutExpired:
             raise SafeError('UPLOAD_TIMEOUT', 'Drive 上傳逾時，需讀回確認') from None
         except OSError:
@@ -548,9 +593,8 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
-def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, token=''):
-    res = send_ops_alert(title, body, notification_root=args.notification_root,
-                         alert_log=args.alert_log, secret=token)
+def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')
 
@@ -565,10 +609,12 @@ def cmd_list(args, clock, run_date):
     deadline_dt = parse_deadline(run_date, args.deadline or '18:45')
     token = read_finmind_token(args.finmind_env_file)
     groups_dir = Path(args.groups_dir)
-    attempt = 0
+    attempt, ran_final_round = 0, False
     while True:
         attempt += 1
-        attempt_ts, ep = clock.now_iso(), '-'
+        attempt_ts, ep, missing_ref = clock.now_iso(), '-', 0
+        is_final_round = clock.now() >= deadline_dt
+        ran_final_round = ran_final_round or is_final_round
         try:
             with acquire_lock(groups_dir) as acquired:
                 if not acquired:
@@ -592,9 +638,18 @@ def cmd_list(args, clock, run_date):
                         raise SafeError('LIST_FILE_MISSING', '名單 Markdown 不可為捷徑')
                     tmp_dir = Path(tempfile.mkdtemp(prefix='.tmp-groups-', dir=str(groups_dir)))
                     try:
-                        proc = run_brain(args.brain_script,
-                                         ['groups', '--day', base_str, '--ep', ep, '--out', str(tmp_dir)],
-                                         token, tmp_dir, clock)
+                        child_args = ['groups', '--day', base_str, '--ep', ep, '--out', str(tmp_dir)]
+                        if args.official_base:
+                            child_args += ['--official-base', args.official_base]
+                        if args.finmind_base:
+                            child_args += ['--finmind-base', args.finmind_base]
+                        if is_final_round:
+                            child_args.append('--final-round')
+                        brain_timeout = _subproc_timeout(clock, args.alarm_budget_sec, 600)
+                        proc = run_brain(args.brain_script, child_args, token, tmp_dir, clock, timeout_sec=brain_timeout)
+                        found_ref = _extract_missing_ref(proc.stderr, proc.stdout)
+                        if found_ref is not None:
+                            missing_ref = found_ref
                         if proc.returncode != 0:
                             raise _classify_brain_error('list', (proc.stdout or '') + '\n' + (proc.stderr or ''))
                         tmp_json = tmp_dir / f'族群名單-{ep}-{base_str}.json'
@@ -604,22 +659,42 @@ def cmd_list(args, clock, run_date):
                     finally:
                         shutil.rmtree(str(tmp_dir), ignore_errors=True)
                     local_state = 'GENERATED'
+                    if missing_ref > 0:
+                        res = _alert(
+                            args, '每週族群名單已產出（含缺參考價剔除）',
+                            f'{ep}（執行 {clock.now().date().isoformat()}，基準 {base_str}）已產出，缺參考價剔除 {missing_ref} 檔。',
+                            token=token,
+                        )
+                        log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
+                                  result='GENERATED', extra=f'missing_ref={missing_ref} alert={_alert_code(res)}')
+                upload_timeout = _subproc_timeout(clock, args.alarm_budget_sec, 300)
                 ops = upload_groups_pair(json_path, md_path, groups_dir, ep, base_str,
-                                         api_base=args.drive_api_base, credentials=args.drive_credentials, token=token)
+                                         api_base=args.drive_api_base, credentials=args.drive_credentials,
+                                         inbox_folder=args.inbox_folder, token=token, timeout_sec=upload_timeout)
+                extra = f'local={local_state} drive={",".join(ops)}'
+                if missing_ref > 0:
+                    extra += f' missing_ref={missing_ref}'
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
-                          result='DONE', extra=f'local={local_state} drive={",".join(ops)}')
+                          result='DONE', extra=extra)
                 return 0
         except SafeError as err:
+            if err.missing_ref is not None:
+                missing_ref = err.missing_ref
             if err.retryable and clock.now() < deadline_dt:
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
                 if clock.wait_next(deadline_dt, args.retry_interval_sec, args.clock_step_sec):
                     continue
+            if clock.now() >= deadline_dt and not ran_final_round and err.code != 'ALARM_BUDGET_EXHAUSTED':
+                log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
+                continue
             exec_day = clock.now().date().isoformat()
             hint = manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
             note = '（不拿前一天頂替）' if err.retryable else ''
+            ref_note = f'（缺參考價剔除 {missing_ref} 檔）' if missing_ref > 0 else ''
             _emit_alert_and_log(attempt_ts, args, ep=ep, day_str=base_str, attempt=attempt, code=err.code,
                                 title='每週族群名單未產出',
-                                body=f'{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}。{hint}', token=token)
+                                body=f'{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。',
+                                hint=hint, token=token)
             return 1
 
 
@@ -737,12 +812,18 @@ def build_parser():
         p.add_argument('--notification-root', type=Path, default=None)
         p.add_argument('--clock-step-sec', type=float, default=0.0, help=argparse.SUPPRESS)
         p.add_argument('--sim-work-sec', type=float, default=0.0, help=argparse.SUPPRESS)
-        p.add_argument('--brain-script', type=Path, default=DEFAULT_BRAIN_SCRIPT, help=argparse.SUPPRESS)
+        p.add_argument('--brain-script', type=Path,
+                       default=DEFAULT_LIST_SCRIPT if name == 'list' else DEFAULT_BRAIN_SCRIPT,
+                       help=argparse.SUPPRESS)
         p.add_argument('--drive-api-base', default=None, help=argparse.SUPPRESS)
         p.add_argument('--drive-credentials', type=Path, default=None, help=argparse.SUPPRESS)
         p.add_argument('--alert-log', type=Path, default=None, help=argparse.SUPPRESS)
         if name == 'list':
             p.add_argument('--registry', type=Path, required=True)
+            p.add_argument('--official-base', default=None)
+            p.add_argument('--inbox-folder', default=None)
+            p.add_argument('--finmind-base', default=None, help=argparse.SUPPRESS)
+            p.add_argument('--alarm-budget-sec', type=float, default=DEFAULT_ALARM_BUDGET_SEC, help=argparse.SUPPRESS)
         else:
             p.add_argument('--list-day', default=None)
     return parser
@@ -764,7 +845,7 @@ def main(argv=None):
         hint = manual_rerun_hint(args, day_label) if re.fullmatch(r'\d{4}-\d{2}-\d{2}', day_label) else ''
         _emit_alert_and_log(dt.datetime.now(TAIPEI).isoformat(timespec='seconds'), args, ep='-', day_str=day_label,
                             attempt=None, code=err.code, title=title,
-                            body=f'執行 {exec_day}（{day_label}）{err.message}。{hint}'.strip())
+                            body=f'執行 {exec_day}（{day_label}）{err.message}。', hint=hint)
         return 1
     except Exception as exc:
         code = f'UNEXPECTED_{type(exc).__name__}'
