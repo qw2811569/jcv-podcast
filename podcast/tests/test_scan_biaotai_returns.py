@@ -307,6 +307,24 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 self.assertIn("9999", tpex, name)
                 self.assertIn("9998", tpex, name)
 
+    def test_same_day_duplicate_common_stock_rows_fall_back_to_branch3(self) -> None:
+        ledger_events = {"9998": [{"date": "2026-08-03", "cash": 2.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}]}
+        dup_cases = [
+            ("exdailyq_identical", [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}], _exdailyq_body([_exdailyq_row(day="115/08/10", code="9999", cash="2.5"), _exdailyq_row(day="115/08/10", code="9999", cash="2.50")]), True),
+            ("exdailyq_split_cash_stock", [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}], _exdailyq_body([_exdailyq_row(day="115/08/10", code="9999", cash="2.5"), _exdailyq_row(day="115/08/10", code="9999", stock_per_k="100")]), True),
+            ("prepost_dup_covering_start", [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150724", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}, {"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150724", "CashDividend": "2.50", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}], AssertionError("must not call exDailyQ"), False),
+            ("prepost_dup_after_start", [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}, {"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "0", "StockDividendRatio": "0.1", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}], AssertionError("must not call exDailyQ"), False),
+        ]
+        for name, prepost, ex_resp, expect_ex_call in dup_cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as td:
+                _, tpex, cov, fetcher = self._run_fetch(Path(td), prepost, ex_resp, ledger_events=ledger_events)
+                self.assertEqual(any(n == self.EX_CACHE for _, n in fetcher.calls), expect_ex_call, name)
+                self.assertIs(cov["tpex_covers_window"], False, name)
+                self.assertEqual(cov["tpex_source"], "TPEx tpex_exright_prepost+ledger_unverified", name)
+                self.assertIn("多列事件", cov["tpex_exdailyq_error"], name)
+                self.assertNotIn(self.EX_CACHE, fetcher.sources, name)
+                self.assertIn("9998", tpex, name)
+
     def test_branch3_end_to_end_main_finishes_with_unknown_tpex_status(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as td:

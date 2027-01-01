@@ -362,4 +362,61 @@ test('新格式 prepost 不得用帳本補涵蓋；live 本身涵蓋整段才通
   assert.equal(passed.status, 0, `${passed.stdout}${passed.stderr}`)
   assert.match(passed.stdout, /live raw 2 列、SHA 已驗；覆蓋/u)
   assert.match(passed.stdout, /PASS:/u)
+
+  // Major：新格式當天表只要求最早日 <= 起點，最後交易日沒有事件也應通過
+  const earliestOnlyPrepost = [
+    { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+  ]
+  const noEndEvent = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: earliestOnlyPrepost,
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.equal(noEndEvent.status, 0, `${noEndEvent.stdout}${noEndEvent.stderr}`)
+  assert.match(noEndEvent.stdout, /PASS:/u)
+})
+
+test('同表同日普通股出現多列事件（重複或分列）必失敗', async () => {
+  const dupExDaily = run(await exDailyQFixture({
+    exBody: {
+      stat: 'ok',
+      date: '20260727~20260728',
+      tables: [{
+        title: '',
+        totalCount: 2,
+        fields: EXDAILYQ_FIELDS,
+        data: [
+          exDailyQRow({ date: '115/07/28', code: '9998', cash: '2.5' }),
+          exDailyQRow({ date: '115/07/28', code: '9998', cash: '2.50' }),
+        ],
+      }],
+    },
+    nodes: [{ ...node('9998', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-28(Tue)', cash: 2.5 }] }), name: '假股乙' }],
+  }))
+  assert.notEqual(dupExDaily.status, 0, `${dupExDaily.stdout}${dupExDaily.stderr}`)
+  assert.match(`${dupExDaily.stdout}${dupExDaily.stderr}`, /多列事件/u)
+
+  const dupPrepostInExMode = run(await exDailyQFixture({
+    exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] },
+    tpexBody: [
+      { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9999', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+      { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9999', CashDividend: '0', StockDividendRatio: '0.1', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    ],
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.notEqual(dupPrepostInExMode.status, 0, `${dupPrepostInExMode.stdout}${dupPrepostInExMode.stderr}`)
+  assert.match(`${dupPrepostInExMode.stdout}${dupPrepostInExMode.stderr}`, /多列事件/u)
+
+  const dupPrepostMode = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: [
+      { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9999', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+      { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9999', CashDividend: '2.50', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    ],
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.notEqual(dupPrepostMode.status, 0, `${dupPrepostMode.stdout}${dupPrepostMode.stderr}`)
+  assert.match(`${dupPrepostMode.stdout}${dupPrepostMode.stderr}`, /多列事件/u)
 })

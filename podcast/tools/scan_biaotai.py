@@ -3122,7 +3122,10 @@ def parse_tpex_exdailyq_actions(body: Any, action_start: date, week_end: date) -
             skipped.append({"stock_id": code, "reason": "INVALID_TPEX_EXDAILYQ_ROW", "detail": str(exc)})
             continue
         if common:
-            events[code].append({"date": date_label(event_day), "cash_dividend": cash, "stock_dividend_ratio": stock_ratio, "subscription_ratio": sub_ratio, "subscription_price": sub_price, "source": label})
+            label_day = date_label(event_day)
+            if any(ev["date"] == label_day for ev in events[code]):
+                raise DataAbort(f"{label} 普通股 {code} 在 {event_day} 出現多列事件，視為不可信")
+            events[code].append({"date": label_day, "cash_dividend": cash, "stock_dividend_ratio": stock_ratio, "subscription_ratio": sub_ratio, "subscription_price": sub_price, "source": label})
     if len(skipped) == len(data):
         raise DataAbort(f"{label} 全部 {len(data)} 列都無法解析，不能當成沒有上櫃除權息")
     return dict(events), skipped
@@ -3263,12 +3266,17 @@ def fetch_corporate_actions(
 
     tpex_exdailyq_skipped: list[dict[str, str]] = []
     tpex_exdailyq_error: str | None = None
-    # 單一來源：prepost 涵蓋整段就直接用；不夠早改問 exDailyQ；exDailyQ 失敗才退回 prepost+帳本且涵蓋寫 false。
-    if live_from is not None and live_from <= action_start.isoformat():
-        tpex_events = dict(_prepost_events())
+    known_prepost = _prepost_events()
+    prepost_dup = next(
+        (f"{c}（{evs[i]['date']}）" for c, evs in known_prepost.items() for i in range(len(evs)) if any(o["date"] == evs[i]["date"] for o in evs[:i])),
+        None,
+    )
+    # 單一來源：prepost 無同日多列且涵蓋起點就直接用；不夠早改問 exDailyQ；任一不可信或失敗才退回 prepost+帳本且涵蓋寫 false。
+    if prepost_dup is None and live_from is not None and live_from <= action_start.isoformat():
+        tpex_events = dict(known_prepost)
         tpex_source, tpex_covers_window, effective_from = "TPEx tpex_exright_prepost", True, live_from
     else:
-        exdailyq_cache, known_prepost = f"tpex_exdailyq_{compact(action_start)}_{compact(week_end)}.json", _prepost_events()
+        exdailyq_cache = f"tpex_exdailyq_{compact(action_start)}_{compact(week_end)}.json"
 
         def _validate_exdailyq(body: Any) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, str]]]:
             parsed, skipped = parse_tpex_exdailyq_actions(body, action_start, week_end)
@@ -3279,6 +3287,8 @@ def fetch_corporate_actions(
             return parsed, skipped
 
         try:
+            if prepost_dup is not None:
+                raise DataAbort(f"TPEx tpex_exright_prepost 普通股 {prepost_dup} 同日出現多列事件，視為不可信")
             exdailyq_body = fetcher.json("TPEx exDailyQ", _tpex_exdailyq_url(action_start, week_end), exdailyq_cache, validator=_validate_exdailyq, refetch_invalid_cache=True)
             tpex_events, tpex_exdailyq_skipped = _validate_exdailyq(exdailyq_body)
             tpex_source, tpex_covers_window, effective_from = "TPEx exDailyQ", True, action_start.isoformat()

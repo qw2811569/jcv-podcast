@@ -239,6 +239,7 @@ function loadTpexLiveCalendar(calendar) {
   if (!Array.isArray(rows)) throw new Error('TPEx tpex_exright_prepost root 必須是 array')
 
   const sourceDates = []
+  const seenCommon = new Set()
   let rowCount = 0
   for (const [index, row] of rows.entries()) {
     const date = rocCompactToIso(row?.ExRrightsExDividendDate)
@@ -246,6 +247,11 @@ function loadTpexLiveCalendar(calendar) {
     sourceDates.push(date)
     const stockId = String(row?.SecuritiesCompanyCode ?? '').trim()
     if (!/^\d{4}$/u.test(stockId) || date < winStart || date > winEnd) continue
+    if (/^[1-9]\d{3}$/u.test(stockId)) {
+      const key = `${stockId}:${date}`
+      if (seenCommon.has(key)) throw new Error(`TPEx tpex_exright_prepost 普通股 ${stockId} 在 ${weekdayDate(date)} 出現多列事件，視為不可信`)
+      seenCommon.add(key)
+    }
     const cash = parseOfficialNumber(row.CashDividend, { table: 'TPEx tpex_exright_prepost', field: 'CashDividend' })
     const stockRatio = parseOfficialNumber(row.StockDividendRatio, { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' })
     const subRatio = parseOfficialNumber(row.SubscriptionRatioToNewSharesIssued, { table: 'TPEx tpex_exright_prepost', field: 'SubscriptionRatioToNewSharesIssued' })
@@ -283,7 +289,12 @@ function loadTpexExDailyQCalendar(calendar) {
   const body = readJson(cachePath, 'TPEx exDailyQ raw')
   const stats = { rows: 0 }
   const actions = parseTpexExDailyQActions(body, { start: winStart, end: winEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true })
-  const exDailyKeys = new Set(actions.map((a) => `${a.code}:${a.date}`))
+  const exDailyKeys = new Set()
+  for (const a of actions) {
+    const key = `${a.code}:${a.date}`
+    if (exDailyKeys.has(key)) throw new Error(`TPEx exDailyQ 普通股 ${a.code} 在 ${weekdayDate(a.date)} 出現多列事件，視為不可信`)
+    exDailyKeys.add(key)
+  }
   const prepostCalendar = {}
   loadTpexLiveCalendar(prepostCalendar)
   for (const [code, events] of Object.entries(prepostCalendar)) {
@@ -364,9 +375,9 @@ try {
     calendarSources = { twse, tpexExDailyQ, tpexCoverage: tpexExDailyQ.window }
   } else if (coverage?.tpex_source === 'TPEx tpex_exright_prepost') {
     const tpexLive = loadTpexLiveCalendar(calendar)
-    if (!tpexLive.window || tpexLive.window.from > winStart || tpexLive.window.to < winEnd) {
+    if (!tpexLive.window || tpexLive.window.from > winStart) {
       const actual = tpexLive.window ? `${weekdayDate(tpexLive.window.from)}~${weekdayDate(tpexLive.window.to)}` : 'empty'
-      throw new Error(`TPEx live raw 未蓋滿 ${weekdayDate(winStart)}~${weekdayDate(winEnd)}（新格式不得以帳本補涵蓋）：${actual}`)
+      throw new Error(`TPEx live raw 最早日未涵蓋 ${weekdayDate(winStart)}（新格式不得以帳本補涵蓋）：${actual}`)
     }
     for (const events of Object.values(calendar)) events.sort((a, b) => a[0].localeCompare(b[0]))
     calendarSources = { twse, tpexLive, tpexCoverage: tpexLive.window }
