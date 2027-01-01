@@ -54,8 +54,31 @@ const TPEX_PREPOST_DATASET = 'TPEx tpex_exright_prepost'
 const TPEX_EXDAILYQ_DATASET = 'TPEx exDailyQ'
 const TPEX_ACTION_DATASETS = new Set([TPEX_PREPOST_DATASET, TPEX_EXDAILYQ_DATASET])
 const TPEX_EXDAILYQ_REQUIRED_FIELDS = ['除權息日期', '代號', '現金股利', '每仟股無償配股', '現金增資股數', '現金增資認購價', '原股東認購股數', '按持股比例仟股認購']
-const SOURCE_POLICY = '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx tpex_spendi_history 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。'
-const SOURCE_POLICY_TPEX_EXDAILYQ = SOURCE_POLICY.replace(TPEX_PREPOST_DATASET, TPEX_EXDAILYQ_DATASET)
+const TPEX_SPENDI_DATASET = 'TPEx tpex_spendi_history'
+const TPEX_SPRCHIS_DATASET = 'TPEx sprcHis'
+const TPEX_SPRCHIS_FIELDS = [
+  '編號',
+  '有價證券類別',
+  '有價證券代號',
+  '有價證券名稱',
+  '暫停交易日期',
+  '暫停交易時間',
+  '恢復交易日期',
+  '恢復交易時間',
+]
+const LEGACY_SOURCE_POLICY = '上市收盤走 TWSE MI_INDEX、上櫃走 TPEx dailyQuotes。除權息走 TWSE TWT49U/TWT49UDetail 與 TPEx tpex_exright_prepost；另以 TWSE TWTAUU/TWTB8U、TPEx tpex_spendi_history 的 force-refresh 可綁定回應逐列檢查母體窗內事件，不主張官方發布延遲不存在。全程官方源，沒有把 raw 冒充 total return。'
+const SOURCE_POLICY = LEGACY_SOURCE_POLICY.replace(TPEX_SPENDI_DATASET, TPEX_SPRCHIS_DATASET)
+
+function expectedSourcePolicy(actionDataset, exclusionDataset) {
+  let policy = SOURCE_POLICY
+  if (actionDataset === TPEX_EXDAILYQ_DATASET) {
+    policy = policy.replace(TPEX_PREPOST_DATASET, TPEX_EXDAILYQ_DATASET)
+  }
+  if (exclusionDataset === TPEX_SPENDI_DATASET) {
+    policy = policy.replace(TPEX_SPRCHIS_DATASET, TPEX_SPENDI_DATASET)
+  }
+  return policy
+}
 
 export class RevealScanError extends Error {
   constructor(message) {
@@ -919,47 +942,118 @@ export function twseEventRows(
     .map(({ row }) => row)
 }
 
-export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null, stats = null } = {}) {
-  if (!Array.isArray(json) || json.length === 0) fail('TPEx tpex_spendi_history root 必須是非空 array')
-  if (stats) stats.rows += json.length
+export function tpexSuspensionYears(priceWindow) {
+  parseIsoDate(priceWindow.start, 'TPEx 暫停交易 price start')
+  parseIsoDate(priceWindow.end, 'TPEx 暫停交易 price end')
+  if (priceWindow.start > priceWindow.end) {
+    fail(`TPEx 暫停交易日期窗顛倒：${priceWindow.start} → ${priceWindow.end}`)
+  }
+  const startYear = Number(priceWindow.start.slice(0, 4))
+  const endYear = Number(priceWindow.end.slice(0, 4))
+  /** @type {string[]} */
+  const years = []
+  for (let year = startYear; year <= endYear; year += 1) years.push(String(year))
+  return years
+}
+
+export function tpexSprcHisUrl(year) {
+  const yearText = String(year ?? '').trim()
+  if (!/^\d{4}$/.test(yearText)) fail(`TPEx sprcHis 年份必須是四位西元年：${yearText || '空白'}`)
+  return `https://www.tpex.org.tw/www/zh-tw/bulletin/sprcHis?date=${yearText}&cate=&response=json`
+}
+
+function normalizeSprcHisDate(value) {
+  if (value == null) return ''
+  const text = String(value).trim()
+  return text === '-' ? '' : text
+}
+
+function evaluateTpexSuspensionRows(rawRows, parseRow, codes, priceWindow, { label, source, dashAsEmpty = false, skipped = null, stats = null }) {
+  if (stats) stats.rows += rawRows.length
   const codeSet = new Set(codes)
   let skippedHere = 0
-  const rows = json.filter((row, index) => {
-    for (const key of ['SecuritiesCompanyCode', 'DateOfSuspendedTrading', 'DateOfResumedTrading']) {
-      if (!Object.hasOwn(row ?? {}, key)) fail(`TPEx tpex_spendi_history[${index}] 缺 dataset fingerprint 欄 ${key}`)
-    }
-    const code = String(row?.SecuritiesCompanyCode ?? '').trim()
-    if (!code) fail(`TPEx tpex_spendi_history[${index}] SecuritiesCompanyCode 空白`)
+  const rows = rawRows.filter((rawRow, index) => {
+    const { code, rawSuspended, rawResumed } = parseRow(rawRow, index)
     // B-P1-21：日期照原版逐格判讀（`未定`／`--` 不先轉成空值）；本集標的的壞日期照舊停。
     // A-P1-02 只核可「非本集列的復牌日異常」；停牌日壞掉、兩格全空，不論哪一檔都照原版停。
+    const suspendedText = dashAsEmpty ? normalizeSprcHisDate(rawSuspended) : rawSuspended
+    const resumedText = dashAsEmpty ? normalizeSprcHisDate(rawResumed) : rawResumed
     const isTarget = codeSet.has(code)
-    const suspended = rocToIso(row.DateOfSuspendedTrading)
-    if (row.DateOfSuspendedTrading && !suspended) fail(`TPEx tpex_spendi_history ${code} 停牌日無法解析`)
-    if (suspended) parseIsoDate(suspended, `TPEx tpex_spendi_history ${code} 停牌日`)
+    const suspended = rocToIso(suspendedText)
+    if (suspendedText && !suspended) fail(`${label} ${code} 停牌日無法解析`)
+    if (suspended) parseIsoDate(suspended, `${label} ${code} 停牌日`)
+    /** @type {string | null} */
     let resumed = null
     try {
-      resumed = rocToIso(row.DateOfResumedTrading)
-      if (row.DateOfResumedTrading && !resumed) fail(`TPEx tpex_spendi_history ${code} 復牌日無法解析`)
-      if (resumed) parseIsoDate(resumed, `TPEx tpex_spendi_history ${code} 復牌日`)
+      resumed = rocToIso(resumedText)
+      if (resumedText && !resumed) fail(`${label} ${code} 復牌日無法解析`)
+      if (resumed) parseIsoDate(resumed, `${label} ${code} 復牌日`)
     } catch (error) {
       if (!isTarget && TWSE_SECURITY_ID.test(code) && Array.isArray(skipped)) {
-        skipped.push({ source: 'TPEx tpex_spendi_history', stock_id: code, reason: 'INVALID_TPEX_RESUMPTION_DATE' })
+        skipped.push({ source, stock_id: code, reason: 'INVALID_TPEX_RESUMPTION_DATE' })
         skippedHere += 1
         return false
       }
       throw error
     }
-    if (!suspended && !resumed) fail(`TPEx tpex_spendi_history ${code} 停／復牌日全空`)
+    if (!suspended && !resumed) fail(`${label} ${code} 停／復牌日全空`)
     return isTarget && [suspended, resumed].some((date) => (
       date && date > priceWindow.start && date <= priceWindow.end
     ))
   })
   // 整份來源每一列都壞：不是「零件停復牌」，照原版停。
-  if (skippedHere === json.length) fail(`TPEx tpex_spendi_history 全部 ${json.length} 列復牌日都無法解析，不能當成沒有停復牌`)
+  if (rawRows.length > 0 && skippedHere === rawRows.length) {
+    fail(`${label} 全部 ${rawRows.length} 列復牌日都無法解析，不能當成沒有停復牌`)
+  }
   return rows
 }
 
-async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = null, stats = null }) {
+export function tpexSuspensionRows(json, codes, priceWindow, { skipped = null, stats = null } = {}) {
+  if (!Array.isArray(json) || json.length === 0) fail(`${TPEX_SPENDI_DATASET} root 必須是非空 array`)
+  return evaluateTpexSuspensionRows(json, (row, index) => {
+    for (const key of ['SecuritiesCompanyCode', 'DateOfSuspendedTrading', 'DateOfResumedTrading']) {
+      if (!Object.hasOwn(row ?? {}, key)) fail(`${TPEX_SPENDI_DATASET}[${index}] 缺 dataset fingerprint 欄 ${key}`)
+    }
+    const code = String(row?.SecuritiesCompanyCode ?? '').trim()
+    if (!code) fail(`${TPEX_SPENDI_DATASET}[${index}] SecuritiesCompanyCode 空白`)
+    return { code, rawSuspended: row.DateOfSuspendedTrading, rawResumed: row.DateOfResumedTrading }
+  }, codes, priceWindow, { label: TPEX_SPENDI_DATASET, source: TPEX_SPENDI_DATASET, dashAsEmpty: false, skipped, stats })
+}
+
+export function tpexSprcHisRows(json, expectedYear, codes, priceWindow, { skipped = null, stats = null } = {}) {
+  const year = String(expectedYear ?? '').trim()
+  if (!/^\d{4}$/.test(year)) fail(`${TPEX_SPRCHIS_DATASET} 查詢年份必須是四位西元年：${year || '空白'}`)
+  const label = `${TPEX_SPRCHIS_DATASET} ${year}`
+  if (!json || typeof json !== 'object' || Array.isArray(json)) fail(`${label} root 必須是 object`)
+  const status = String(json.stat ?? '').trim()
+  if (status !== 'ok') fail(`${label} stat=${status || '缺值'} 必須是 ok`)
+  if (String(json.date ?? '').trim() !== year) fail(`${label} date=${json.date ?? '缺值'} 與查詢年份 ${year} 不一致`)
+  if (!Array.isArray(json.tables) || json.tables.length !== 1 || !json.tables[0] || typeof json.tables[0] !== 'object' || Array.isArray(json.tables[0])) {
+    fail(`${label} tables 必須是單一表格`)
+  }
+  const table = json.tables[0]
+  if (String(table.date ?? '').trim() !== year) fail(`${label} tables[0].date=${table.date ?? '缺值'} 與查詢年份 ${year} 不一致`)
+  const { fields, data, totalCount } = table
+  if (!Array.isArray(fields) || fields.length !== TPEX_SPRCHIS_FIELDS.length || fields.some((field, i) => field !== TPEX_SPRCHIS_FIELDS[i])) {
+    fail(`${label} fields 與預期八欄名稱或順序不一致`)
+  }
+  if (!Array.isArray(data)) fail(`${label} data 必須是 array`)
+  if (!Number.isInteger(totalCount) || totalCount !== data.length) {
+    fail(`${label} totalCount=${describeValue(totalCount)} 與資料列數 ${data.length} 不一致`)
+  }
+  if (data.length === 0) return []
+  const codeIndex = colIndex(fields, '有價證券代號')
+  const suspendedIndex = colIndex(fields, '暫停交易日期')
+  const resumedIndex = colIndex(fields, '恢復交易日期')
+  return evaluateTpexSuspensionRows(data, (row, index) => {
+    if (!Array.isArray(row) || row.length !== TPEX_SPRCHIS_FIELDS.length) fail(`${label}[${index}] 欄數必須 exact 等於 8`)
+    const code = String(row[codeIndex] ?? '').trim()
+    if (!code) fail(`${label}[${index}] 有價證券代號 空白`)
+    return { code, rawSuspended: row[suspendedIndex], rawResumed: row[resumedIndex] }
+  }, codes, priceWindow, { label, source: TPEX_SPRCHIS_DATASET, dashAsEmpty: true, skipped, stats })
+}
+
+export async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = null, stats = null }) {
   // 窄窗無事件時 TWSE 只回通用 {stat}，body 本身無法綁定請求範圍。
   // 因此減資／面額變更改抓滾動 12 個月 positive-control window，要求官方
   // 回可綁定日期／action 的 OK body，再在本機只過濾 priceWindow 與目標 codes。
@@ -979,13 +1073,10 @@ async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = n
       dataset: 'TWSE TWTB8U',
       url: `https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=${startYmd}&endDate=${endYmd}&response=json`,
     },
-    {
-      key: 'tpexSuspension',
-      dataset: 'TPEx tpex_spendi_history',
-      url: 'https://www.tpex.org.tw/openapi/v1/tpex_spendi_history',
-    },
   ]
+  /** @type {Record<string, any>} */
   const responses = {}
+  /** @type {Array<{ dataset: string, url: string, raw_sha256: string }>} */
   const sources = []
   for (const descriptor of descriptors) {
     const response = await fetchPinned(fetcher, descriptor.url, `reveal_scan_${descriptor.key}_${startYmd}_${endYmd}`)
@@ -996,7 +1087,14 @@ async function collectExclusionChecks({ priceWindow, codes, fetcher, skipped = n
   const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: skippedList, stats }
   const reductionRows = twseEventRows(responses.twseReduction, 'TWSE TWTAUU', codes, priceWindow, options)
   const parRows = twseEventRows(responses.twsePar, 'TWSE TWTB8U', codes, priceWindow, options)
-  const suspensionRows = tpexSuspensionRows(responses.tpexSuspension, codes, priceWindow, { skipped: skippedList, stats })
+  /** @type {any[]} */
+  const suspensionRows = []
+  for (const year of tpexSuspensionYears(priceWindow)) {
+    const url = tpexSprcHisUrl(year)
+    const response = await fetchPinned(fetcher, url, `reveal_scan_tpexSuspension_${year}`)
+    sources.push({ dataset: TPEX_SPRCHIS_DATASET, url, raw_sha256: response.raw_sha256 })
+    suspensionRows.push(...tpexSprcHisRows(response.json, year, codes, priceWindow, { skipped: skippedList, stats }))
+  }
   const result = {
     twse_reduction_resume_rows: reductionRows.length,
     twse_par_value_resume_rows: parRows.length,
@@ -1066,6 +1164,7 @@ const SOURCE_ENDPOINTS = {
   'TWSE TWTAUU': ['www.twse.com.tw', '/exchangeReport/TWTAUU'],
   'TWSE TWTB8U': ['www.twse.com.tw', '/exchangeReport/TWTB8U'],
   'TPEx tpex_spendi_history': ['www.tpex.org.tw', '/openapi/v1/tpex_spendi_history'],
+  'TPEx sprcHis': ['www.tpex.org.tw', '/www/zh-tw/bulletin/sprcHis'],
 }
 
 function validateOfficialUrl(value, dataset, role, label) {
@@ -1097,6 +1196,12 @@ function validateOfficialUrl(value, dataset, role, label) {
   }
   if (dataset === TPEX_EXDAILYQ_DATASET && parsed.searchParams.get('response') !== 'json') {
     fail(`${label} TPEx exDailyQ response 不符`)
+  }
+  if (dataset === TPEX_SPRCHIS_DATASET) {
+    const keys = [...parsed.searchParams.keys()].sort().join(',')
+    if (keys !== 'cate,date,response' || !/^\d{4}$/.test(parsed.searchParams.get('date') ?? '') || parsed.searchParams.get('cate') !== '' || parsed.searchParams.get('response') !== 'json') {
+      fail(`${label} TPEx sprcHis query 參數不符`)
+    }
   }
   if (dataset.startsWith('TWSE TWT49U') && parsed.searchParams.get('response') !== 'json') {
     fail(`${label} TWSE 除權息 response 不符`)
@@ -1223,26 +1328,46 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
 }
 
 function verifyExclusionRaw(doc, codes, priceWindow, podcastDir) {
-  const sourceByDataset = new Map(doc.meta.corporate_action_exclusion_checks.sources.map((source) => [source.dataset, source]))
+  const sources = doc.meta.corporate_action_exclusion_checks.sources
+  const reductionSource = sources.find((source) => source.dataset === 'TWSE TWTAUU')
+  const parSource = sources.find((source) => source.dataset === 'TWSE TWTB8U')
+  const legacyTpexSources = sources.filter((source) => source.dataset === TPEX_SPENDI_DATASET)
+  const sprcHisSources = sources.filter((source) => source.dataset === TPEX_SPRCHIS_DATASET)
+  if (legacyTpexSources.length > 0 && sprcHisSources.length > 0) {
+    fail('corporate_action_exclusion_checks.sources 不能混用 TPEx tpex_spendi_history 與 TPEx sprcHis')
+  }
   const coverageWindow = exclusionCoverageWindow(priceWindow)
   const options = { responseWindow: coverageWindow, requireBindableBody: true, requireData: false, skipped: [] }
   const reduction = twseEventRows(
-    readPinnedRaw(podcastDir, sourceByDataset.get('TWSE TWTAUU').raw_sha256, 'TWSE TWTAUU'),
+    readPinnedRaw(podcastDir, reductionSource.raw_sha256, 'TWSE TWTAUU'),
     'TWSE TWTAUU', codes, priceWindow, options,
   )
   const par = twseEventRows(
-    readPinnedRaw(podcastDir, sourceByDataset.get('TWSE TWTB8U').raw_sha256, 'TWSE TWTB8U'),
+    readPinnedRaw(podcastDir, parSource.raw_sha256, 'TWSE TWTB8U'),
     'TWSE TWTB8U', codes, priceWindow, options,
   )
-  const suspension = tpexSuspensionRows(
-    readPinnedRaw(podcastDir, sourceByDataset.get('TPEx tpex_spendi_history').raw_sha256, 'TPEx tpex_spendi_history'),
-    codes, priceWindow, { skipped: [] },
-  )
+  let suspensionCount = 0
+  if (legacyTpexSources.length === 1) {
+    suspensionCount = tpexSuspensionRows(
+      readPinnedRaw(podcastDir, legacyTpexSources[0].raw_sha256, TPEX_SPENDI_DATASET),
+      codes, priceWindow, { skipped: [] },
+    ).length
+  } else if (sprcHisSources.length > 0) {
+    for (const source of sprcHisSources) {
+      const year = new URL(source.url).searchParams.get('date') ?? ''
+      suspensionCount += tpexSprcHisRows(
+        readPinnedRaw(podcastDir, source.raw_sha256, `${TPEX_SPRCHIS_DATASET} ${year}`),
+        year, codes, priceWindow, { skipped: [] },
+      ).length
+    }
+  } else {
+    fail('corporate_action_exclusion_checks.sources 缺 TPEx 暫停交易來源')
+  }
   const expected = doc.meta.corporate_action_exclusion_checks
   if (
     reduction.length !== expected.twse_reduction_resume_rows
     || par.length !== expected.twse_par_value_resume_rows
-    || suspension.length !== expected.tpex_target_suspension_rows
+    || suspensionCount !== expected.tpex_target_suspension_rows
   ) fail('corporate action exclusion counts 與 pinned raw 不一致')
 }
 
@@ -1494,9 +1619,16 @@ export function buildRevealScanContract({
     && !lock.mainline_issuance_ref
     && !lock.scoring_population?.source_published_snapshot
     && !lock.scoring_population?.source_episode
-  const sourcePolicy = tpexActionSource?.dataset === TPEX_EXDAILYQ_DATASET
-    ? SOURCE_POLICY_TPEX_EXDAILYQ
-    : SOURCE_POLICY
+  const exclusionList = Array.isArray(exclusionChecks?.sources) ? exclusionChecks.sources : []
+  const hasLegacyExclusion = exclusionList.some((source) => source?.dataset === TPEX_SPENDI_DATASET)
+  const hasSprcHisExclusion = exclusionList.some((source) => source?.dataset === TPEX_SPRCHIS_DATASET)
+  const tpexExclusionDataset = hasLegacyExclusion && !hasSprcHisExclusion
+    ? TPEX_SPENDI_DATASET
+    : TPEX_SPRCHIS_DATASET
+  const sourcePolicy = expectedSourcePolicy(
+    tpexActionSource?.dataset ?? TPEX_PREPOST_DATASET,
+    tpexExclusionDataset,
+  )
   const doc = {
     meta: {
       candidate_source: lock.mainline_issuance_ref
@@ -1525,6 +1657,60 @@ export function buildRevealScanContract({
   }
   validateRevealScanContract(doc, lock)
   return doc
+}
+
+function validateExclusionSources(doc, priceWindow) {
+  const exclusionSources = doc.meta?.corporate_action_exclusion_checks?.sources
+  if (!Array.isArray(exclusionSources) || exclusionSources.length === 0) {
+    fail('corporate_action_exclusion_checks.sources 必須是非空陣列')
+  }
+  const twseCounts = { 'TWSE TWTAUU': 0, 'TWSE TWTB8U': 0 }
+  let legacyTpexCount = 0
+  /** @type {string[]} */
+  const sprcHisYears = []
+  for (const [index, source] of exclusionSources.entries()) {
+    if (!HEX64.test(String(source?.raw_sha256 ?? ''))) {
+      fail(`corporate_action_exclusion_checks.sources[${index}] 缺官方 URL/raw SHA`)
+    }
+    const parsed = validateOfficialUrl(
+      source.url,
+      source.dataset,
+      '排除事件',
+      `corporate_action_exclusion_checks.sources[${index}]`,
+    )
+    if (source.dataset === 'TWSE TWTAUU' || source.dataset === 'TWSE TWTB8U') {
+      if (
+        parsed.searchParams.get('startDate') !== ymd(exclusionCoverageWindow(priceWindow).start)
+        || parsed.searchParams.get('endDate') !== ymd(priceWindow.end)
+        || parsed.searchParams.get('response') !== 'json'
+      ) fail(`corporate_action_exclusion_checks.sources[${index}] 日期／response 與 price_window 不一致`)
+      twseCounts[source.dataset] += 1
+    } else if (source.dataset === TPEX_SPENDI_DATASET) {
+      legacyTpexCount += 1
+    } else if (source.dataset === TPEX_SPRCHIS_DATASET) {
+      sprcHisYears.push(parsed.searchParams.get('date') ?? '')
+    } else {
+      fail('corporate_action_exclusion_checks.sources dataset 集合不符')
+    }
+  }
+  if (twseCounts['TWSE TWTAUU'] !== 1 || twseCounts['TWSE TWTB8U'] !== 1) {
+    fail('corporate_action_exclusion_checks.sources dataset 集合不符')
+  }
+  if (legacyTpexCount > 0 && sprcHisYears.length > 0) {
+    fail('corporate_action_exclusion_checks.sources 不能混用 TPEx tpex_spendi_history 與 TPEx sprcHis')
+  }
+  if (legacyTpexCount > 0) {
+    if (legacyTpexCount !== 1) fail('corporate_action_exclusion_checks.sources dataset 集合不符')
+    return TPEX_SPENDI_DATASET
+  }
+  const expectedYears = tpexSuspensionYears(priceWindow)
+  if (
+    new Set(sprcHisYears).size !== sprcHisYears.length
+    || JSON.stringify([...sprcHisYears].sort()) !== JSON.stringify(expectedYears)
+  ) {
+    fail(`corporate_action_exclusion_checks.sources TPEx sprcHis 年份不符（預期 ${expectedYears.join('、')}，實際 ${sprcHisYears.join('、') || '無'}）`)
+  }
+  return TPEX_SPRCHIS_DATASET
 }
 
 export function validateRevealScanContract(doc, lock, { podcastDir = null, mainline = false, preview = null } = {}) {
@@ -1720,19 +1906,30 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
       fail(`${row.id} excess_pp_vs_taiex_total_return 重算不符`)
     }
   }
+  for (const key of [
+    'twse_reduction_resume_rows', 'twse_par_value_resume_rows', 'tpex_target_suspension_rows',
+  ]) {
+    if (doc.meta?.corporate_action_exclusion_checks?.[key] !== 0) {
+      fail(`meta.corporate_action_exclusion_checks.${key} 必須是 number 0`)
+    }
+  }
+  const tpexExclusionDataset = validateExclusionSources(doc, priceWindow)
   if (seenTpexActionDatasets.size > 1) {
     fail(`一份掃描裡上櫃除權息來源不能混用：${[...seenTpexActionDatasets].join('、')}`)
   }
   const tpexDatasetUsed = [...seenTpexActionDatasets][0] ?? null
   if (tpexDatasetUsed === TPEX_EXDAILYQ_DATASET) {
-    if (doc.meta?._source_policy !== SOURCE_POLICY_TPEX_EXDAILYQ) {
+    if (doc.meta?._source_policy !== expectedSourcePolicy(TPEX_EXDAILYQ_DATASET, tpexExclusionDataset)) {
       fail('meta._source_policy 與 TPEx exDailyQ 來源口徑不一致')
     }
   } else if (tpexDatasetUsed === TPEX_PREPOST_DATASET) {
-    if (doc.meta?._source_policy !== SOURCE_POLICY) {
+    if (doc.meta?._source_policy !== expectedSourcePolicy(TPEX_PREPOST_DATASET, tpexExclusionDataset)) {
       fail('meta._source_policy 與 ep46 frozen policy 不一致')
     }
-  } else if (![SOURCE_POLICY, SOURCE_POLICY_TPEX_EXDAILYQ].includes(doc.meta?._source_policy)) {
+  } else if (![
+    expectedSourcePolicy(TPEX_PREPOST_DATASET, tpexExclusionDataset),
+    expectedSourcePolicy(TPEX_EXDAILYQ_DATASET, tpexExclusionDataset),
+  ].includes(doc.meta?._source_policy)) {
     fail('meta._source_policy 與 ep46 frozen policy 不一致')
   }
   if (doc.meta?.benchmark?.start_date !== priceWindow.start || doc.meta?.benchmark?.end_date !== priceWindow.end) {
@@ -1761,42 +1958,6 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
   if (benchmarkReturn === null) fail('meta.benchmark.return_pct 不是嚴格有限數')
   const benchmarkExpected = ((doc.meta.benchmark.end_value / doc.meta.benchmark.start_value) - 1) * 100
   if (Math.abs(benchmarkExpected - benchmarkReturn) > 0.0005) fail('meta.benchmark.return_pct 重算不符')
-  for (const key of [
-    'twse_reduction_resume_rows', 'twse_par_value_resume_rows', 'tpex_target_suspension_rows',
-  ]) {
-    if (doc.meta?.corporate_action_exclusion_checks?.[key] !== 0) {
-      fail(`meta.corporate_action_exclusion_checks.${key} 必須是 number 0`)
-    }
-  }
-  const exclusionSources = doc.meta?.corporate_action_exclusion_checks?.sources
-  const requiredExclusionDatasets = ['TWSE TWTAUU', 'TWSE TWTB8U', 'TPEx tpex_spendi_history']
-  if (!Array.isArray(exclusionSources) || exclusionSources.length !== requiredExclusionDatasets.length) {
-    fail('corporate_action_exclusion_checks.sources 必須 exact 三個官方 dataset')
-  }
-  const actualExclusionDatasets = exclusionSources.map((source, index) => {
-    if (!HEX64.test(String(source?.raw_sha256 ?? ''))) {
-      fail(`corporate_action_exclusion_checks.sources[${index}] 缺官方 URL/raw SHA`)
-    }
-    const parsed = validateOfficialUrl(
-      source.url,
-      source.dataset,
-      '排除事件',
-      `corporate_action_exclusion_checks.sources[${index}]`,
-    )
-    if (
-      source.dataset.startsWith('TWSE ')
-      && (
-        parsed.searchParams.get('startDate') !== ymd(exclusionCoverageWindow(priceWindow).start)
-        || parsed.searchParams.get('endDate') !== ymd(priceWindow.end)
-        || parsed.searchParams.get('response') !== 'json'
-      )
-    ) fail(`corporate_action_exclusion_checks.sources[${index}] 日期／response 與 price_window 不一致`)
-    return source.dataset
-  })
-  if (
-    new Set(actualExclusionDatasets).size !== actualExclusionDatasets.length
-    || JSON.stringify([...actualExclusionDatasets].sort()) !== JSON.stringify([...requiredExclusionDatasets].sort())
-  ) fail('corporate_action_exclusion_checks.sources dataset 集合不符')
   if (observationWindow.start !== lock.evaluation_window.start || observationWindow.end !== lock.evaluation_window.end) {
     fail('observation window 漂移')
   }
