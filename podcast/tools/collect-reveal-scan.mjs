@@ -306,7 +306,7 @@ function parseTpexPrepostActions(json, priceWindow, codeSet, label = TPEX_PREPOS
   return actions
 }
 
-export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null, includeStart = false, allowZeroAction = false } = {}) {
+export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null, includeStart = false } = {}) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) fail(`${label} root 必須是 object`)
   const status = String(json.stat ?? '').trim()
   if (status !== 'ok') fail(`${label} stat=${status || '缺值'} 必須是 ok`)
@@ -367,17 +367,11 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
         subscriptionRatio = (perThousandSub / 1000) * subShares / origShares
       }
       if (isTarget && (includeStart ? date >= priceWindow.start : date > priceWindow.start) && date <= priceWindow.end) {
-        const event = {
+        actions.push(normalizeAction({
           code, date, cash_dividend: cashDividend, stock_dividend_ratio: stockDividendRatio,
           subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice,
           source_evidence_id: 'tpex_corporate_actions',
-        }
-        if (allowZeroAction) {
-          validateCorporateActionNumbers(event, { table: label, rawValues: { subscription_price: row[at['現金增資認購價']] } })
-          actions.push(event)
-        } else {
-          actions.push(normalizeAction(event, `${label} action ${code}:${date}`))
-        }
+        }, `${label} action ${code}:${date}`))
       }
     } catch (error) {
       if (!canSkip) throw error

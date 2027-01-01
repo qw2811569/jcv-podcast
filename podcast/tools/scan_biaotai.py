@@ -3114,6 +3114,8 @@ def parse_tpex_exdailyq_actions(body: Any, action_start: date, week_end: date) -
             sub_ratio = (per_k_sub / 1000.0) * sub_shares / orig_shares if sub_shares > 0 else 0.0
             if sub_ratio > 0 and sub_price <= 0:
                 raise DataAbort(f"{label} {code}:{event_day} 有現增比例但認購價非正數")
+            if common and cash == 0 and stock_ratio == 0 and sub_ratio == 0:
+                raise DataAbort(f"{label} {code}:{event_day} 官方事件四個數值全為 0，拒絕把空事件當已還原")
         except DataAbort as exc:
             if common:
                 raise
@@ -3266,16 +3268,19 @@ def fetch_corporate_actions(
         tpex_events = dict(_prepost_events())
         tpex_source, tpex_covers_window, effective_from = "TPEx tpex_exright_prepost", True, live_from
     else:
-        exdailyq_cache = f"tpex_exdailyq_{compact(action_start)}_{compact(week_end)}.json"
+        exdailyq_cache, known_prepost = f"tpex_exdailyq_{compact(action_start)}_{compact(week_end)}.json", _prepost_events()
+
+        def _validate_exdailyq(body: Any) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, str]]]:
+            parsed, skipped = parse_tpex_exdailyq_actions(body, action_start, week_end)
+            keys = {(code, ev["date"]) for code, evs in parsed.items() for ev in evs}
+            missing = [f"{code}（{ev['date']}）" for code, evs in known_prepost.items() for ev in evs if (code, ev["date"]) not in keys]
+            if missing:
+                raise DataAbort(f"TPEx exDailyQ 缺少滾動快照已知事件 {missing[0]}，可能尚未公布")
+            return parsed, skipped
+
         try:
-            exdailyq_body = fetcher.json(
-                "TPEx exDailyQ",
-                _tpex_exdailyq_url(action_start, week_end),
-                exdailyq_cache,
-                validator=lambda body: parse_tpex_exdailyq_actions(body, action_start, week_end),
-                refetch_invalid_cache=True,
-            )
-            tpex_events, tpex_exdailyq_skipped = parse_tpex_exdailyq_actions(exdailyq_body, action_start, week_end)
+            exdailyq_body = fetcher.json("TPEx exDailyQ", _tpex_exdailyq_url(action_start, week_end), exdailyq_cache, validator=_validate_exdailyq, refetch_invalid_cache=True)
+            tpex_events, tpex_exdailyq_skipped = _validate_exdailyq(exdailyq_body)
             tpex_source, tpex_covers_window, effective_from = "TPEx exDailyQ", True, action_start.isoformat()
         except Exception as exc:
             fetcher.sources.pop(exdailyq_cache, None)

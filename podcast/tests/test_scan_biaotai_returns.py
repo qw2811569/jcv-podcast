@@ -196,7 +196,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             _, tpex, cov, fetcher = self._run_fetch(
                 Path(td),
-                [{"SecuritiesCompanyCode": "9996", "ExRrightsExDividendDate": "1150815", "CashDividend": "9.0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150810", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0.1592744095", "SubscriptionPricePerShare": "71"}],
                 _exdailyq_body(rows),
                 ledger_events={"9995": [{"date": "2026-07-29", "cash": 4.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}]},
             )
@@ -225,7 +225,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             fetcher = SCAN.OfficialFetcher(cache_dir=cache_dir)
             payloads = {
                 "twse_exright": _twse_empty(),
-                "tpex_exright_prepost": [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                "tpex_exright_prepost": [{"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150825", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
                 "exDailyQ": _exdailyq_body([]),
             }
 
@@ -267,6 +267,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             ("common_negative", _exdailyq_body([_exdailyq_row(code="9999", cash="-1")])),
             ("common_zero_orig", _exdailyq_body([_exdailyq_row(code="9999", sub_shares="1000", sub_price="50", orig_shares="0", per_k_sub="10")])),
             ("common_zero_sub_price", _exdailyq_body([_exdailyq_row(code="9999", sub_shares="1000", sub_price="0", orig_shares="1000", per_k_sub="10")])),
+            ("common_all_zero", _exdailyq_body([_exdailyq_row(code="9999", cash="0", stock_per_k="0", sub_shares="0", sub_price="0", orig_shares="0", per_k_sub="0")])),
         ]
         for name, ex_resp in bad_cases:
             with self.subTest(case=name), tempfile.TemporaryDirectory() as td:
@@ -284,6 +285,25 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 self.assertTrue(cov["tpex_exdailyq_error"], name)
                 self.assertNotIn(self.EX_CACHE, fetcher.sources, name)
                 self.assertFalse((cache_dir / self.EX_CACHE).exists(), name)
+                self.assertIn("9999", tpex, name)
+                self.assertIn("9998", tpex, name)
+
+    def test_branch2_missing_known_prepost_event_falls_back_to_branch3(self) -> None:
+        prepost = [
+            {"SecuritiesCompanyCode": "9999", "ExRrightsExDividendDate": "1150815", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"},
+        ]
+        ledger_events = {"9998": [{"date": "2026-08-03", "cash": 2.0, "stock_ratio": 0, "sub_ratio": 0, "sub_price": 0}]}
+        for name, ex_body in (
+            ("empty_exdailyq", _exdailyq_body([])),
+            ("other_stock_only", _exdailyq_body([_exdailyq_row(day="115/08/15", code="9997", cash="1.0")])),
+        ):
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as td:
+                _, tpex, cov, fetcher = self._run_fetch(Path(td), prepost, ex_body, ledger_events=ledger_events)
+                self.assertIs(cov["tpex_covers_window"], False, name)
+                self.assertEqual(cov["tpex_source"], "TPEx tpex_exright_prepost+ledger_unverified", name)
+                self.assertIn("9999", cov["tpex_exdailyq_error"], name)
+                self.assertIn("缺少滾動快照已知事件", cov["tpex_exdailyq_error"], name)
+                self.assertNotIn(self.EX_CACHE, fetcher.sources, name)
                 self.assertIn("9999", tpex, name)
                 self.assertIn("9998", tpex, name)
 
@@ -395,7 +415,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             "const body = JSON.parse(fs.readFileSync(0, 'utf8'));"
             "const skipped = [];"
             "const win = { start: '2026-07-24', end: '2026-08-21' };"
-            "const actions = parseTpexExDailyQActions(body, win, null, 'TPEx exDailyQ', { skipped, includeStart: true, allowZeroAction: true });"
+            "const actions = parseTpexExDailyQActions(body, win, null, 'TPEx exDailyQ', { skipped, includeStart: true });"
             "console.log(JSON.stringify({ url: tpexExDailyQUrl(win), actions, skipped }));"
         )
         completed = subprocess.run(
