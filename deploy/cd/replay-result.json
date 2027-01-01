@@ -1,21 +1,6 @@
 {
   "schema": "jcv.podcast-replay-result/v1",
-  "vm_runtime_manifest_sha256": "cac978b6437d0dddf1f74131102e8abfac31c455e8e014ef19ab1e80a27858ad",
+  "vm_runtime_manifest_sha256": "f8f1d0eb41ef44e7037a59c72fbd773ff2bb9df1f5b2b679f5c2a6455237ab95",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": [
-    {
-      "episode": "EP83",
-      "file": "ep83-1223-1600/podcast/.tmp/post-close/cowork-handoff-history/index.jsonl",
-      "old_sha256": "7437ab5d10b8e47897f82ec054874a18a5a40c705ee467a76ac0212754666e9f",
-      "new_sha256": "33d4f7d9b08ffa9e89a55edb287c68fbabed3b23742cecce1e2d4f5f57c61ad8",
-      "reason": "JP-113：交接收據改由 JavaScript 寫，archived_at 從「整秒或六位小數」改成固定三位小數（毫秒）。只有新加的那一列這一欄不同，時間點相同，舊的列一字不動。"
-    },
-    {
-      "episode": "EP83",
-      "file": "ep83-1223-1600/podcast/.tmp/post-close/cowork-handoff-latest.json",
-      "old_sha256": "d548c627b925b2f0446e9a97452ffc1507fafc0724189b567a0013f3b11e5099",
-      "new_sha256": "04c705daaa643469e9f807b9898e03d480d89c7edfe230c77d8e7d335f655bca",
-      "reason": "JP-113：交接收據改由 JavaScript 寫，checked_at 和最後一筆 archived_at 從「整秒或六位小數」改成固定三位小數（毫秒）。只有這兩行不同，時間點相同，其他 1,146 行一字不差。"
-    }
-  ]
+  "differences": []
 }
