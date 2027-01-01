@@ -36,12 +36,13 @@ const VERDICT_TOKEN_RE = new RegExp(
   `(?:${MULTI_CHAR_VERDICTS}|(?<![\\p{Script=Han}])中(?![\\p{Script=Han}])|(?<=[算判是開全都部])中(?!(?!的)\\p{Script=Han}))`,
   'gu',
 )
+const ANY_VERDICT_PAT = `${MULTI_CHAR_VERDICTS}|${UNKNOWN_VERDICT_TOKEN}|中(?!(?!的)\\p{Script=Han})`
 const VERDICT_COUNT_RE = new RegExp(
-  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${MULTI_CHAR_VERDICTS}|${UNKNOWN_VERDICT_TOKEN}|中(?!(?!的)\\p{Script=Han}))`,
+  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${ANY_VERDICT_PAT})`,
   'gu',
 )
-const UNKNOWN_AFTER_STOCK_RE = new RegExp(
-  `^[\\s,，:：、\\(（]*(${UNKNOWN_VERDICT_TOKEN})`,
+const VERDICT_AFTER_STOCK_RE = new RegExp(
+  `^[\\s,，:：、()（）]*(${ANY_VERDICT_PAT})(?!\\s*[:：])`,
   'u',
 )
 const POS_RE = new RegExp(POSITIONS.join('|'), 'gu')
@@ -125,15 +126,27 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
         fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」與檔案（${fileCounts[canonical]}）不符`)
       }
     }
+    /** @type {Set<number>} */
+    const directHitStarts = new Set()
     for (const hit of altHits) {
       const entry = byName.get(hit.name)
       if (!entry) continue
-      const unknownAfter = UNKNOWN_AFTER_STOCK_RE.exec(altMasked.slice(hit.end))
-      if (unknownAfter) {
-        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${unknownAfter[1]}」`)
+      const direct = VERDICT_AFTER_STOCK_RE.exec(altMasked.slice(hit.end))
+      if (!direct) continue
+      const found = direct[1]
+      const canonical = canonicalFridayVerdict(found)
+      if (canonical === null) {
+        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${found}」`)
       }
+      if (canonical !== entry.verdict) {
+        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫「${found}」，與檔案「${entry.rawVerdict}」不符`)
+      }
+      matchedCodes.add(entry.call.code)
+      directHitStarts.add(hit.start)
     }
-    for (const clause of normAlt.split(/[\n。；;]+/u)) {
+    for (const cm of normAlt.matchAll(/[^\n。；;]+/gu)) {
+      const clause = cm[0]
+      const clauseStart = cm.index ?? 0
       const { masked, hits } = maskStockNames(clause, normNames)
       const tokens = hits.length
         ? [...masked.matchAll(VERDICT_TOKEN_RE)].map(m => ({
@@ -143,6 +156,7 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
         }))
         : []
       for (const hit of hits) {
+        if (directHitStarts.has(clauseStart + hit.start)) continue
         const entry = tokens.length ? byName.get(hit.name) : null
         if (!entry) continue
         const after = tokens.find(t => t.start >= hit.end)
