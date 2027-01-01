@@ -32,6 +32,7 @@ export const COMPUTE_VERDICTS_FIXTURE_FILES = [
   'tools/lib/reveal-daily-contract.mjs',
   'tools/lib/market-fetch.mjs',
   'tools/lib/official-vm-transport.mjs',
+  'tools/lib/postclose-step-result.mjs',
   'tools/lib/input-tolerance.mjs',
   'tools/lib/friday-release-route.mjs',
   'tools/collect-reveal-scan.mjs',

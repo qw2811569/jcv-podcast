@@ -516,7 +516,7 @@ test('lib/market-fetch：loadOfficialCorporateActions 窗內壞值必報錯，�
   const cacheDir = path.join(root, '.cache/official')
   fs.mkdirSync(libDir, { recursive: true })
   fs.mkdirSync(cacheDir, { recursive: true })
-  for (const name of ['market-fetch.mjs', 'strict-number.mjs', 'official-vm-transport.mjs']) {
+  for (const name of ['market-fetch.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
     fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
   }
   const setCache = (key, body) => fs.writeFileSync(path.join(cacheDir, `${key}.json`), JSON.stringify(body))

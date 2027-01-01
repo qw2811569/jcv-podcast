@@ -440,11 +440,9 @@ test('M8：盤後入口設好本輪 spool 並在結束時合併送出', () => {
   assert.match(trigger, /^trap flush_round_alerts EXIT$/m)
   assert.match(trigger, /tools\/flush-round-alerts\.mjs" --spool "\$spool"/)
   assert.match(trigger, /^ROUND_ALERT_FLUSH_SECONDS=60$/m)
-  // spool 要在任何會發通知的步驟之前設好。
+  // spool 要在任何會發通知的步驟之前設好（本輪交由 post-close-trigger.mjs 執行所有步驟）。
   const spoolAt = trigger.indexOf('export JCV_ROUND_ALERT_SPOOL')
-  for (const step of ['tools/collect-weekly-scorecard.mjs', 'tools/run-slot.mjs', 'tools/sync-published-registry.py']) {
-    assert.ok(spoolAt < trigger.indexOf(step), step)
-  }
+  assert.ok(spoolAt >= 0 && spoolAt < trigger.indexOf('tools/post-close-trigger.mjs'), 'tools/post-close-trigger.mjs')
 })
 
 test('M8：送失敗的內容留到下一次執行，一起送出；成功後才清掉', async (t) => {

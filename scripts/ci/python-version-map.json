@@ -7,94 +7,22 @@
   },
   "post_close_trigger_39_calls": [
     {
-      "line": 133,
-      "kind": "heredoc",
-      "tag": "PY",
-      "purpose": "write_witness atomic JSON receipt"
-    },
+      "line": 114,
+      "kind": "inline-c",
+      "tag": "-c",
+      "purpose": "shell_node_runtime_block 6-digit UTC timestamp"
+    }
+  ],
+  "post_close_js_39_calls": [
     {
-      "line": 236,
-      "kind": "file",
+      "caller": "podcast/tools/lib/post-close/handoff.mjs",
       "target": "podcast/tools/lib/write-cowork-handoff-receipt.py",
       "purpose": "write-cowork-handoff-receipt.py invocation"
     },
     {
-      "line": 286,
-      "kind": "heredoc",
-      "tag": "RETRY_PY",
-      "purpose": "collect_postclose retry timeout process-group supervisor"
-    },
-    {
-      "line": 400,
-      "kind": "heredoc",
-      "tag": "RETRY_ACTION_PY",
-      "purpose": "retry_action Asia/Taipei 18:00 deadline message"
-    },
-    {
-      "line": 454,
-      "kind": "heredoc",
-      "tag": "PRECLOSE_RECEIPT_PY",
-      "purpose": "write_preclose_receipt atomic JSON receipt"
-    },
-    {
-      "line": 571,
-      "kind": "heredoc",
-      "tag": "WED_RECORDING_FALLBACK_PY",
-      "purpose": "wed_recording_fallback_ok validation"
-    },
-    {
-      "line": 716,
-      "kind": "heredoc",
-      "tag": "RAW_FIRST_MODE_PY",
-      "purpose": "resolve_raw_first_mode brief/staged classification"
-    },
-    {
-      "line": 855,
-      "kind": "inline-c",
-      "tag": "-c",
-      "purpose": "PARTIAL_RESEARCH_ONLY witness JSON builder"
-    },
-    {
-      "line": 991,
-      "kind": "heredoc",
-      "tag": "PY",
-      "purpose": "WINDOWS Monday/last-Friday date calculation"
-    },
-    {
-      "line": 1026,
-      "kind": "file",
+      "caller": "podcast/tools/lib/post-close/preflight.mjs",
       "target": "podcast/tools/sync-published-registry.py",
       "purpose": "sync-published-registry.py invocation"
-    },
-    {
-      "line": 1039,
-      "kind": "heredoc",
-      "tag": "RSS_WARN_SPOOL_PY",
-      "purpose": "RSS last-good warning spool writer"
-    },
-    {
-      "line": 1088,
-      "kind": "heredoc",
-      "tag": "PRECLOSE_LANE_PY",
-      "purpose": "T-1 preclose lane applicability check"
-    },
-    {
-      "line": 1172,
-      "kind": "inline-c",
-      "tag": "-c",
-      "purpose": "read active_episode from episode-registry.json"
-    },
-    {
-      "line": 1176,
-      "kind": "heredoc",
-      "tag": "BUDGET_PY",
-      "purpose": "BUDGET remaining retry seconds & 18:00 cutoff"
-    },
-    {
-      "line": 1285,
-      "kind": "heredoc",
-      "tag": "PY",
-      "purpose": "Friday postclose window readiness check"
     }
   ],
   "files": {
@@ -328,7 +256,7 @@
     },
     "podcast/tools/lib/write-cowork-handoff-receipt.py": {
       "version": "3.9",
-      "caller": "podcast/tools/post-close-trigger.sh:236 (/usr/bin/python3)"
+      "caller": "podcast/tools/lib/post-close/handoff.mjs:95 (/usr/bin/python3)"
     },
     "podcast/tools/package-desktop-writer.py": {
       "version": "3.14",
@@ -388,7 +316,7 @@
     },
     "podcast/tools/sync-published-registry.py": {
       "version": "3.9",
-      "caller": "podcast/tools/post-close-trigger.sh:1026 (/usr/bin/python3) & prepare-industry-map-week.mjs:45"
+      "caller": "podcast/tools/lib/post-close/preflight.mjs:162 (/usr/bin/python3) & prepare-industry-map-week.mjs:45"
     },
     "podcast/tools/test-p1-independent.py": {
       "version": "3.14",

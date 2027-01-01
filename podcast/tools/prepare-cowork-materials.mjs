@@ -8,6 +8,7 @@ import { sanitizeMopsFilename } from './collect-research-documents.mjs'
 import { parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
 import { assertIsolatedReplayRoot, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
+import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 
 const DEFAULT_ROOT = path.resolve(import.meta.dirname, '..')
 // 台股財務 collector 只吃四碼上市櫃代號。海外同業（AMKR、MU、000660.KS…）不是髒資料，
@@ -429,5 +430,10 @@ async function main() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error) => { console.error(`COWORK_MATERIALS_BLOCKED ${error.message}`); process.exitCode = 1 })
+  main().catch((error) => {
+    const match = /^MOPS_SYSTEMIC_UNAVAILABLE exhausted=[0-9]+ planned=[0-9]+ threshold=[0-9]+ stock_ids=([0-9]{4,6}[A-Z]?(?:,[0-9]{4,6}[A-Z]?)*)$/u.exec(String(error?.message ?? ''))
+    if (match) recordPostcloseStepResult({ mops_systemic_stock_ids: match[1] })
+    console.error(`COWORK_MATERIALS_BLOCKED ${error.message}`)
+    process.exitCode = 1
+  })
 }
