@@ -194,6 +194,7 @@
     "tools/drive-cycle.py": "依請求日期唯一選本集並核 packet，前集原件交既有 formal-reader／prepare-drive-session；不自行排序前週五",
     "tools/drive-cycle.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/drive-flow-integration.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
+    "tools/drive-login-probe.test.py": "離線測試每日 Drive 登入探針，只建立隔離 episode-registry.json fixture，不查找上一個週五",
     "tools/drive-partial.test.py": "驗具名週三／週五 fixture 的集號與 registry 日期及 SHA，不自行選上一個週五",
     "tools/drive-receive-tick.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/ep-deliverables.check-all.mjs": "scan-2026-10-03",
