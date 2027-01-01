@@ -2803,6 +2803,35 @@ test('JP-136 supplement receiving valid NO_TRADING_WEEK clears pack 1 scorecard 
   }
 })
 
+test('JP-136 classifyFirstScreenGaps directly hides current scorecard gaps only when noTradingScorecard is true', async () => {
+  const { classifyFirstScreenGaps, formatFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+  const allGaps = [
+    'card-materials: snapshot: ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg:missing',
+    'card-materials: ep90/weekly-scorecard-delivery.json: missing valid window.end',
+    'card-materials: snapshot: ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg:missing',
+    'ep90/sector-board.json: missing/same-period mismatch',
+  ]
+  const baseCtx = { episode: 'ep90', priorEpisode: 'ep88', slot: 'wed', dataAsOf: '2027-02-01' }
+
+  const on = classifyFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: true })
+  const onKeys = on.expected.map(item => item.key)
+  assert.ok(!onKeys.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), JSON.stringify(onKeys))
+  assert.ok(!onKeys.includes('ep90/weekly-scorecard-delivery.json'), JSON.stringify(onKeys))
+  assert.ok(onKeys.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), JSON.stringify(onKeys))
+  assert.ok(onKeys.includes('ep90/sector-board.json'), JSON.stringify(onKeys))
+
+  const onText = formatFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: true })
+  assert.ok(onText.includes('這一週沒有開盤，沒有對帳單'), onText)
+  assert.ok(onText.includes('ep88/每週對帳單/EP88-每週對帳單-2027-02-01.jpg'), onText)
+  assert.ok(!onText.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), onText)
+  assert.ok(!onText.includes('週二對帳單'), onText)
+
+  const off = classifyFirstScreenGaps(allGaps, { ...baseCtx, noTradingScorecard: false })
+  const offKeys = off.expected.map(item => item.key)
+  assert.ok(offKeys.includes('ep90/每週對帳單/EP90-每週對帳單-{window_end}.jpg'), JSON.stringify(offKeys))
+  assert.ok(offKeys.includes('ep90/weekly-scorecard-delivery.json'), JSON.stringify(offKeys))
+})
+
 test('JP-136 Friday START-HERE feed 1 and feed 2 note both return-rate start dates under 圖卡材料', () => {
   const expectedLine = '同一檔偷偷埋伏會看到兩個報酬率，起算日不同，四週回顧寫到時兩個都要寫明從哪天起算：成績帳從播出後第一個開盤日的**開盤價**算起，週五圖卡從選股那天的**收盤價**算起。'
   assert.doesNotMatch(expectedLine, /\d/u)
