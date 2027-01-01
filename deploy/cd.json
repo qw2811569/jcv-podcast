@@ -78,6 +78,7 @@
         "podcast/tools/strategy-brain/jcv_brain.py",
         "podcast/tools/weekly_groups_official.py",
         "podcast/tools/weekly-groups.py",
+        "podcast/data/ordinary-share-rule.json",
         "deploy/systemd-user/jcv-podcast-drive-feed.service",
         "deploy/systemd-user/jcv-podcast-drive-feed.timer",
         "podcast/editorial-method.md",

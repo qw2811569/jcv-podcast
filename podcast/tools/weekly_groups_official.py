@@ -18,7 +18,7 @@ import threading
 import urllib.parse
 
 TOOLS_DIR = Path(__file__).resolve().parent
-COMMON_STOCK_RE = re.compile(r'^[1-9]\d{3}$')
+FOUR_DIGIT_CODE_RE = re.compile(json.loads((TOOLS_DIR.parent / 'data' / 'ordinary-share-rule.json').read_text(encoding='utf-8'))['conditions']['code_pattern'])
 LOOPBACK_HOSTS = frozenset({'127.0.0.1', 'localhost', '::1'})
 TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
 NO_TRADE_MARKERS = frozenset({'', '--', '---'})
@@ -46,8 +46,8 @@ def _brain():
     return _load('wgo_brain', 'strategy-brain/jcv_brain.py')
 
 
-def _is_common_stock(code):
-    return bool(COMMON_STOCK_RE.fullmatch(code)) and not code.startswith('91')
+def _is_four_digit_code(code):
+    return bool(FOUR_DIGIT_CODE_RE.fullmatch(code))
 
 
 def _norm_field(name):
@@ -156,7 +156,7 @@ def _parse_twse_day(body, expected_day, ambush, *, need_tr=False):
     closes = {
         c: float(cl)
         for c, (_, cl, _) in parsed.items()
-        if _is_common_stock(c) and cl is not None and cl > 0
+        if _is_four_digit_code(c) and cl is not None and cl > 0
     }
     if not closes:
         raise NotReady(f'{label} 全市場股價還沒齊（無有效股價）')
@@ -172,7 +172,7 @@ def _parse_twse_day(body, expected_day, ambush, *, need_tr=False):
         if not isinstance(row, list) or len(row) <= need_len:
             continue
         code = str(row[i_code] or '').strip()
-        if not _is_common_stock(code):
+        if not _is_four_digit_code(code):
             continue
         if code not in closes:
             _check_no_trade_close(code, row[i_close], label)
@@ -223,7 +223,7 @@ def _parse_tpex_day(body, expected_day, ambush, *, need_next_ref=False):
     closes = {
         c: float(cl)
         for c, (_, cl, _) in parsed.items()
-        if _is_common_stock(c) and cl is not None and cl > 0
+        if _is_four_digit_code(c) and cl is not None and cl > 0
     }
     if not closes:
         raise NotReady(f'{label} 全市場股價還沒齊（無有效股價）')
@@ -240,7 +240,7 @@ def _parse_tpex_day(body, expected_day, ambush, *, need_next_ref=False):
         if not isinstance(row, list) or len(row) <= need_len:
             continue
         code = str(row[i_code] or '').strip()
-        if not _is_common_stock(code):
+        if not _is_four_digit_code(code):
             continue
         if i_chg is not None and '除' in _strip_html(row[i_chg]):
             ex_codes.add(code)
@@ -296,7 +296,7 @@ def _parse_twt49u_day(body, day, ambush):
         if ev_day != day:
             raise NotReady(f'{label} 全市場股價還沒齊（資料列日期不符：{row[i_date]!r}）')
         code = str(row[i_code] or '').strip()
-        if not _is_common_stock(code):
+        if not _is_four_digit_code(code):
             continue
         before = _parse_positive_float(row[i_before], ambush) if len(row) > i_before else None
         ref = _parse_positive_float(row[i_ref], ambush) if len(row) > i_ref else None
@@ -483,11 +483,13 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
                     rows = state['p_rows']
                 else:
                     rows = fm(dataset, **params)
-                out = []
+                excl, out = state['excluded'], []
                 for row in rows:
+                    code = str(row.get('stock_id') or '')
+                    if sd == prev_day and code in excl:
+                        continue
                     copied = dict(row)
-                    scale = scales.get(str(copied.get('stock_id') or ''))
-                    raw_cl = _safe_pos_float(copied.get('close'))
+                    scale, raw_cl = scales.get(code), _safe_pos_float(copied.get('close'))
                     if scale is not None and raw_cl is not None:
                         copied['close'] = raw_cl * scale
                     out.append(copied)
@@ -525,13 +527,7 @@ def main(argv=None):
     prev_day = prior_dates[-1]
 
     fm_lock = threading.Lock()
-    fm_cache = {
-        ('TaiwanStockTotalReturnIndex', tuple(sorted({
-            'data_id': 'TAIEX',
-            'start_date': tr_key[0],
-            'end_date': tr_key[1],
-        }.items()))): ('ok', tr_rows),
-    }
+    fm_cache = {('TaiwanStockTotalReturnIndex', tuple(sorted({'data_id': 'TAIEX', 'start_date': tr_key[0], 'end_date': tr_key[1]}.items()))): ('ok', tr_rows)}
 
     def cached_fm(dataset, **params):
         key = (dataset, tuple(sorted(params.items())))
@@ -552,28 +548,19 @@ def main(argv=None):
         return res
 
     try:
-        official = official_day(
-            args.day,
-            prev_day,
-            lambda url: _fetch_json(url, args.official_base),
-            final_round=args.final_round,
-        )
+        official = official_day(args.day, prev_day, lambda url: _fetch_json(url, args.official_base), final_round=args.final_round)
     except NotReady as err:
         sys.exit(str(err))
 
     brain.fm = patch_fm(cached_fm, args.day, prev_day, official, final_round=args.final_round)
     try:
         brain.fm('TaiwanStockPriceAdj', start_date=args.day)
-    except NotReady as err:
-        sys.exit(str(err))
-
-    if official['missing_ref_count'] > 0:
-        print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
-
-    try:
         brain.groups(args)
     except NotReady as err:
         sys.exit(str(err))
+    finally:
+        if official['missing_ref_count'] > 0:
+            print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
 
 
 if __name__ == '__main__':

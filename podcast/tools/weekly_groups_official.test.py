@@ -2,13 +2,14 @@
 """Offline tests for podcast/tools/weekly_groups_official.py and wrapper wiring.
 
 Uses only fake stocks (9989..9999, 0099, 6-digit 999xxx with patched
-_is_common_stock/universe, 假股甲..), loopback fake servers, fake clock, and
+_is_four_digit_code/universe, 假股甲..), loopback fake servers, fake clock, and
 temporary directories via TemporaryDirectory. Never connects to the internet
 or Telegram.
 """
 import sys
 sys.dont_write_bytecode = True
 
+import argparse
 import builtins
 import datetime as dt
 import hashlib
@@ -17,6 +18,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
 import subprocess
 import symtable
@@ -265,7 +267,7 @@ def make_300_codes():
     """Return 155 TWSE + 150 TPEx synthetic 6-digit codes (305 > jcv_brain min 300).
 
     Uses 6-digit 999000-999154 and 999200-999349 (cannot collide with 4-digit
-    real stock codes); tests patch _is_common_stock / universe to accept them.
+    real stock codes); tests patch _is_four_digit_code / universe to accept them.
     """
     twse = [f'999{i:03d}' for i in range(155)]
     tpex = [f'999{200 + i:03d}' for i in range(150)]
@@ -662,7 +664,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
             urls['twt49u_d']: make_twt49u(DAY, []),
         }
         is_six = lambda c: bool(re.fullmatch(r'999\d{3}', c))
-        with mock.patch.object(self.mod, '_is_common_stock', is_six):
+        with mock.patch.object(self.mod, '_is_four_digit_code', is_six):
             for count in (50, 94):
                 p = dict(base)
                 p[urls['twse_d']] = make_twse_mi(DAY, twse_d[:count])
@@ -726,7 +728,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         ]
         urls = make_urls()
         is_six = lambda c: bool(re.fullmatch(r'999\d{3}', c))
-        with mock.patch.object(self.mod, '_is_common_stock', is_six):
+        with mock.patch.object(self.mod, '_is_four_digit_code', is_six):
             official = self.mod.official_day(DAY, PREV_DAY, make_official_pair_router({
                 urls['twse_d']: make_twse_mi(DAY, twse_d_rows, tr_close='25500.00'),
                 urls['twse_p']: make_twse_mi(PREV_DAY, twse_p_rows, tr_close='25000.00'),
@@ -1127,7 +1129,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         brain = wgo._brain()
         out_dir = self.tmp_dir / 'out-retry'
         with mock.patch.dict(os.environ, {'FINMIND_TOKEN': FAKE_TOKEN}), \
-                mock.patch.object(wgo, '_is_common_stock', lambda c: bool(re.fullmatch(r'999\d{3}', c))), \
+                mock.patch.object(wgo, '_is_four_digit_code', lambda c: bool(re.fullmatch(r'999\d{3}', c))), \
                 mock.patch.object(brain, 'universe', lambda: {str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}), \
                 mock.patch.object(brain.time, 'sleep', lambda _s: None):
             wgo.main([
@@ -1217,7 +1219,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
             f"spec = importlib.util.spec_from_file_location('wgo', {str(OFFICIAL_SCRIPT)!r})\n"
             f"wgo = importlib.util.module_from_spec(spec)\n"
             f"spec.loader.exec_module(wgo)\n"
-            f"wgo._is_common_stock = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
+            f"wgo._is_four_digit_code = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
             f"brain = wgo._brain()\n"
             f"brain.universe = lambda: {{str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}}\n"
             f"wgo.main(sys.argv[1:])\n",
@@ -1443,7 +1445,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
             f"spec = importlib.util.spec_from_file_location('wgo', {str(OFFICIAL_SCRIPT)!r})\n"
             f"wgo = importlib.util.module_from_spec(spec)\n"
             f"spec.loader.exec_module(wgo)\n"
-            f"wgo._is_common_stock = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
+            f"wgo._is_four_digit_code = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
             f"brain = wgo._brain()\n"
             f"brain.LIQ = 1e12\n"
             f"brain.universe = lambda: {{str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}}\n"
@@ -1685,6 +1687,286 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertEqual(len(seen_timeouts), 2, seen_timeouts)
         self.assertEqual(seen_timeouts[0][1], 240.0)
         self.assertEqual(seen_timeouts[1][1], 240.0)
+
+    def test_ordinary_share_rule_pattern_reused(self):
+        rule = json.loads((REPO / 'podcast/data/ordinary-share-rule.json').read_text(encoding='utf-8'))
+        self.assertEqual(self.mod.FOUR_DIGIT_CODE_RE.pattern, rule['conditions']['code_pattern'])
+        self.assertTrue(self.mod._is_four_digit_code('9989'))
+        self.assertFalse(self.mod._is_four_digit_code('0099'))
+
+    def test_is_test_run_plist_formal_and_all_nonformal_flags(self):
+        wg = load_module('wg_test_run_mod', WEEKLY_GROUPS)
+        plist_doc = plistlib.loads((REPO / 'deploy/launchd/jcv-podcast-weekly-groups.plist').read_bytes())
+        pa = plist_doc['ProgramArguments']
+        formal_args = wg.build_parser().parse_args(pa[pa.index('list'):])
+        self.assertFalse(wg._is_test_run(formal_args))
+
+        # Every non-FORMAL_LIST_ARGS option (including SUPPRESS flags) triggers test mode when non-default.
+        parser = wg.build_parser()
+        sub_action = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+        list_parser = sub_action.choices['list']
+        base_argv = ['list', '--registry', '/tmp/r.json', '--finmind-env-file', '/tmp/e.env']
+        checked = 0
+        for action in list_parser._actions:
+            if not action.option_strings or action.dest in wg.FORMAL_LIST_ARGS or action.dest == 'help':
+                continue
+            flag = action.option_strings[0]
+            if action.type is float:
+                val = '123.5'
+            elif action.type is Path:
+                val = '/tmp/nondefault-override'
+            else:
+                val = 'http://127.0.0.1:9999' if 'base' in flag else 'nondefault-override'
+            parsed = parser.parse_args(base_argv + [flag, val])
+            self.assertTrue(wg._is_test_run(parsed), f'{flag} should trigger _is_test_run')
+            checked += 1
+        self.assertGreaterEqual(checked, 10)
+
+        # 1) Missing env file (main SafeError path) with --inbox-folder / --official-base
+        alert_1 = self.tmp_dir / 'alerts-r6-1.jsonl'
+        rc1 = wg.main([
+            'list', '--groups-dir', str(self.tmp_dir / 'g1'),
+            '--registry', str(self.tmp_dir / 'reg.json'),
+            '--finmind-env-file', str(self.tmp_dir / 'missing.env'),
+            '--inbox-folder', ALT_INBOX_ID, '--official-base', 'http://127.0.0.1:9999',
+            '--alert-log', str(alert_1), '--day', DAY,
+        ])
+        self.assertEqual(rc1, 1)
+        a1 = json.loads(alert_1.read_text(encoding='utf-8').splitlines()[0])
+        self.assertTrue(a1['title'].startswith('【測試】'), a1)
+        self.assertTrue(a1['body'].startswith('【測試】'), a1)
+        self.assertNotIn('人工補跑', a1['body'])
+
+        # 2) Upload conflict (SAME_NAME_DIFFERENT_BYTES) with ONLY --drive-api-base (+ --alert-log)
+        env_file = self.tmp_dir / 'finmind-r6.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg_file = self.tmp_dir / 'reg-r6.json'
+        reg_file.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        gdir_2 = self.tmp_dir / 'g2'
+        gdir_2.mkdir(mode=0o700)
+        list_obj = {
+            'version': '2026-12-31.1', 'ep': 'EP86', '基準日': DAY, '上週收盤': PREV_DAY,
+            '大盤這週': 1.0, '產生時間': f'{DAY}T18:45:00+08:00',
+            '新名單': {'會動': [], '偏強': [], '偏弱': []},
+            '舊四格': {'偷偷埋伏（只過籌碼條件）': [], '追高別上': [], '流出要避': [], '看戲別當佈局': []},
+            '法人算到': PREV_DAY, '候選備用': {'會動': [], '偏強': [], '偏弱': []},
+            '對答案用': {'可比族群': {}}, 'sha': '',
+        }
+        list_obj['sha'] = hashlib.sha256(json.dumps(list_obj, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+        (gdir_2 / f'族群名單-EP86-{DAY}.json').write_text(json.dumps(list_obj, ensure_ascii=False), encoding='utf-8')
+        (gdir_2 / f'族群名單-EP86-{DAY}.md').write_text(f"# EP86\n指紋 {list_obj['sha'][:12]}\n", encoding='utf-8')
+        alert_2 = self.tmp_dir / 'alerts-r6-2.jsonl'
+        with mock.patch.object(wg, 'upload_groups_pair', side_effect=wg.SafeError('SAME_NAME_DIFFERENT_BYTES', 'Drive 上傳停止（SAME_NAME_DIFFERENT_BYTES）')):
+            rc2 = wg.main([
+                'list', '--groups-dir', str(gdir_2), '--registry', str(reg_file),
+                '--finmind-env-file', str(env_file),
+                '--drive-api-base', 'http://127.0.0.1:9999',
+                '--alert-log', str(alert_2), '--day', DAY,
+            ])
+        self.assertEqual(rc2, 1)
+        a2 = json.loads(alert_2.read_text(encoding='utf-8').splitlines()[0])
+        self.assertTrue(a2['title'].startswith('【測試】'), a2)
+        self.assertTrue(a2['body'].startswith('【測試】'), a2)
+        self.assertNotIn('人工補跑', a2['body'])
+
+        # 3) Unexpected exception (main Exception path)
+        alert_3 = self.tmp_dir / 'alerts-r6-3.jsonl'
+        with mock.patch.object(wg, 'cmd_list', side_effect=RuntimeError('boom')):
+            rc3 = wg.main([
+                'list', '--groups-dir', str(self.tmp_dir / 'g3'),
+                '--registry', str(reg_file), '--finmind-env-file', str(env_file),
+                '--alert-log', str(alert_3), '--day', DAY,
+            ])
+        self.assertEqual(rc3, 1)
+        a3 = json.loads(alert_3.read_text(encoding='utf-8').splitlines()[0])
+        self.assertTrue(a3['title'].startswith('【測試】'), a3)
+        self.assertTrue(a3['body'].startswith('【測試】'), a3)
+        self.assertNotIn('人工補跑', a3['body'])
+
+    def test_single_day_week_bad_prev_day_close_skipped_on_final_round(self):
+        day_s, prev_s = '2027-02-01', '2027-01-29'
+        twse_codes, tpex_codes = make_300_codes()
+        all_codes = twse_codes + tpex_codes
+        p_raw = {c: 100.0 for c in all_codes}
+        d_close = {c: 102.0 for c in all_codes}
+        d_money = {c: 100_000_000.0 for c in all_codes}
+        twse_p_rows = [(c, f'假上市{c[-2:]}', '100.00', '100,000,000', '<p> </p>') for c in twse_codes]
+        twse_d_rows = [(c, f'假上市{c[-2:]}', '102.00', '100,000,000', '<p style= color:red>+</p>') for c in twse_codes]
+        tpex_p_rows = [(c, f'假上櫃{c[-2:]}', '100.00', '0.00', '100,000,000', '100.00') for c in tpex_codes]
+        tpex_d_rows = [(c, f'假上櫃{c[-2:]}', '102.00', '+2.00', '100,000,000', '102.00') for c in tpex_codes]
+        urls = make_urls(day=day_s, prev_day=prev_s)
+        is_six = lambda c: bool(re.fullmatch(r'999\d{3}', c))
+        for bad_close in ('--', '', None):
+            with self.subTest(bad_close=bad_close), mock.patch.object(self.mod, '_is_four_digit_code', is_six):
+                off = self.mod.official_day(day_s, prev_s, make_official_pair_router({
+                    urls['twse_d']: make_twse_mi(day_s, twse_d_rows, tr_close='25500.00'),
+                    urls['twse_p']: make_twse_mi(prev_s, twse_p_rows, tr_close='25000.00'),
+                    urls['tpex_d']: make_tpex_quotes(day_s, tpex_d_rows),
+                    urls['tpex_p']: make_tpex_quotes(prev_s, tpex_p_rows),
+                    urls['twt49u_d']: make_twt49u(day_s, []),
+                }))
+                fm_orig, _ = build_synthetic_finmind_data(
+                    day=day_s, prev_day=prev_s,
+                    twse_codes=twse_codes, tpex_codes=tpex_codes,
+                    p_raw_map=p_raw, d_close_map=d_close, d_money_map=d_money,
+                    exdiv_f_map={}, fm_p_mode='unadjusted',
+                )
+                def fm_bad_p(ds, **kw):
+                    rows = fm_orig(ds, **kw)
+                    if ds == 'TaiwanStockPriceAdj' and kw.get('start_date') == prev_s:
+                        rows = [dict(r) for r in rows]
+                        rows[0]['close'] = bad_close
+                    return rows
+                brain = load_module(f'brain_r6_{id(bad_close)}', BRAIN_SCRIPT)
+                brain.fm = self.mod.patch_fm(fm_bad_p, day_s, prev_s, off, final_round=True)
+                brain.universe = lambda: {c: f'假股{c[-3:]}' for c in all_codes}
+                out_dir = self.tmp_dir / f'out-single-day-{len(str(bad_close))}'
+                brain.groups(type('Args', (), {'day': day_s, 'ep': 'EP92', 'out': str(out_dir)})())
+                self.assertEqual(off['missing_ref_count'], 1)
+                self.assertIn(all_codes[0], off['excluded'])
+                self.assertTrue((out_dir / f'族群名單-EP92-{day_s}.json').is_file())
+
+    def test_final_round_finmind_503_still_reports_official_missing_ref(self):
+        twse_codes, tpex_codes = make_300_codes()
+        all_codes = twse_codes + tpex_codes
+        p_raw = {c: 100.0 for c in all_codes}
+        d_close = {c: 102.0 for c in all_codes}
+        d_money = {c: 100_000_000.0 for c in all_codes}
+        twse_p_rows = [(c, f'假上市{c[-2:]}', '100.00', '100,000,000', '<p> </p>') for c in twse_codes]
+        twse_d_rows = [(c, f'假上市{c[-2:]}', '102.00', '100,000,000', '<p style= color:red>+</p>') for c in twse_codes]
+        twse_d_rows[0] = (twse_codes[0], '假上市00', '99.00', '100,000,000', '<p>X</p>')
+        tpex_p_rows = [(c, f'假上櫃{c[-2:]}', '100.00', '0.00', '100,000,000', '100.00') for c in tpex_codes]
+        tpex_d_rows = [(c, f'假上櫃{c[-2:]}', '102.00', '+2.00', '100,000,000', '102.00') for c in tpex_codes]
+        fm_fn, _ = build_synthetic_finmind_data(
+            twse_codes=twse_codes, tpex_codes=tpex_codes,
+            p_raw_map=p_raw, d_close_map=d_close, d_money_map=d_money,
+            exdiv_f_map={}, fm_p_mode='unadjusted',
+        )
+        def official_handler(path, query):
+            ymd = query.get('date', '')
+            if 'MI_INDEX' in path:
+                return make_twse_mi('2026-12-30', twse_p_rows, tr_close='25100.00') if ymd == '20261230' \
+                    else make_twse_mi(DAY, twse_d_rows, tr_close='25500.00')
+            if 'dailyQuotes' in path:
+                return make_tpex_quotes('2026-12-30', tpex_p_rows) if ymd == '2026/12/30' \
+                    else make_tpex_quotes(DAY, tpex_d_rows)
+            if 'TWT49U' in path:
+                return make_twt49u(DAY, [])
+            return None
+        def status_fn(ds, q):
+            if ds == 'TaiwanStockPriceAdj' and q.get('start_date') == '2026-12-30':
+                return 503
+            return 200
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), FakeServerHandler)
+        server.drive = FakeDriveState(ALT_INBOX_ID)
+        server.fm_handler = lambda ds, q: fm_fn(ds, **q)
+        server.fm_status_fn = status_fn
+        server.official_handler = official_handler
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(lambda: (server.shutdown(), server.server_close(), thread.join(timeout=2)))
+        base_url = f'http://127.0.0.1:{server.server_address[1]}'
+        harness = self.tmp_dir / 'run_official_503.py'
+        harness.write_text(
+            f"import importlib.util, re, sys\n"
+            f"spec = importlib.util.spec_from_file_location('wgo', {str(OFFICIAL_SCRIPT)!r})\n"
+            f"wgo = importlib.util.module_from_spec(spec)\n"
+            f"spec.loader.exec_module(wgo)\n"
+            f"wgo._is_four_digit_code = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
+            f"brain = wgo._brain()\n"
+            f"brain.time.sleep = lambda _s: None\n"
+            f"brain.universe = lambda: {{str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}}\n"
+            f"wgo.main(sys.argv[1:])\n",
+            encoding='utf-8',
+        )
+        env_file = self.tmp_dir / 'finmind-503.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = self.tmp_dir / 'reg-503.json'
+        reg.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        alert_log = self.tmp_dir / 'alerts-503.jsonl'
+        r = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness),
+                '--groups-dir', str(self.tmp_dir / 'groups-503'),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--inbox-folder', ALT_INBOX_ID,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log),
+                '--day', DAY, '--now', f'{DAY}T18:45:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r.returncode, 1)
+        alerts = [json.loads(l) for l in alert_log.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts), 1)
+        self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+        self.assertIn('FinMind 暫時抓不到', alerts[0]['body'])
+        self.assertIn('缺參考價剔除 1 檔', alerts[0]['body'])
+        self.assertNotIn('人工補跑', alerts[0]['body'])
+        self.assertNotIn(twse_codes[0], alerts[0]['body'])
+
+    def test_missing_ref_resets_between_rounds(self):
+        wg = load_module('wg_reset_mod', WEEKLY_GROUPS)
+        env_file = self.tmp_dir / 'finmind-reset.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = self.tmp_dir / 'reg-reset.json'
+        reg.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        alert_log = self.tmp_dir / 'alerts-reset.jsonl'
+        args = wg.build_parser().parse_args([
+            'list', '--groups-dir', str(self.tmp_dir / 'groups-reset'),
+            '--finmind-env-file', str(env_file), '--registry', str(reg),
+            '--inbox-folder', ALT_INBOX_ID, '--alert-log', str(alert_log),
+            '--day', DAY, '--now', f'{DAY}T18:35:00+08:00',
+            '--clock-step-sec', '600', '--retry-interval-sec', '0',
+        ])
+        calls = [0]
+        def fake_run(cmd, **kw):
+            calls[0] += 1
+            if 'groups' in cmd and calls[0] == 1:
+                raise subprocess.TimeoutExpired(cmd, 1, stderr='官方除權息：1 檔沒有參考價\n')
+            if 'groups' in cmd:
+                out_dir = Path(cmd[cmd.index('--out') + 1])
+                obj = {
+                    'version': '2026-12-31.1', 'ep': 'EP86', '基準日': DAY, '上週收盤': PREV_DAY,
+                    '大盤這週': 1.0, '產生時間': f'{DAY}T18:45:00+08:00',
+                    '新名單': {'會動': [], '偏強': [], '偏弱': []},
+                    '舊四格': {'偷偷埋伏（只過籌碼條件）': [], '追高別上': [], '流出要避': [], '看戲別當佈局': []},
+                    '法人算到': PREV_DAY, '候選備用': {'會動': [], '偏強': [], '偏弱': []},
+                    '對答案用': {'可比族群': {}}, 'sha': '',
+                }
+                obj['sha'] = hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+                (out_dir / f'族群名單-EP86-{DAY}.json').write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
+                (out_dir / f'族群名單-EP86-{DAY}.md').write_text(f"# EP86\n指紋 {obj['sha'][:12]}\n", encoding='utf-8')
+                return subprocess.CompletedProcess(cmd, 0, '', '')
+            manifest = json.loads(Path(cmd[cmd.index('--manifest') + 1]).read_text(encoding='utf-8'))
+            Path(cmd[cmd.index('--receipt') + 1]).write_text(json.dumps({
+                'status': 'DONE',
+                'files': [{'relative_path': f['relative_path'], 'parent_id': manifest['allowed_root'],
+                           'readback_sha256': f['sha256'], 'operation': 'CREATED'} for f in manifest['files']],
+            }), encoding='utf-8')
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with mock.patch.object(wg.subprocess, 'run', side_effect=fake_run), redirect_stdout(buf):
+            rc = wg.cmd_list(args, wg.Clock(args.now), dt.date.fromisoformat(DAY))
+        self.assertEqual(rc, 0)
+        self.assertIn('result=DONE', buf.getvalue())
+        self.assertNotIn('missing_ref=', buf.getvalue())
+        self.assertFalse(alert_log.exists())
 
     def test_no_undefined_globals_static_check(self):
         src = OFFICIAL_SCRIPT.read_text(encoding='utf-8')

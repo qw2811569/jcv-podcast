@@ -48,6 +48,10 @@ SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
 LIST_NAME_RE = re.compile(r'^族群名單-(EP[1-9]\d*)-(\d{4}-\d{2}-\d{2})\.json$')
 TOKEN_LINE_RE = re.compile(r'^\s*(?:export\s+)?FINMIND_TOKEN\s*=\s*(.*?)\s*$')
 TRANSIENT_UPLOAD_ERRORS = frozenset({'DRIVE_READ_FAILED', 'TOKEN_REFRESH_TRANSPORT'})
+FORMAL_LIST_ARGS = frozenset({
+    'cmd', 'groups_dir', 'registry', 'finmind_env_file', 'holiday_dir',
+    'day', 'confirmed_last_day', 'deadline', 'retry_interval_sec', 'notification_root',
+})
 _MODULES = {}
 
 
@@ -58,21 +62,24 @@ class SafeError(Exception):
 
 
 def _extract_missing_ref(stderr_val, stdout_val=''):
-    parts = []
-    for v in (stderr_val, stdout_val):
-        if isinstance(v, bytes):
-            parts.append(v.decode('utf-8', errors='replace'))
-        elif isinstance(v, str):
-            parts.append(v)
-    m = re.search(r'(\d+)\s*檔沒有參考價', '\n'.join(parts))
+    txt = '\n'.join(v.decode('utf-8', 'replace') if isinstance(v, bytes) else (v or '') for v in (stderr_val, stdout_val))
+    m = re.search(r'(\d+)\s*檔沒有參考價', txt)
     return int(m.group(1)) if m else None
 
 
 def _is_test_run(args):
-    return args.cmd == 'list' and any(
-        getattr(args, attr, None) is not None
-        for attr in ('inbox_folder', 'official_base', 'finmind_base')
-    )
+    if getattr(args, 'cmd', None) != 'list':
+        return False
+    defaults = vars(build_parser().parse_args(['list', '--registry', str(args.registry), '--finmind-env-file', str(args.finmind_env_file)]))
+    return any(v != defaults.get(k) for k, v in vars(args).items() if k not in FORMAL_LIST_ARGS)
+
+
+def _alert(args, title, body, hint='', token=''):
+    if _is_test_run(args):
+        title, body = f'【測試】{title}', f'【測試】{body}'
+    elif hint:
+        body = f'{body}{hint}'
+    return send_ops_alert(title, body, notification_root=args.notification_root, alert_log=args.alert_log, secret=token)
 
 
 def _load(key, rel):
@@ -586,9 +593,8 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
-def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, token=''):
-    res = send_ops_alert(title, body, notification_root=args.notification_root,
-                         alert_log=args.alert_log, secret=token)
+def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')
 
@@ -603,15 +609,12 @@ def cmd_list(args, clock, run_date):
     deadline_dt = parse_deadline(run_date, args.deadline or '18:45')
     token = read_finmind_token(args.finmind_env_file)
     groups_dir = Path(args.groups_dir)
-    attempt = 0
-    ran_final_round = False
-    missing_ref = 0
+    attempt, ran_final_round = 0, False
     while True:
         attempt += 1
-        attempt_ts, ep = clock.now_iso(), '-'
+        attempt_ts, ep, missing_ref = clock.now_iso(), '-', 0
         is_final_round = clock.now() >= deadline_dt
-        if is_final_round:
-            ran_final_round = True
+        ran_final_round = ran_final_round or is_final_round
         try:
             with acquire_lock(groups_dir) as acquired:
                 if not acquired:
@@ -665,14 +668,10 @@ def cmd_list(args, clock, run_date):
                                          inbox_folder=args.inbox_folder, token=token, timeout_sec=upload_timeout)
                 extra = f'local={local_state} drive={",".join(ops)}'
                 if missing_ref > 0:
-                    exec_day = clock.now().date().isoformat()
-                    test_prefix = '【測試】' if _is_test_run(args) else ''
-                    res = send_ops_alert(
-                        f'{test_prefix}每週族群名單已產出（含缺參考價剔除）',
-                        f'{test_prefix}{ep}（執行 {exec_day}，基準 {base_str}）已產出並上傳，缺參考價剔除 {missing_ref} 檔。',
-                        notification_root=args.notification_root,
-                        alert_log=args.alert_log,
-                        secret=token,
+                    res = _alert(
+                        args, '每週族群名單已產出（含缺參考價剔除）',
+                        f'{ep}（執行 {clock.now().date().isoformat()}，基準 {base_str}）已產出並上傳，缺參考價剔除 {missing_ref} 檔。',
+                        token=token,
                     )
                     extra += f' missing_ref={missing_ref} alert={_alert_code(res)}'
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
@@ -689,13 +688,13 @@ def cmd_list(args, clock, run_date):
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
                 continue
             exec_day = clock.now().date().isoformat()
-            test_prefix = '【測試】' if _is_test_run(args) else ''
-            hint = '' if test_prefix else manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
+            hint = manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
             note = '（不拿前一天頂替）' if err.retryable else ''
             ref_note = f'（缺參考價剔除 {missing_ref} 檔）' if missing_ref > 0 else ''
             _emit_alert_and_log(attempt_ts, args, ep=ep, day_str=base_str, attempt=attempt, code=err.code,
-                                title=f'{test_prefix}每週族群名單未產出',
-                                body=f'{test_prefix}{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。{hint}', token=token)
+                                title='每週族群名單未產出',
+                                body=f'{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。',
+                                hint=hint, token=token)
             return 1
 
 
@@ -846,7 +845,7 @@ def main(argv=None):
         hint = manual_rerun_hint(args, day_label) if re.fullmatch(r'\d{4}-\d{2}-\d{2}', day_label) else ''
         _emit_alert_and_log(dt.datetime.now(TAIPEI).isoformat(timespec='seconds'), args, ep='-', day_str=day_label,
                             attempt=None, code=err.code, title=title,
-                            body=f'執行 {exec_day}（{day_label}）{err.message}。{hint}'.strip())
+                            body=f'執行 {exec_day}（{day_label}）{err.message}。', hint=hint)
         return 1
     except Exception as exc:
         code = f'UNEXPECTED_{type(exc).__name__}'

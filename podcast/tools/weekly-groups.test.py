@@ -636,7 +636,9 @@ class WeeklyGroupsTest(unittest.TestCase):
                     self.assertEqual([p.name for p in sub_groups_fail.iterdir() if not p.name.startswith('.') and p.name != 'receipts'], [])
                     alerts = [json.loads(l) for l in sub_alerts.read_text(encoding='utf-8').splitlines() if l.strip()]
                     self.assertEqual(len(alerts), 1)
-                    self.assertIn('人工補跑', alerts[0]['body'])
+                    self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+                    self.assertTrue(alerts[0]['body'].startswith('【測試】'), alerts[0])
+                    self.assertNotIn('人工補跑', alerts[0]['body'])
                     self.assertIn('不拿前一天頂替', alerts[0]['body'])
                 finally:
                     self.tmp_sub.cleanup()
@@ -963,7 +965,8 @@ class WeeklyGroupsTest(unittest.TestCase):
         stamps = [line.split(' ')[0].split('T')[1][:8] for line in r.stdout.strip().splitlines()]
         self.assertEqual(stamps, ['17:45:00', '17:55:00', '18:05:00', '18:15:00', '18:25:00', '18:35:00', '18:45:00'])
         self.assertEqual(len(self.read_alerts()), 1)
-        self.assertIn('--confirmed-last-day', self.read_alerts()[0]['body'])
+        self.assertTrue(self.read_alerts()[0]['title'].startswith('【測試】'))
+        self.assertNotIn('人工補跑', self.read_alerts()[0]['body'])
 
         # Work exceeding deadline without a prior --final-round runs exactly one catch-up final round
         self.brain_state.unlink(missing_ok=True)
@@ -1070,7 +1073,15 @@ class WeeklyGroupsTest(unittest.TestCase):
         self.assertEqual(r_hint.returncode, 1)
         self.assertIn('alert=logged', r_hint.stdout)
         self.assertNotIn('人工補跑', r_hint.stdout)
-        self.assertIn('--confirmed-last-day', self.read_alerts()[-1]['body'])
+        self.assertTrue(self.read_alerts()[-1]['title'].startswith('【測試】'))
+        self.assertNotIn('人工補跑', self.read_alerts()[-1]['body'])
+        # Formal manual_rerun_hint still emits --confirmed-last-day
+        formal_args = wg_mod.build_parser().parse_args([
+            'list', '--registry', str(self.registry), '--finmind-env-file', str(self.env_file),
+            '--groups-dir', str(self.groups_dir), '--day', '2027-01-08',
+        ])
+        self.assertFalse(wg_mod._is_test_run(formal_args))
+        self.assertIn('--confirmed-last-day', wg_mod.manual_rerun_hint(formal_args, '2027-01-08', typhoon_hint=True))
 
     def test_b2_no_undefined_globals_static_check(self):
         import builtins
@@ -1181,8 +1192,8 @@ class WeeklyGroupsTest(unittest.TestCase):
         )
         self.assertEqual(r_l.returncode, 1)
         hint_l = self.read_alerts()[-1]['body']
-        self.assertIn('--day 2027-01-07', hint_l)
-        self.assertIn('--confirmed-last-day', hint_l)
+        self.assertTrue(hint_l.startswith('【測試】'), hint_l)
+        self.assertNotIn('人工補跑', hint_l)
 
         # m4 (manual --day 2027-02-01 run on 2/4 and 2/5): real clock date differs in alert body
         self._write_list_pair('EP91', '2027-01-29', prev_day='2027-01-22')
@@ -1266,10 +1277,19 @@ class WeeklyGroupsTest(unittest.TestCase):
         )
         self.assertEqual(r_sp_l.returncode, 1)
         body_sp_l = self.read_alerts()[-1]['body']
-        self.assertNotIn('<', body_sp_l)
-        self.assertNotIn('>', body_sp_l)
-        self.assertIn('把 YYYY-MM-DD 換成實際最後交易日', body_sp_l)
-        cmd_l = body_sp_l.split('人工補跑：', 1)[1].split('（', 1)[0]
+        self.assertTrue(body_sp_l.startswith('【測試】'), body_sp_l)
+        self.assertNotIn('人工補跑', body_sp_l)
+        # Formal manual_rerun_hint quotes space paths, uses YYYY-MM-DD (no angle brackets), and preserves flags
+        formal_sp = wg_mod.build_parser().parse_args([
+            'list', '--groups-dir', str(sp_groups), '--registry', str(self.registry),
+            '--finmind-env-file', str(sp_env), '--day', '2027-01-08',
+        ])
+        self.assertFalse(wg_mod._is_test_run(formal_sp))
+        hint_sp = wg_mod.manual_rerun_hint(formal_sp, '2027-01-08', typhoon_hint=True)
+        self.assertNotIn('<', hint_sp)
+        self.assertNotIn('>', hint_sp)
+        self.assertIn('把 YYYY-MM-DD 換成實際最後交易日', hint_sp)
+        cmd_l = hint_sp.split('人工補跑：', 1)[1].split('（', 1)[0]
         parsed_l = wg_mod.build_parser().parse_args(shlex.split(cmd_l)[3:])
         self.assertEqual(parsed_l.cmd, 'list')
         self.assertEqual(parsed_l.day, 'YYYY-MM-DD')

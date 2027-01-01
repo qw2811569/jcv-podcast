@@ -28,6 +28,7 @@ FILES = (
     'podcast/tools/build-ambush-data.py', 'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
     'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json',
     'podcast/tools/strategy-brain/jcv_brain.py', 'podcast/tools/weekly_groups_official.py', 'podcast/tools/weekly-groups.py',
+    'podcast/data/ordinary-share-rule.json',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
     *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
