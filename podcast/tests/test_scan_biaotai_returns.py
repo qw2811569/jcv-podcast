@@ -57,7 +57,7 @@ def _exdailyq_body(rows: list[list[str]], *, stat: str = "ok", date_range: str =
 
 
 def _twse_empty() -> dict:
-    return {"stat": "OK", "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"], "data": []}
+    return {"stat": "OK", "fields": ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"], "data": []}
 
 
 def _write_ledger(tmp: Path, events: dict | None = None) -> Path:
@@ -670,8 +670,8 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             fetcher = _FakeFetcher({
                 "twse_exright_20260724_20260821.json": {
                     "stat": "OK",
-                    "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
-                    "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                    "fields": ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"],
+                    "data": [["115年08月10日", "9999", "100.00", "99.88", "0.12", "權息", "9999,20260810"]],
                 },
                 "twse_exright_detail_9999_20260810.json": valid_detail,
                 "tpex_prepost.json": [{
@@ -691,11 +691,11 @@ class StrictOfficialNumbersTests(unittest.TestCase):
         # Corrupt every TWSE TWT49U pure cash cell
         for bad in ("", "--", "註3", "<missing>"):
             with self.subTest(table="TWT49U", bad=bad), tempfile.TemporaryDirectory() as td:
-                row = ["115年08月10日", "9999", bad, "息", ""] if bad != "<missing>" else ["115年08月10日", "9999"]
-                fields = ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"]
+                row = ["115年08月10日", "9999", "100.00", "95.00", bad, "息", ""]
+                fields = ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"]
                 if bad == "<missing>":
-                    row = ["115年08月10日", "9999", "息", ""]
-                    fields = ["資料日期", "股票代號", "權/息", "詳細資料", "權值+息值"]
+                    row = ["115年08月10日", "9999", "100.00", "95.00", "息", ""]
+                    fields = ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權/息", "詳細資料", "權值+息值"]
                 fetcher = _FakeFetcher({
                     "twse_exright_20260724_20260821.json": {"stat": "OK", "fields": fields, "data": [row]},
                     "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
@@ -725,8 +725,8 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                     fetcher = _FakeFetcher({
                         "twse_exright_20260724_20260821.json": {
                             "stat": "OK",
-                            "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
-                            "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                            "fields": ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"],
+                            "data": [["115年08月10日", "9999", "100.00", "99.88", "0.12", "權息", "9999,20260810"]],
                         },
                         "twse_exright_detail_9999_20260810.json": {"fields": d_fields, "data": [vals]},
                         "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
@@ -1034,8 +1034,8 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             fetcher = _FakeFetcher({
                 "twse_exright_20260724_20260821.json": {
                     "stat": "OK",
-                    "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
-                    "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                    "fields": ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"],
+                    "data": [["115年08月10日", "9999", "100.00", "99.88", "0.12", "權息", "9999,20260810"]],
                 },
                 "twse_exright_detail_9999_20260810.json": {"fields": d_fields, "data": [d_short]},
                 "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],

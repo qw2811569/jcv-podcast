@@ -129,9 +129,14 @@ for i, d in enumerate(days):
 # Corporate actions: TWSE TWT49U + TWT49UDetail, TPEx prepost + exDailyQ
 twt_fields = ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"]
 twt_row = [roc_bad_cn, "9999", "100.00", "98.00", "2.00", "權息", f"9999,{roc_bad_compact}"]
-if bad_table == "twt49u":
-    twt_row[5] = "息"
-    twt_row = twt_row[:-1] if bad_kind == "short" else (twt_row[:4] + [bad_val] + twt_row[5:])
+if bad_table.startswith("twt49u_master:"):
+    _, row_kind, col_key = bad_table.split(":", 2)
+    twt_row[5] = row_kind
+    if bad_kind == "short":
+        twt_row = twt_row[:-1]
+    else:
+        col_map = {"before": 2, "ref": 3, "val": 4, "kind": 5}
+        twt_row[col_map[col_key]] = bad_val
 write_json(f"twse_exright_{SCAN.compact(action_start)}_{SCAN.compact(week_end)}.json", {
     "stat": "OK", "strDate": SCAN.compact(action_start), "endDate": SCAN.compact(week_end),
     "fields": twt_fields, "data": [twt_row],
@@ -143,15 +148,23 @@ if bad_table == "twt49u_detail":
     det_row = det_row[:-1] if bad_kind == "short" else [bad_val, "0 股", "0 股", "0 元／股"]
 write_json(f"twse_exright_detail_9999_{roc_bad_compact}.json", {"stat": "OK", "fields": det_fields, "data": [det_row]})
 
+prepost_tables = ("tpex_prepost_full_window", "tpex_prepost_ok", "tpex_prepost_exdailyq_outage")
 prepost_row = {
     "SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": roc_bad_compact,
-    "CashDividend": bad_val if bad_table in ("tpex_prepost_ok", "tpex_prepost_fail") else "1.0",
+    "CashDividend": bad_val if bad_table in prepost_tables else "1.0",
     "StockDividendRatio": "0",
     "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0",
 }
-if bad_table in ("tpex_prepost_ok", "tpex_prepost_fail") and bad_kind == "short":
+if bad_table in prepost_tables and bad_kind == "short":
     del prepost_row["CashDividend"]
-write_json("tpex_prepost.json", [prepost_row])
+prepost_rows = [prepost_row]
+if bad_table == "tpex_prepost_full_window":
+    prepost_rows.insert(0, {
+        "SecuritiesCompanyCode": "00999B", "ExRrightsExDividendDate": "1150727",
+        "CashDividend": "0", "StockDividendRatio": "0",
+        "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0",
+    })
+write_json("tpex_prepost.json", prepost_rows)
 
 ex_fields = list(SCAN.TPEX_EXDAILYQ_FIELDS)
 ex_row = [roc_bad_slash, "9998", "1.0", "0", "0", "0", "0", "0"]
@@ -159,7 +172,7 @@ ex_peer = ["115/08/18", "9998", "1.0", "0", "0", "0", "0", "0"]
 if bad_table == "tpex_exdailyq":
     ex_row = ex_row[:-1] if bad_kind == "short" else (ex_row[:2] + [bad_val] + ex_row[3:])
 ex_cache = f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(week_end)}.json"
-if bad_table != "tpex_prepost_fail":
+if bad_table not in ("tpex_prepost_full_window", "tpex_prepost_exdailyq_outage"):
     write_json(ex_cache, {
         "stat": "ok", "date": f"{SCAN.compact(action_start)}~{SCAN.compact(week_end)}",
         "tables": [{"title": "", "totalCount": 2, "fields": ex_fields, "data": [ex_peer, ex_row]}],
@@ -168,7 +181,7 @@ if bad_table != "tpex_prepost_fail":
 # Serve week_end directly from cache without hitting the network (and simulate exDailyQ failure when requested)
 orig_json = SCAN.OfficialFetcher.json
 def offline_json(self, source, url, cache_name, *args, **kwargs):
-    if bad_table == "tpex_prepost_fail" and cache_name == ex_cache:
+    if bad_table == "tpex_prepost_exdailyq_outage" and cache_name == ex_cache:
         raise RuntimeError("synthetic exDailyQ outage")
     if kwargs.get("bypass_cache"):
         kwargs["bypass_cache"] = False
@@ -199,16 +212,27 @@ print(str(ep_dir / "biaotai-scan.json"))
 print(str(reg_path))
 `
 
+const TWT49U_MASTER_CASES = ['權', '息', '權息'].flatMap((rowKind) => [
+  { id: `twt49u_master:${rowKind}:row`, badStock: '9999', kinds: ['short'], expectExcluded: true, expectCount: 1 },
+  { id: `twt49u_master:${rowKind}:before`, badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  { id: `twt49u_master:${rowKind}:ref`, badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  { id: `twt49u_master:${rowKind}:val`, badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
+])
+
 const CASES = [
   { id: 'mi_index', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'daily_quotes', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
-  { id: 'twt49u', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  ...TWT49U_MASTER_CASES,
+  { id: 'twt49u_master:息:kind', badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'twt49u_detail', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'tpex_exdailyq', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  // 涵蓋整段回看窗的 prepost（不打 exDailyQ，直接走主線）：單檔壞格全程 exit 0、只排除 9998
+  { id: 'tpex_prepost_full_window', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectTpexSource: 'TPEx tpex_exright_prepost' },
   { id: 'tpex_prepost_ok', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: false, expectCount: 1, expectSuperseded: 'TPEx exDailyQ' },
-  { id: 'tpex_prepost_fail', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectMa20Exit: 1 },
+  // 整張表抓不到，照舊停（exDailyQ 故障退回未核對，MA20 正式核對維持 exit 1）
+  { id: 'tpex_prepost_exdailyq_outage', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectMa20Exit: 1, note: '整張表抓不到，照舊停' },
 ]
 
 function runScan(workDir, mode, badTable, badKind) {
@@ -288,13 +312,18 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
 
     for (const c of CASES) {
       for (const kind of c.kinds) {
-        const mode = `${c.id}_${kind}`
+        const mode = `${c.id.replaceAll(':', '_')}_${kind}`
         const { scanPath, regPath } = runScan(workDir, mode, c.id, kind)
         const { scanDoc, a3, ma20, cap } = await runCheckers(scanPath, regPath)
         assert.deepEqual(a3.errors, [], `${mode} A3 errors`)
         assert.equal(cap.status, 0, `${mode} capability failed:\n${cap.stdout}\n${cap.stderr}`)
         assert.equal(ma20.status, c.expectMa20Exit ?? 0, `${mode} ma20 unexpected exit ${ma20.status}:\n${ma20.stdout}\n${ma20.stderr}`)
         assert.equal(scanDoc.metadata.unreadable_cells_count, c.expectCount, `${mode} unreadable_cells_count`)
+
+        if (c.expectTpexSource) {
+          assert.equal(scanDoc.metadata.corporate_action_coverage.tpex_source, c.expectTpexSource, `${mode} tpex_source`)
+          assert.equal(scanDoc.metadata.corporate_action_coverage.tpex_covers_window, true, `${mode} tpex_covers_window`)
+        }
 
         if (c.id === 'tpex_exdailyq' && kind === 'short') {
           assert.equal(scanDoc.metadata.unreadable_cells[0].date, '2026-08-19', `${mode} should keep parsed date`)
@@ -318,8 +347,8 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
       }
     }
 
-    // Negative controls: stripping markers on corrupted output MUST make checkers fail
-    const twtBad = runScan(workDir, 'neg_twt49u_dash', 'twt49u', 'dash')
+    // Negative controls: stripping markers on corrupted 權息 row MUST make checkers fail
+    const twtBad = runScan(workDir, 'neg_twt49u_master_val_dash', 'twt49u_master:權息:val', 'dash')
     const twtDoc = JSON.parse(fs.readFileSync(twtBad.scanPath, 'utf8'))
     twtDoc.metadata.corporate_action_coverage.unverified_stocks = []
     const negTwtPath = path.join(workDir, 'neg-twt.json')

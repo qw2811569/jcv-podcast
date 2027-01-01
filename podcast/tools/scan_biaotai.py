@@ -3612,6 +3612,8 @@ def fetch_corporate_actions(
     required = (
         "資料日期",
         "股票代號",
+        "除權息前收盤價",
+        "除權息參考價",
         "權值+息值",
         "權/息",
         "詳細資料",
@@ -3653,7 +3655,48 @@ def fetch_corporate_actions(
         ) is not None:
             unverified_action_stocks.add(stock_id)
             continue
-        action_kind = str(row[listed_idx["權/息"]] or "").strip()
+        master_ok = True
+        for price_field in ("除權息前收盤價", "除權息參考價"):
+            raw_price = row[listed_idx[price_field]]
+            try:
+                parsed_price = _parse_official_number(
+                    raw_price, table="TWSE TWT49U", field=price_field, allow_negative=False
+                )
+                if not (parsed_price > 0):
+                    raise DataAbort(f"TWSE TWT49U {stock_id} {action_day} {price_field} 必須為正數：{raw_price!r}")
+            except DataAbort as exc:
+                master_ok = False
+                _record_bad_cell(
+                    unreadable_cells, unverified_action_stocks,
+                    file=listed_cache, day_iso=action_day.isoformat(),
+                    stock_id=stock_id, field=price_field, raw_value=raw_price, reason=str(exc),
+                )
+        raw_master_val = row[listed_idx["權值+息值"]]
+        master_cash_or_rights = 0.0
+        try:
+            master_cash_or_rights = _parse_official_number(
+                raw_master_val, table="TWSE TWT49U", field="權值+息值", allow_negative=False
+            )
+        except DataAbort as exc:
+            master_ok = False
+            _record_bad_cell(
+                unreadable_cells, unverified_action_stocks,
+                file=listed_cache, day_iso=action_day.isoformat(),
+                stock_id=stock_id, field="權值+息值", raw_value=raw_master_val, reason=str(exc),
+            )
+        raw_kind = row[listed_idx["權/息"]]
+        action_kind = raw_kind.strip() if isinstance(raw_kind, str) else ""
+        # TWSE TWT49U「權/息」欄只認「權」「息」「權息」（對齊 lib/official-capital-events.mjs:166）。
+        if action_kind not in ("權", "息", "權息"):
+            master_ok = False
+            _record_bad_cell(
+                unreadable_cells, unverified_action_stocks,
+                file=listed_cache, day_iso=action_day.isoformat(),
+                stock_id=stock_id, field="權/息", raw_value=raw_kind,
+                reason=f"TWSE TWT49U 權/息 無法辨識：{raw_kind!r}",
+            )
+        if not master_ok:
+            continue
         cash = 0.0
         stock_ratio = 0.0
         subscription_ratio = 0.0
@@ -3719,17 +3762,7 @@ def fetch_corporate_actions(
                 )
                 continue
         else:
-            val_idx = listed_idx["權值+息值"]
-            raw_cash = row[val_idx] if val_idx < len(row) else _MISSING
-            try:
-                cash = _parse_official_number(raw_cash, table="TWSE TWT49U", field="權值+息值", allow_negative=False)
-            except DataAbort as exc:
-                _record_bad_cell(
-                    unreadable_cells, unverified_action_stocks,
-                    file=listed_cache, day_iso=action_day.isoformat(),
-                    stock_id=stock_id, field="權值+息值", raw_value=raw_cash, reason=str(exc),
-                )
-                continue
+            cash = master_cash_or_rights
         listed_events[stock_id].append({
             "date": date_label(action_day),
             "cash_dividend": cash,
