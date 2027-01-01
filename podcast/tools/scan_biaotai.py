@@ -3037,8 +3037,102 @@ def _build_company_maps(
     return companies
 
 
+TPEX_EXDAILYQ_FIELDS = ("除權息日期", "代號", "現金股利", "每仟股無償配股", "現金增資股數", "現金增資認購價", "原股東認購股數", "按持股比例仟股認購")
+TPEX_SECURITY_ID_RE = re.compile(r"^(?=.{2,12}$)(?=.*\d)[0-9A-Z]+$")
+STRICT_DECIMAL_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
+
+
+def _tpex_exdailyq_url(action_start: date, week_end: date) -> str:
+    params = urllib.parse.urlencode({"startDate": slash(action_start), "endDate": slash(week_end), "response": "json"})
+    return f"https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?{params}"
+
+
+def _strict_official_non_negative(value: Any, label: str) -> float:
+    if value is None or isinstance(value, bool):
+        raise DataAbort(f"{label}={value!r} 不是官方數字")
+    if isinstance(value, (int, float)):
+        parsed = float(value)
+    elif isinstance(value, str) and STRICT_DECIMAL_RE.fullmatch(value.replace(",", "").strip()):
+        parsed = float(value.replace(",", "").strip())
+    else:
+        raise DataAbort(f"{label}={value!r} 解析不出官方數字")
+    if not math.isfinite(parsed) or parsed < 0:
+        raise DataAbort(f"{label}={value!r} 必須是 >= 0 的有限數")
+    return parsed
+
+
+def _parse_tpex_exdailyq_date(value: Any) -> date | None:
+    m = isinstance(value, str) and re.fullmatch(r"(?:(\d{3})/(\d{2})/(\d{2})|(\d{3})(\d{2})(\d{2}))", value.strip())
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1) or m.group(4)) + 1911, int(m.group(2) or m.group(5)), int(m.group(3) or m.group(6)))
+    except ValueError:
+        return None
+
+
+def parse_tpex_exdailyq_actions(body: Any, action_start: date, week_end: date) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, str]]]:
+    label, expected_date = "TPEx exDailyQ", f"{compact(action_start)}~{compact(week_end)}"
+    if not isinstance(body, dict) or str(body.get("stat") or "").strip() != "ok":
+        raise DataAbort(f"{label} stat={body.get('stat') if isinstance(body, dict) else type(body).__name__} 必須是 ok")
+    if str(body.get("date") or "").strip() != expected_date:
+        raise DataAbort(f"{label} date={body.get('date')!r} 與查詢範圍 {expected_date} 不一致")
+    tables = body.get("tables")
+    if not isinstance(tables, list) or len(tables) != 1 or not isinstance(tables[0], dict):
+        raise DataAbort(f"{label} tables 必須是單一表格")
+    fields, data, total = tables[0].get("fields"), tables[0].get("data"), tables[0].get("totalCount")
+    if not isinstance(fields, list) or not isinstance(data, list) or any(not isinstance(f, str) or not f.strip() for f in fields) or len(set(fields)) != len(fields):
+        raise DataAbort(f"{label} fields/data 格式不合法")
+    missing = [f for f in TPEX_EXDAILYQ_FIELDS if f not in fields]
+    if missing:
+        raise DataAbort(f"{label} 缺必要欄位：{', '.join(missing)}")
+    if isinstance(total, bool) or not isinstance(total, int) or total != len(data):
+        raise DataAbort(f"{label} totalCount={total!r} 與資料列數 {len(data)} 不一致")
+    if not data:
+        return {}, []
+    at, events, skipped = {f: i for i, f in enumerate(fields)}, defaultdict(list), []
+    for idx, row in enumerate(data):
+        if not isinstance(row, list) or len(row) != len(fields):
+            raise DataAbort(f"{label}[{idx}] 欄數必須 exact 等於 fields")
+        code = str(row[at["代號"]] if row[at["代號"]] is not None else "").strip()
+        if not TPEX_SECURITY_ID_RE.fullmatch(code):
+            raise DataAbort(f"{label}[{idx}] 代號不合法：{code or '空白'}")
+        common, event_day = is_common_stock(code), _parse_tpex_exdailyq_date(row[at["除權息日期"]])
+        if event_day is None:
+            if common:
+                raise DataAbort(f"{label}[{idx}] {code} 日期無法解析：{row[at['除權息日期']]!r}")
+            skipped.append({"stock_id": code, "reason": "INVALID_TPEX_EXDAILYQ_DATE", "detail": str(row[at["除權息日期"]])})
+            continue
+        if not (action_start <= event_day <= week_end):
+            raise DataAbort(f"{label}[{idx}] {code} 除權息日期 {event_day} 不在 {action_start}~{week_end}")
+        try:
+            n = lambda name: _strict_official_non_negative(row[at[name]], f"{label} {code}:{event_day} {name}")
+            cash, stock_ratio = n("現金股利"), n("每仟股無償配股") / 1000.0
+            sub_shares, sub_price, orig_shares, per_k_sub = n("現金增資股數"), n("現金增資認購價"), n("原股東認購股數"), n("按持股比例仟股認購")
+            if sub_shares > 0 and orig_shares <= 0:
+                raise DataAbort(f"{label} {code}:{event_day} 有現金增資股數但原股東認購股數為 0")
+            sub_ratio = (per_k_sub / 1000.0) * sub_shares / orig_shares if sub_shares > 0 else 0.0
+            if sub_ratio > 0 and sub_price <= 0:
+                raise DataAbort(f"{label} {code}:{event_day} 有現增比例但認購價非正數")
+            if common and cash == 0 and stock_ratio == 0 and sub_ratio == 0:
+                raise DataAbort(f"{label} {code}:{event_day} 官方事件四個數值全為 0，拒絕把空事件當已還原")
+        except DataAbort as exc:
+            if common:
+                raise
+            skipped.append({"stock_id": code, "reason": "INVALID_TPEX_EXDAILYQ_ROW", "detail": str(exc)})
+            continue
+        if common:
+            label_day = date_label(event_day)
+            if any(ev["date"] == label_day for ev in events[code]):
+                raise DataAbort(f"{label} 普通股 {code} 在 {event_day} 出現多列事件，視為不可信")
+            events[code].append({"date": label_day, "cash_dividend": cash, "stock_dividend_ratio": stock_ratio, "subscription_ratio": sub_ratio, "subscription_price": sub_price, "source": label})
+    if len(skipped) == len(data):
+        raise DataAbort(f"{label} 全部 {len(data)} 列都無法解析，不能當成沒有上櫃除權息")
+    return dict(events), skipped
+
+
 def fetch_corporate_actions(
-    fetcher: OfficialFetcher, action_start: date, week_end: date
+    fetcher: OfficialFetcher, action_start: date, week_end: date, *, ledger_path: Path | None = None
 ) -> tuple[dict[str, tuple[float, float]], dict[str, list[dict[str, Any]]], dict[str, Any]]:
     """公司行動取數。
 
@@ -3133,76 +3227,126 @@ def fetch_corporate_actions(
             "source": "TWSE TWT49U/TWT49UDetail",
         })
 
-    tpex_events: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    source_days: list[date] = []
-    for row in tpex_rows:
-        iso = roc_compact_to_iso(row.get("ExRrightsExDividendDate"))
-        if not iso:
-            continue
-        event_day = date.fromisoformat(iso)
-        source_days.append(event_day)
-        if not (action_start <= event_day <= week_end):
-            continue
-        stock_id = str(row.get("SecuritiesCompanyCode", "")).strip()
-        if not is_common_stock(stock_id):
-            continue
-        tpex_events[stock_id].append({
-            "date": date_label(event_day),
-            "cash_dividend": number(row.get("CashDividend")) or 0.0,
-            "stock_dividend_ratio": number(row.get("StockDividendRatio")) or 0.0,
-            "subscription_ratio": number(row.get("SubscriptionRatioToNewSharesIssued")) or 0.0,
-            "subscription_price": number(row.get("SubscriptionPricePerShare")) or 0.0,
-            "source": "TPEx tpex_exright_prepost",
-        })
-    # 單次抓取只有滾動視窗（實測 2026-07-26 當天最早只到 2026-07-15，但回看窗要 06-26）。
-    # 累積帳本補歷史：每次抓取都併進去，覆蓋範圍隨時間長大。
-    # 帳本工具：tools/build-corporate-action-ledger.mjs（--status 看覆蓋與缺口）
-    ledger_path = Path(__file__).resolve().parent.parent / "data" / "tpex-corporate-actions.json"
-    ledger_from = ledger_to = None
-    if ledger_path.exists():
-        with ledger_path.open(encoding="utf-8") as handle:
-            ledger = json.load(handle)
-        ledger_from, ledger_to = ledger.get("covered_from"), ledger.get("covered_to")
-        for stock_id, events in (ledger.get("events") or {}).items():
+    def _prepost_events() -> dict[str, list[dict[str, Any]]]:
+        events: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for row in tpex_rows:
+            iso = roc_compact_to_iso(row.get("ExRrightsExDividendDate"))
+            if not iso:
+                continue
+            event_day = date.fromisoformat(iso)
+            if not (action_start <= event_day <= week_end):
+                continue
+            stock_id = str(row.get("SecuritiesCompanyCode", "")).strip()
             if not is_common_stock(stock_id):
                 continue
-            known = {e["date"] for e in tpex_events.get(stock_id, [])}
-            for ev in events:
-                iso = ev.get("date")
-                if not iso:
-                    continue
-                event_day = date.fromisoformat(iso)
-                if not (action_start <= event_day <= week_end):
-                    continue
-                label = date_label(event_day)
-                if label in known:
-                    continue
-                tpex_events[stock_id].append({
-                    "date": label,
-                    "cash_dividend": float(ev.get("cash") or 0.0),
-                    "stock_dividend_ratio": float(ev.get("stock_ratio") or 0.0),
-                    "subscription_ratio": float(ev.get("sub_ratio") or 0.0),
-                    "subscription_price": float(ev.get("sub_price") or 0.0),
-                    "source": "TPEx 累積帳本",
-                })
+            events[stock_id].append({
+                "date": date_label(event_day),
+                "cash_dividend": number(row.get("CashDividend")) or 0.0,
+                "stock_dividend_ratio": number(row.get("StockDividendRatio")) or 0.0,
+                "subscription_ratio": number(row.get("SubscriptionRatioToNewSharesIssued")) or 0.0,
+                "subscription_price": number(row.get("SubscriptionPricePerShare")) or 0.0,
+                "source": "TPEx tpex_exright_prepost",
+            })
+        return events
 
+    source_days = [
+        date.fromisoformat(iso)
+        for row in tpex_rows
+        if (iso := roc_compact_to_iso(row.get("ExRrightsExDividendDate")))
+    ]
     live_from = min(source_days).isoformat() if source_days else None
-    # 有效覆蓋起點 = 本次抓取與帳本兩者能一起蓋到的最早日
-    effective_from = min([x for x in (live_from, ledger_from) if x], default=None)
+    live_to = max(source_days).isoformat() if source_days else None
+    ledger_file = ledger_path or (Path(__file__).resolve().parent.parent / "data" / "tpex-corporate-actions.json")
+    ledger: dict[str, Any] | None = None
+    ledger_from = ledger_to = None
+    if ledger_file.exists():
+        with ledger_file.open(encoding="utf-8") as handle:
+            ledger = json.load(handle)
+        ledger_from, ledger_to = ledger.get("covered_from"), ledger.get("covered_to")
+
+    tpex_exdailyq_skipped: list[dict[str, str]] = []
+    tpex_exdailyq_error: str | None = None
+    known_prepost = _prepost_events()
+    prepost_dup = next(
+        (f"{c}（{evs[i]['date']}）" for c, evs in known_prepost.items() for i in range(len(evs)) if any(o["date"] == evs[i]["date"] for o in evs[:i])),
+        None,
+    )
+    # 單一來源：prepost 無同日多列且涵蓋起點就直接用；不夠早改問 exDailyQ；任一不可信或失敗才退回 prepost+帳本且涵蓋寫 false。
+    if prepost_dup is None and live_from is not None and live_from <= action_start.isoformat():
+        tpex_events = dict(known_prepost)
+        tpex_source, tpex_covers_window, effective_from = "TPEx tpex_exright_prepost", True, live_from
+    else:
+        exdailyq_cache = f"tpex_exdailyq_{compact(action_start)}_{compact(week_end)}.json"
+
+        def _validate_exdailyq(body: Any) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, str]]]:
+            parsed, skipped = parse_tpex_exdailyq_actions(body, action_start, week_end)
+            keys = {(code, ev["date"]) for code, evs in parsed.items() for ev in evs}
+            missing = [f"{code}（{ev['date']}）" for code, evs in known_prepost.items() for ev in evs if (code, ev["date"]) not in keys]
+            if missing:
+                raise DataAbort(f"TPEx exDailyQ 缺少滾動快照已知事件 {missing[0]}，可能尚未公布")
+            return parsed, skipped
+
+        try:
+            if prepost_dup is not None:
+                raise DataAbort(f"TPEx tpex_exright_prepost 普通股 {prepost_dup} 同日出現多列事件，視為不可信")
+            exdailyq_body = fetcher.json("TPEx exDailyQ", _tpex_exdailyq_url(action_start, week_end), exdailyq_cache, validator=_validate_exdailyq, refetch_invalid_cache=True)
+            tpex_events, tpex_exdailyq_skipped = _validate_exdailyq(exdailyq_body)
+            tpex_source, tpex_covers_window, effective_from = "TPEx exDailyQ", True, action_start.isoformat()
+        except Exception as exc:
+            fetcher.sources.pop(exdailyq_cache, None)
+            tpex_exdailyq_error = str(exc)
+            print(f"[warn] TPEx exDailyQ fallback failed; marking coverage unverified: {exc}", file=sys.stderr)
+            merged: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for stock_id, evs in known_prepost.items():
+                seen_dates: set[str] = set()
+                for ev in evs:
+                    if ev["date"] in seen_dates:
+                        tpex_exdailyq_skipped.append({
+                            "stock_id": stock_id,
+                            "reason": "DUPLICATE_TPEX_PREPOST_SAME_DAY",
+                            "detail": f"同日多列：{ev['date']}",
+                        })
+                        continue
+                    seen_dates.add(ev["date"])
+                    merged[stock_id].append(ev)
+            for stock_id, events in ((ledger or {}).get("events") or {}).items():
+                if not is_common_stock(stock_id):
+                    continue
+                known = {e["date"] for e in merged.get(stock_id, [])}
+                for ev in events:
+                    iso = ev.get("date")
+                    if not iso:
+                        continue
+                    event_day = date.fromisoformat(iso)
+                    label = date_label(event_day)
+                    if action_start <= event_day <= week_end and label not in known:
+                        merged[stock_id].append({
+                            "date": label,
+                            "cash_dividend": float(ev.get("cash") or 0.0),
+                            "stock_dividend_ratio": float(ev.get("stock_ratio") or 0.0),
+                            "subscription_ratio": float(ev.get("sub_ratio") or 0.0),
+                            "subscription_price": float(ev.get("sub_price") or 0.0),
+                            "source": "TPEx 累積帳本",
+                        })
+            tpex_events = dict(merged)
+            tpex_source, tpex_covers_window, effective_from = "TPEx tpex_exright_prepost+ledger_unverified", False, live_from
+
     coverage = {
         "requested_from": action_start.isoformat(),
         "requested_to": week_end.isoformat(),
         "twse_live_from": min(listed_source_days).isoformat() if listed_source_days else None,
         "twse_live_to": max(listed_source_days).isoformat() if listed_source_days else None,
         "tpex_live_from": live_from,
-        "tpex_live_to": max(source_days).isoformat() if source_days else None,
+        "tpex_live_to": live_to,
         "tpex_ledger_from": ledger_from,
         "tpex_ledger_to": ledger_to,
         "effective_from": effective_from,
-        # 有效起點晚於我們要的起點 = 有一段回看窗沒有任何來源覆蓋，下游必須輸出 unknown
-        "tpex_covers_window": bool(effective_from) and effective_from <= action_start.isoformat(),
+        "tpex_covers_window": tpex_covers_window,
+        "tpex_source": tpex_source,
+        "tpex_exdailyq_skipped": tpex_exdailyq_skipped,
+        "tpex_exdailyq_error": tpex_exdailyq_error,
     }
-    return dict(listed_events), dict(tpex_events), coverage
+    return dict(listed_events), tpex_events, coverage
 
 
 def load_history(
