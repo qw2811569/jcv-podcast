@@ -3026,7 +3026,7 @@ class JP125PythonCutoverTest(unittest.TestCase):
         with (out / '6-選股料-2-下週事件.csv').open(encoding='utf-8-sig') as f:
             ev = {r['代號']: r['內容'] for r in csv.DictReader(f) if r['事件'] == '除權息'}
         self.assertIn('現金股利 待公告', ev['9901'])
-        self.assertIn('現金股利 0；無償配股率 10', ev['9902'])
+        self.assertIn('現金股利 待公告；無償配股率 10', ev['9902'])
         self.assertIn('現金股利 0', ev['9999'])
         self.assertIn('現金股利 待公告；無償配股率 0；現金增資配股率 0', ev['9998'])
         self.assertIn('現金股利 待公告；無償配股率 1；現金增資配股率 0', ev['9997'])
@@ -3091,6 +3091,33 @@ class JP125PythonCutoverTest(unittest.TestCase):
         self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('103')), ('3.00', '安靜'))
         self.assertEqual(mod.weekly_price_change_and_bucket(Decimal('100'), Decimal('103.01')), ('3.01', '動能'))
 
+        # F05 end-to-end: stock absent from all week_days T86 rows (fl_complete=True) still calls daily_lots
+        st = base_state()
+        for day_map in st['t86_trust'].values():
+            day_map.pop('9903', None)
+        calls = []
+        orig_daily_lots = mod.daily_lots
+
+        def spy_daily_lots(fl_src, fl_ok_days, week_days, code, idx):
+            calls.append((code, idx))
+            return orig_daily_lots(fl_src, fl_ok_days, week_days, code, idx)
+
+        out = self.root / 'f05-absent'
+        with patch.object(mod, 'daily_lots', side_effect=spy_daily_lots):
+            manifest = mod.build_ambush_data(
+                air_date='2026-12-25', out_dir=out, cache_dir=self.root / 'f05-absent-cache',
+                holiday_files=[H2026, H2027], spacing=0, mops_spacing=0,
+                fetcher=make_fake_fetcher(st), sleep=lambda _: None,
+                now_taipei=lambda: dt.datetime(2026, 12, 24, 21, 0, tzinfo=TAIPEI),
+            )
+        self.assertTrue(manifest['institutional_complete'])
+        self.assertIn(('9903', 0), calls)
+        self.assertIn(('9903', 1), calls)
+        with (out / '6-選股料-1-全市場.csv').open(encoding='utf-8-sig') as f:
+            mk = {r['代號']: r for r in csv.DictReader(f)}
+        self.assertEqual(mk['9903']['外資每日(張)'], '0 0 0 0')
+        self.assertEqual(mk['9903']['投信每日(張)'], '0 0 0 0')
+
     def test_short_and_malformed_rows_fail_closed(self):
         t86_fields = ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數']
         for bad_row in (['9998', '2500', '0', '0', '0'], {'bad': True}):
@@ -3149,19 +3176,54 @@ class JP125PythonCutoverTest(unittest.TestCase):
         self.assertEqual(by_f['上市本週除權息']['狀態'], 'failed')
 
     def test_bad_utf8_and_bom_rejected(self):
-        bad_utf8 = b'{"a":"\xff"}'
-        bom_json = b'\xef\xbb\xbf{"a":1}'
-        for raw in (bad_utf8, bom_json):
-            for label, fn in (
-                ('holidays', lambda b=raw: mod.parse_twse_holidays(b)),
-                ('mi_index', lambda b=raw: mod._parse_twse_mi_index(b, '2026-12-24')),
-                ('tpex_quotes', lambda b=raw: mod._parse_tpex_quotes(b, '2026-12-24')),
-                ('t86', lambda b=raw: mod._parse_twse_t86(b, '2026-12-24')),
-                ('tpex_insti', lambda b=raw: mod._parse_tpex_insti(b, '2026-12-24')),
-            ):
-                with self.subTest(parser=label, bad_len=len(raw)):
-                    with self.assertRaises(ValueError):
-                        fn()
+        # Direct helper checks (cannot pass due to missing schema fields)
+        with self.assertRaisesRegex(ValueError, r'BOM'):
+            mod._parse_json_utf8(b'\xef\xbb\xbf{"ok":1}')
+        with self.assertRaises(UnicodeDecodeError):
+            mod._parse_json_utf8(b'{"ok":"\xff"}')
+
+        # Valid payloads per parser, corrupted ONLY by encoding (BOM or invalid UTF-8 byte)
+        tpex_fields = ['代號'] + [f'c{i}' for i in range(1, 23)] + ['三大法人合計買賣超股數']
+        tpex_row = ['9997'] + ['0'] * 23
+        tpex_row[10] = '1000'
+        tpex_row[23] = '1000'
+        cases = [
+            (
+                'holidays',
+                json.dumps([{'Date': '1160101', 'Name': '__BAD__休市日', 'Description': '依規定放假1日。'}], ensure_ascii=False).encode('utf-8'),
+                lambda b: mod.parse_twse_holidays(b),
+            ),
+            (
+                'mi_index',
+                json.dumps({'date': '20261224', 'tables': [{'title': '每日收盤行情', 'fields': ['證券代號', '證券名稱', '收盤價'], 'data': [['9999', '__BAD__甲', '100.00']]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_twse_mi_index(b, '2026-12-24'),
+            ),
+            (
+                'tpex_quotes',
+                json.dumps({'date': '20261224', 'tables': [{'title': '上櫃股票行情', 'fields': ['代號', '名稱', '收盤'], 'data': [['9997', '__BAD__丙', '50.00']]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_tpex_quotes(b, '2026-12-24'),
+            ),
+            (
+                't86',
+                json.dumps({'stat': 'OK', 'date': '20261224', 'fields': ['證券代號', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數', '備註__BAD__'], 'data': [['9999', '1000', '0', '0', '0', '1000', 'ok']]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_twse_t86(b, '2026-12-24'),
+            ),
+            (
+                'tpex_insti',
+                json.dumps({'date': '20261224', 'tables': [{'fields': tpex_fields, 'data': [['9997', '__BAD__', *tpex_row[2:]]]}]}, ensure_ascii=False).encode('utf-8'),
+                lambda b: mod._parse_tpex_insti(b, '2026-12-24'),
+            ),
+        ]
+        for label, valid_bytes, fn in cases:
+            with self.subTest(parser=label):
+                # Baseline valid bytes must parse cleanly
+                fn(valid_bytes)
+                with self.assertRaisesRegex(ValueError, r'BOM'):
+                    fn(b'\xef\xbb\xbf' + valid_bytes)
+                bad_utf8 = valid_bytes.replace(b'__BAD__', b'\xff')
+                self.assertNotEqual(bad_utf8, valid_bytes)
+                with self.assertRaises(UnicodeDecodeError):
+                    fn(bad_utf8)
 
     def test_spacing_timeouts_deadline_and_default_fetcher_timeout(self):
         import socket
@@ -3223,33 +3285,80 @@ class JP125PythonCutoverTest(unittest.TestCase):
         self.assertLessEqual(seen_dl_timeouts[mod.TWSE_MI_INDEX.format(ymd='20261218')], 1.0)
         self.assertTrue(any(s.get('原因') == '超過時限未抓' for s in dl_manifest['sources']))
 
-        # Real socket timeout propagation in default_fetcher (loopback stall)
-        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        try:
-            srv.bind(('127.0.0.1', 0))
-            srv.listen(1)
-            port = srv.getsockname()[1]
+        # Real loopback HTTP timeout/streaming tests in default_fetcher
+        def run_loopback_case(handler_fn, req_timeout, expect_body=None):
+            srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            accepted_evt = threading.Event()
             stop_evt = threading.Event()
-            accepted = []
+            try:
+                srv.bind(('127.0.0.1', 0))
+                srv.listen(1)
+                port = srv.getsockname()[1]
 
-            def hold_conn():
-                srv.settimeout(2.0)
-                try:
-                    conn, _ = srv.accept()
-                    accepted.append(conn)
-                    stop_evt.wait(2.0)
-                    conn.close()
-                except OSError:
-                    pass
+                def serve():
+                    srv.settimeout(2.0)
+                    try:
+                        conn, _ = srv.accept()
+                        accepted_evt.set()
+                        try:
+                            conn.settimeout(1.0)
+                            try:
+                                conn.recv(4096)
+                            except OSError:
+                                pass
+                            handler_fn(conn, stop_evt)
+                        finally:
+                            conn.close()
+                    except OSError:
+                        pass
 
-            th = threading.Thread(target=hold_conn, daemon=True)
-            th.start()
-            with self.assertRaises((TimeoutError, OSError)):
-                mod.default_fetcher(f'http://127.0.0.1:{port}/hang', timeout=0.15)
-            stop_evt.set()
-            th.join(timeout=2.0)
-        finally:
-            srv.close()
+                th = threading.Thread(target=serve, daemon=True)
+                th.start()
+                if expect_body is not None:
+                    got = mod.default_fetcher(f'http://127.0.0.1:{port}/test', timeout=req_timeout)
+                    self.assertEqual(got, expect_body)
+                else:
+                    with self.assertRaises((TimeoutError, socket.timeout, urllib.error.URLError)) as ctx:
+                        mod.default_fetcher(f'http://127.0.0.1:{port}/test', timeout=req_timeout)
+                    err = ctx.exception
+                    if isinstance(err, urllib.error.URLError):
+                        self.assertIsInstance(err.reason, (TimeoutError, socket.timeout), repr(err))
+                self.assertTrue(accepted_evt.is_set(), 'loopback server never accepted connection')
+                stop_evt.set()
+                th.join(timeout=2.0)
+            finally:
+                stop_evt.set()
+                srv.close()
+
+        import time as _time
+        import urllib.error
+
+        # (a) Chunked steady stream exceeding total timeout succeeds because each read arrives within timeout
+        def chunked_ok(conn, stop_evt):
+            conn.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n')
+            for i in range(1, 5):
+                if stop_evt.is_set():
+                    return
+                chunk = f'c{i}'.encode('ascii')
+                conn.sendall(f'{len(chunk):x}\r\n'.encode('ascii') + chunk + b'\r\n')
+                _time.sleep(0.08)
+            conn.sendall(b'0\r\n\r\n')
+
+        # (b) Headers + first chunk, then mid-body stall times out
+        def body_stall(conn, stop_evt):
+            conn.sendall(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nfirst\r\n')
+            stop_evt.wait(2.0)
+
+        # (c) Headers stall times out
+        def header_stall(conn, stop_evt):
+            stop_evt.wait(2.0)
+
+        with self.subTest(loopback='chunked_ok'):
+            run_loopback_case(chunked_ok, req_timeout=0.25, expect_body=b'c1c2c3c4')
+        with self.subTest(loopback='body_stall'):
+            run_loopback_case(body_stall, req_timeout=0.15)
+        with self.subTest(loopback='header_stall'):
+            run_loopback_case(header_stall, req_timeout=0.15)
 
     def test_quarter_boundaries_cli_non_friday_twt49u_headers_and_rev_note(self):
         boundaries = [

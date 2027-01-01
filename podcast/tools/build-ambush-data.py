@@ -1618,14 +1618,9 @@ def build_ambush_data(
         fl_src = twse_fl if mk == '上市' else tpex_fl
         if fl_complete:
             present = [fl_src[d][c] for d in week_days if c in fl_src[d]]
-            if present:
-                totals = [shares_to_whole_lots(sum(v[i] for v in present)) for i in range(4)]
-                f_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 0)
-                t_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 1)
-            else:
-                totals = [0, 0, 0, 0]
-                f_daily = ' '.join('0' for _ in week_days)
-                t_daily = ' '.join('0' for _ in week_days)
+            totals = [shares_to_whole_lots(sum(v[i] for v in present)) for i in range(4)] if present else [0, 0, 0, 0]
+            f_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 0)
+            t_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 1)
             fl_cols = [*totals, f_daily, t_daily]
         elif fl_ok_days:
             f_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 0)
@@ -1666,7 +1661,7 @@ def build_ambush_data(
                     cr = dec(re.sub(r'<[^>]+>', '', str(r[5])))
                     txt = '%s；現金股利 %s；無償配股率 %s；現金增資配股率 %s' % (
                         r[3],
-                        format_cash_dividend(cash, r[3]),
+                        format_cash_dividend(cash),
                         format_ratio_or_zero(sr),
                         format_ratio_or_zero(cr),
                     )

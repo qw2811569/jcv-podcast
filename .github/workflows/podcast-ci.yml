@@ -121,7 +121,9 @@ jobs:
         run: node --test podcast/tools/check-predicate-parity.test.mjs
       - name: Writer-picks v4 offline verifier and cross-year ambush-data contract
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
-        run: node --test podcast/tools/research-mainline-writer-picks.test.mjs
+        run: |
+          python3 podcast/tools/build-ambush-data.test.py JP125PythonCutoverTest
+          node --test podcast/tools/research-mainline-writer-picks.test.mjs
       - if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: >-
           python3 -m unittest
