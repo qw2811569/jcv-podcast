@@ -751,11 +751,11 @@
     },
     {
       "path": "podcast/tools/lib/ambush-data/parsers.mjs",
-      "sha256": "6371b91e5dc8134c2bbf52e571775dbe5faa7e2e735c2b00edc5d1ffee2bfad9"
+      "sha256": "471180a154dbb01dec8633174a76d12717d153a0138b7e7cca12b41e8198aa52"
     },
     {
       "path": "podcast/tools/lib/ambush-data/tables.mjs",
-      "sha256": "c6e7e4bf98095e2f15f173c560748996ee687372a1922468339e093acbaab21d"
+      "sha256": "24140c3329d1aff6c318637a7e183f7c27da75a87d9a5c99cb82a5790d582cf4"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "a513774eeb1c050812cc7e734003da4c37343618e9dc09fee3a47dc6db8cb7a7"
+      "sha256": "cb9dd4c6d4b1be2211ad8e7ef73828e223191642c160b7592cfe2c4194722d28"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",

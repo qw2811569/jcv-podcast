@@ -592,7 +592,11 @@ export function assembleOutputs(ctx) {
     }
     if (r) {
       const rn = r['備註']
-      const ns = (rn !== null && rn !== undefined && rn !== '' ? String(rn) : '-').trim()
+      const isPyFalsy =
+        !rn
+        || (Array.isArray(rn) && rn.length === 0)
+        || (isRecord(rn) && Object.keys(rn).length === 0)
+      const ns = (isPyFalsy ? '-' : String(rn)).trim()
       if (ns !== '-' && ns !== '') {
         notes.push(`${rm}月營收備註：${sliceCodePoints(cleanWs(rn), 80)}`)
       }

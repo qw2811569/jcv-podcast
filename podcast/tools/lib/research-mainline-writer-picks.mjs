@@ -785,10 +785,8 @@ export function ensureAmbushData({
   calendarAbs = null,
   dataBuilderPath = null,
   nodeBin = process.execPath,
-  pythonBin = 'python3',
   env = process.env,
 }) {
-  void pythonBin
   const root = fs.realpathSync(podcastDir)
   const parentAbs = contained(root, AMBUSH_DATA_DIR_REL)
   const dataRel = `${AMBUSH_DATA_DIR_REL}/${closeDate}`
@@ -1488,7 +1486,6 @@ export async function verifyWriterPicks({
   pythonBin = 'python3',
   env = process.env,
 }) {
-  void pythonBin
   const root = fs.realpathSync(podcastDir)
   const registry = JSON.parse(readRegular(root, 'episode-registry.json').toString('utf8'))
   const episode = normalizeResearchMainlineEpisode(inputEpisode ?? registry.active_episode ?? '')
@@ -1743,7 +1740,7 @@ export async function verifyWriterPicks({
     closeDate: closeDates.current_close_date,
     calendarAbs: contained(root, paths.calendar),
     dataBuilderPath,
-    pythonBin,
+    nodeBin,
     env,
   })
   if (!data.ok) {

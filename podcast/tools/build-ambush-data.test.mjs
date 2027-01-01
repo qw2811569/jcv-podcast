@@ -686,3 +686,107 @@ print(json.dumps(mod.compute_dates('2026-02-20', set(${JSON.stringify([...closed
 `)
   assert.deepEqual(computeDates('2026-02-20', closed), pyDates)
 })
+
+test('7. Parity for TWT49U corrupted non-key headers and falsy numeric revenue note', async (t) => {
+  const root = mkTempDir(t, 'jp114-ab-')
+  const d0 = '2026-12-18'
+  const d1 = '2026-12-24'
+  const expS = '20261219'
+  const expE = '20261224'
+
+  // (A) TWT49U with corrupted non-key header names ('---', '1e3') still records ex-dividend note
+  const fxA = makeSyntheticPayloadMap({
+    d0, d1,
+    weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+    windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    twt49uOverride: {
+      stat: 'OK',
+      strDate: expS,
+      endDate: expE,
+      fields: ['資料日期', '股票代號', '股票名稱', '除權息前收盤價', '除權息參考價', '---', '1e3', '詳細資料'],
+      data: [['115年12月22日', '9999', '測試甲', '100', '98', '2', '息', '9999,20261222']],
+    },
+  })
+  const pyA = path.join(root, 'py-a')
+  const jsA = path.join(root, 'js-a')
+  runPyBuild(pyA, path.join(root, 'py-a-raw'), path.join(root, 'py-a-cache'), '2026-12-25', fxA)
+  const manifestA = await buildAmbushData({
+    airDate: '2026-12-25', outDir: jsA, rawDir: path.join(root, 'js-a-raw'), cacheDir: path.join(root, 'js-a-cache'),
+    holidayFiles: [H2026, H2027], episode: 'EP99', feedNumber: 1,
+    fetcher: makeJsFetcher(fxA), sleep: () => {}, nowTaipei: () => new Date('2026-12-25T16:10:00+08:00'),
+  })
+  const filesA = fs.readdirSync(pyA).filter((n) => n.startsWith('6-選股料-')).sort()
+  assert.equal(filesA.length, 7)
+  assert.deepEqual(fs.readdirSync(jsA).filter((n) => n.startsWith('6-選股料-')).sort(), filesA)
+  for (const name of filesA) {
+    assert.deepEqual(fs.readFileSync(path.join(jsA, name)), fs.readFileSync(path.join(pyA, name)), `TWT49U parity mismatch: ${name}`)
+  }
+  const exwSrc = manifestA.sources.find((s) => s['欄位'] === '上市本週除權息')
+  assert.equal(exwSrc?.['狀態'], 'ok')
+  const marketA = fs.readFileSync(path.join(jsA, '6-選股料-1-全市場.csv'), 'utf8')
+  const row9999A = marketA.split(/\r?\n/).find((l) => l.startsWith('9999,')) ?? ''
+  assert.match(row9999A, /12-22 除權息，漲跌沒有還原/u)
+
+  // (B) Monthly revenue note: numeric 0 / false are falsy (omitted); string '0' and text are printed
+  const fxB = makeSyntheticPayloadMap({
+    d0, d1,
+    weekDays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'],
+    windowDays: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  })
+  fxB.map.set(TWSE_REV, Buffer.from(JSON.stringify([
+    {
+      '資料年月': '11511', '公司代號': '9999', '產業別': '測試電',
+      '營業收入-當月營收': '1005', '營業收入-去年當月營收': '1000',
+      '累計營業收入-當月累計營收': '12000', '累計營業收入-去年累計營收': '10000',
+      '備註': 0,
+    },
+    {
+      '資料年月': '11511', '公司代號': '9998', '產業別': '測試工',
+      '營業收入-當月營收': '500', '營業收入-去年當月營收': '400',
+      '累計營業收入-當月累計營收': '6000', '累計營業收入-去年累計營收': '5000',
+      '備註': '0',
+    },
+  ])))
+  fxB.map.set(TPEX_REV, Buffer.from(JSON.stringify([
+    {
+      '資料年月': '11511', '公司代號': '9997', '產業別': '測試網',
+      '營業收入-當月營收': '2500', '營業收入-去年當月營收': '2000',
+      '累計營業收入-當月累計營收': '20000', '累計營業收入-去年累計營收': '16000',
+      '備註': false,
+    },
+    {
+      '資料年月': '11511', '公司代號': '9996', '產業別': '測試醫',
+      '營業收入-當月營收': '1500', '營業收入-去年當月營收': '1000',
+      '累計營業收入-當月累計營收': '15000', '累計營業收入-去年累計營收': '10000',
+      '備註': '產線擴充',
+    },
+  ])))
+  fxB.map.set(TPEX_ROSTER, Buffer.from(JSON.stringify([
+    { Date: '1151224', SecuritiesCompanyCode: '9997', CompanyAbbreviation: '測試丙' },
+    { Date: '1151224', SecuritiesCompanyCode: '9996', CompanyAbbreviation: '測試丁' },
+  ])))
+
+  const pyB = path.join(root, 'py-b')
+  const jsB = path.join(root, 'js-b')
+  runPyBuild(pyB, path.join(root, 'py-b-raw'), path.join(root, 'py-b-cache'), '2026-12-25', fxB)
+  await buildAmbushData({
+    airDate: '2026-12-25', outDir: jsB, rawDir: path.join(root, 'js-b-raw'), cacheDir: path.join(root, 'js-b-cache'),
+    holidayFiles: [H2026, H2027], episode: 'EP99', feedNumber: 1,
+    fetcher: makeJsFetcher(fxB), sleep: () => {}, nowTaipei: () => new Date('2026-12-25T16:10:00+08:00'),
+  })
+  const filesB = fs.readdirSync(pyB).filter((n) => n.startsWith('6-選股料-')).sort()
+  assert.equal(filesB.length, 7)
+  assert.deepEqual(fs.readdirSync(jsB).filter((n) => n.startsWith('6-選股料-')).sort(), filesB)
+  for (const name of filesB) {
+    assert.deepEqual(fs.readFileSync(path.join(jsB, name)), fs.readFileSync(path.join(pyB, name)), `rev-note parity mismatch: ${name}`)
+  }
+  const finLines = fs.readFileSync(path.join(jsB, '6-選股料-3-財報.csv'), 'utf8').split(/\r?\n/)
+  const row9999B = finLines.find((l) => l.startsWith('9999,')) ?? ''
+  const row9998B = finLines.find((l) => l.startsWith('9998,')) ?? ''
+  const row9997B = finLines.find((l) => l.startsWith('9997,')) ?? ''
+  const row9996B = finLines.find((l) => l.startsWith('9996,')) ?? ''
+  assert.doesNotMatch(row9999B, /月營收備註/u)
+  assert.match(row9998B, /11月營收備註：0/u)
+  assert.doesNotMatch(row9997B, /月營收備註/u)
+  assert.match(row9996B, /11月營收備註：產線擴充/u)
+})

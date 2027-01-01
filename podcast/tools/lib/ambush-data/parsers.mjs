@@ -1,7 +1,7 @@
 /**
  * Official-data parsers reusing market-fetch.mjs and research-mainline-strategy.mjs.
  */
-import { colIndex, twseCorporateActionTable, ymd } from '../market-fetch.mjs'
+import { colIndex, TWSE_NO_DATA_STATUS, ymd } from '../market-fetch.mjs'
 import { parseResearchMainlineTradingCalendar } from '../research-mainline-strategy.mjs'
 import { dec, decAbs, decAdd, decCmp, decFromInt, decSub, NO } from './decimal.mjs'
 import { cleanWs, parseIsoDateParts, parseRocDate, parseRocYm } from './format.mjs'
@@ -284,21 +284,35 @@ export function parseTwseExDone(raw, expS, expE, d0, d1, { replay = false } = {}
     return exw
   }
   if (!isRecord(obj)) throw new Error('TWT49U 格式非物件')
-  const tbl = twseCorporateActionTable(obj, 'TWT49U')
+  const stat = obj.stat
+  const noData = stat === TWSE_NO_DATA_STATUS
+  if (stat !== 'OK' && !noData) {
+    throw new Error(`TWT49U stat=${pyRepr(stat ?? null)}`)
+  }
+  if (noData && obj.data !== undefined && (!Array.isArray(obj.data) || obj.data.length !== 0)) {
+    throw new Error('TWT49U stat=NO_DATA 卻有 data 或格式不合法')
+  }
   const params = isRecord(obj.params) ? obj.params : {}
-  const gotS = String(obj.strDate ?? obj.startDate ?? params.strDate ?? params.startDate ?? '').replace(/\D/gu, '')
-  const gotE = String(obj.endDate ?? params.endDate ?? '').replace(/\D/gu, '')
+  const gotS = String(obj.strDate || obj.startDate || params.strDate || params.startDate || '').replace(/\D/gu, '')
+  const gotE = String(obj.endDate || params.endDate || '').replace(/\D/gu, '')
   const hasRange = ['strDate', 'startDate', 'endDate'].some(
     (k) => Object.hasOwn(obj, k) || Object.hasOwn(params, k),
   )
-  if (!(tbl.noData && !hasRange) && (gotS !== expS || gotE !== expE)) {
+  if (!(noData && !hasRange) && (gotS !== expS || gotE !== expE)) {
     throw new Error(`上市本週除權息日期範圍不符（回 ${gotS || '無'}~${gotE || '無'}，要 ${expS}~${expE}）`)
   }
-  if (!tbl.noData && tbl.indexes !== null) {
-    if (tbl.indexes.date !== 0 || tbl.indexes.code !== 1) {
+  if (!noData) {
+    const fields = obj.fields
+    if (
+      !Array.isArray(fields)
+      || fields.length < 2
+      || fields[0] !== '資料日期'
+      || fields[1] !== '股票代號'
+      || !Array.isArray(obj.data)
+    ) {
       throw new Error('TWT49U stat=OK 但 fields/data 不合法')
     }
-    for (const r of tbl.data) {
+    for (const r of obj.data) {
       if (!Array.isArray(r) || r.length <= 1) continue
       const d = parseRocDate(r[0])
       if (d && d > d0 && d <= d1) {
