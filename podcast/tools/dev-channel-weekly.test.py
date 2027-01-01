@@ -1201,7 +1201,6 @@ class OldBatchResolution(unittest.TestCase):
 
 class WeeklyRecoveryTests(unittest.TestCase):
     """JP-133: crash recovery for orphan raw files and catch-up failure deferral."""
-    TMP_BASE = Path('/private/tmp/jp133-weekly-market-recover')
     FAKE_ROWS = [
         ('9999', '假股甲', '100', '2000', '-1000'),
         ('9998', '假股乙', '50', '-1500', '800'),
@@ -1209,11 +1208,10 @@ class WeeklyRecoveryTests(unittest.TestCase):
     ]
 
     def setUp(self):
-        self.TMP_BASE.mkdir(parents=True, exist_ok=True)
         deny = patch('urllib.request.urlopen', side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'))
         deny.start()
         self.addCleanup(deny.stop)
-        tmp = tempfile.TemporaryDirectory(dir=str(self.TMP_BASE))
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
 
