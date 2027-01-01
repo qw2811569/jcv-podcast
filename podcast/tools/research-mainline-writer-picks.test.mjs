@@ -154,41 +154,42 @@ function makeTempPodcast(t, {
 }
 
 function writeFakePythonTools(root, { counterFile = null } = {}) {
-  const builderScript = `#!/usr/bin/env node
-import { createHash } from 'node:crypto'
-import fs from 'node:fs'
-import path from 'node:path'
-const argv = process.argv.slice(2)
-const arg = (k, d = '') => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d }
-const airDate = arg('--air-date')
-const out = arg('--out')
-const lastClose = airDate === '2027-01-01' ? '2026-12-31' : airDate
-const counter = process.env.FAKE_BUILDER_COUNTER || ${JSON.stringify(counterFile ?? '')}
-if (counter) {
-  const n = fs.existsSync(counter) ? Number(fs.readFileSync(counter, 'utf8')) : 0
-  fs.writeFileSync(counter, String(n + 1))
+  const builderScript = `#!/usr/bin/env python3
+import argparse, hashlib, json, pathlib, os, sys
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+last_close = '2026-12-31' if args.air_date == '2027-01-01' else args.air_date
+counter = os.environ.get('FAKE_BUILDER_COUNTER', ${JSON.stringify(counterFile ?? '')})
+if counter:
+    path = pathlib.Path(counter)
+    n = int(path.read_text()) if path.exists() else 0
+    path.write_text(str(n + 1))
+if os.environ.get('FAKE_BUILDER_FAIL') == '1':
+    sys.stderr.write('upstream timeout\\n')
+    sys.exit(1)
+out = pathlib.Path(args.out)
+out.mkdir(parents=True, exist_ok=True)
+(out / '6-選股料-0-先看說明.md').write_text(f'# ambush data {last_close}\\n', encoding='utf-8')
+files_meta = {}
+for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv'), ('news', '6-選股料-4-重大公告.csv')]:
+    raw = ('code,name\\n9991,測試甲\\n9992,測試乙\\n').encode('utf-8')
+    (out / name).write_bytes(raw)
+    files_meta[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 2}
+manifest = {
+    'schema': 'ambush-data/v1',
+    'prev_close_date': '2026-12-24',
+    'last_close_date': last_close,
+    'week_days': ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    'window_days': ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+    'files': files_meta,
 }
-if (process.env.FAKE_BUILDER_FAIL === '1') {
-  process.stderr.write('upstream timeout\\n')
-  process.exit(1)
-}
-fs.mkdirSync(out, { recursive: true })
-fs.writeFileSync(path.join(out, '6-選股料-0-先看說明.md'), \`# ambush data \${lastClose}\\n\`, 'utf8')
-const filesMeta = {}
-for (const [key, name] of [['market', '6-選股料-1-全市場.csv'], ['events', '6-選股料-2-下週事件.csv'], ['financials', '6-選股料-3-財報.csv'], ['news', '6-選股料-4-重大公告.csv']]) {
-  const raw = Buffer.from('code,name\\n9901,測試甲\\n9902,測試乙\\n', 'utf8')
-  fs.writeFileSync(path.join(out, name), raw)
-  filesMeta[key] = { name, sha256: createHash('sha256').update(raw).digest('hex'), rows: 2 }
-}
-const manifest = {
-  schema: 'ambush-data/v1',
-  prev_close_date: '2026-12-24',
-  last_close_date: lastClose,
-  week_days: ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
-  window_days: ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
-  files: filesMeta,
-}
-fs.writeFileSync(path.join(out, '6-選股料-0-資料說明.json'), JSON.stringify(manifest, null, 2), 'utf8')
+(out / '6-選股料-0-資料說明.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
 `
   const checkerScript = `#!/usr/bin/env python3
 import argparse, json, os, pathlib, sys
@@ -222,12 +223,12 @@ review_text = pathlib.Path(args.review).read_text(encoding='utf-8')
 result_kind = '空手' if '空手' in mode or '空手測試' in review_text else '選股'
 owner_ok = None if mode == 'pending-owner' else '2027-01-01 17:30'
 pool = [
-    {'code': '9901', 'name': '測試甲', 'market': '上市', 'route': '下週有法說或公告', 'fully_researched': '是', 'week_change_pct': -1.0, 'reason': '假測試理由一'},
-    {'code': '9902', 'name': '測試乙', 'market': '上櫃', 'route': '同一條供應鏈', 'fully_researched': '是', 'week_change_pct': -3.5, 'reason': '假測試理由二'},
+    {'code': '9991', 'name': '測試甲', 'market': '上市', 'route': '下週有法說或公告', 'fully_researched': '是', 'week_change_pct': -1.0, 'reason': '假測試理由一'},
+    {'code': '9992', 'name': '測試乙', 'market': '上櫃', 'route': '同一條供應鏈', 'fully_researched': '是', 'week_change_pct': -3.5, 'reason': '假測試理由二'},
 ]
 picks = [] if result_kind == '空手' else [
     {
-        'code': '9901', 'name': '測試甲', 'market': '上市',
+        'code': '9991', 'name': '測試甲', 'market': '上市',
         'prev_close_date': '2026-12-24', 'prev_close': 100.0,
         'last_close_date': '2026-12-31', 'last_close': 99.0,
         'week_change_pct': -1.0, 'price_lane': '安靜',
@@ -236,13 +237,13 @@ picks = [] if result_kind == '空手' else [
         'same_quarter_last_year': '營收 +2%',
         'catalyst': '法說會',
         'catalyst_date': '2027-01-06',
-        'catalyst_url': 'https://example.com/mops/9901',
-        'peer_comparison': '優於 9902 測試乙',
+        'catalyst_url': 'https://example.com/mops/9991',
+        'peer_comparison': '優於 9992 測試乙',
         'invalidation': '跌破季線',
     }
 ]
 if 'r1' in review_text and picks:
-    picks[0]['code'] = '9902'
+    picks[0]['code'] = '9992'
     picks[0]['name'] = '測試乙'
     picks[0]['market'] = '上櫃'
     picks[0]['prev_close'] = 200.0
@@ -366,8 +367,8 @@ function makeV4IssuanceObj({
       verifier_tool_sha256: verifierToolSha256,
     },
     candidate_pool: [
-      { stock_id: '9901', name: '測試甲', market: 'TWSE', discovery_source: '下週有法說或公告', deep_dived: true, prior_week_return_pct: -1, decision_reason: '測試一' },
-      { stock_id: '9902', name: '測試乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '測試二' },
+      { stock_id: '9991', name: '測試甲', market: 'TWSE', discovery_source: '下週有法說或公告', deep_dived: true, prior_week_return_pct: -1, decision_reason: '測試一' },
+      { stock_id: '9992', name: '測試乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '測試二' },
     ],
     execution: {
       entry_date: entryDate,
@@ -501,7 +502,7 @@ test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不�
   writeFakePythonTools(f.root)
   writeRound(f.root, 'ep86', 0)
   // Card mismatch with matching scriptRound must ONLY remind, not block!
-  writeCardData(f.root, 'ep86', 0, { scriptRound: 0, ambushCodes: ['9902'] })
+  writeCardData(f.root, 'ep86', 0, { scriptRound: 0, ambushCodes: ['9992'] })
 
   for (const code of ['COUNT', 'POOL', 'IDENTITY', 'PRICE', 'CATALYST', 'CONSISTENCY', 'FORMAT']) {
     const { sent, notify } = makeFakeNotify()
@@ -563,11 +564,11 @@ test('2. Python 工具 7 種錯誤碼一路傳到結果檔和通知，圖卡不�
     dataRefs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json', sha256: '1'.repeat(64) }],
   }
   const mkPick = (close, pct, lane) => ({
-    kind: 'STOCK', stock_id: '9901', name: '測試甲', market: 'TWSE', editorial_label: 'AMBUSH',
+    kind: 'STOCK', stock_id: '9991', name: '測試甲', market: 'TWSE', editorial_label: 'AMBUSH',
     prior_close_date: '2026-12-24', prior_close: 100, current_close_date: '2026-12-31', current_close: close,
     prior_week_return_pct: pct, price_lane: lane, selection_reason: '測試', current_period_metrics: '測試',
     prior_period_metrics: '測試', next_week_catalyst: '法說', catalyst_date: '2027-01-06',
-    catalyst_source_url: 'https://example.com/1', peer_comparison: '優於 9902', invalidation: '破線',
+    catalyst_source_url: 'https://example.com/1', peer_comparison: '優於 9992', invalidation: '破線',
   })
   assert.doesNotThrow(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103, 3, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }))
   assert.throws(() => validateResearchMainlineIssuance(makeV4IssuanceObj({ ...baseArgs, picks: [mkPick(103.01, 3.01, 'QUIET')] }), { policy: f.policy, calendar: f.calendar }), /超過 3%/)
@@ -643,7 +644,7 @@ test('4. r0 過、r1 換名單發行 r1；r1 沒收齊不退回 r0', async t => 
   assert.equal(res.status, 'ISSUED')
   assert.equal(res.revision, 1)
   const issuance = JSON.parse(fs.readFileSync(path.join(f.root, 'ep86/research-mainline-shadow-issuance.json'), 'utf8'))
-  assert.equal(issuance.calls[0].stock_id, '9902')
+  assert.equal(issuance.calls[0].stock_id, '9992')
 
   const f2 = makeTempPodcast(t)
   writeFakePythonTools(f2.root)
@@ -831,7 +832,8 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
     } else if (key.includes('twsePar')) {
       json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }
     } else if (key.includes('tpexSuspension')) {
-      json = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+      const data = date === '2026' ? [[1, '上櫃股票', '9999', '假股甲', '115/01/01', '8:00', '-', '-']] : []
+      json = { date, stat: 'ok', tables: [{ date, totalCount: data.length, fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'], data }] }
     } else if (key.includes('twse_')) {
       json = closed
         ? { date, stat: '很抱歉，沒有符合條件的資料!' }
@@ -841,7 +843,7 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
           tables: [{
             title: '每日收盤行情',
             fields: ['證券代號', '證券名稱', '開盤價', '收盤價'],
-            data: [['9901', '測試甲', '100', date === '20261231' || date === '20270108' ? '106' : '99']],
+            data: [['9991', '測試甲', '100', date === '20261231' || date === '20270108' ? '106' : '99']],
           }],
         }
     } else if (key.includes('tpex_')) {
@@ -851,7 +853,7 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
         tables: [{
           title: '上櫃股票行情',
           fields: ['代號', '名稱', '開盤', '收盤'],
-          data: closed ? [] : [['9902', '測試乙', '200', date === '20261231' || date === '20270108' ? '224' : '193']],
+          data: closed ? [] : [['9992', '測試乙', '200', date === '20261231' || date === '20270108' ? '224' : '193']],
         }],
       }
     } else {
@@ -920,8 +922,8 @@ test('10. EP84 補登：空手、一檔、兩檔（含另指名單檔），晚�
       catalyst_source_url: 'https://example.com/1', peer_comparison: '優於同業', invalidation: '破線',
     })
     const picks = []
-    if (picksCount >= 1) picks.push(mkPick('9901', '測試甲', 'TWSE', 100, 99, -1, 'QUIET'))
-    if (picksCount >= 2) picks.push(mkPick('9902', '測試乙', 'TPEx', 200, 193, -3.5, 'REVERSAL'))
+    if (picksCount >= 1) picks.push(mkPick('9991', '測試甲', 'TWSE', 100, 99, -1, 'QUIET'))
+    if (picksCount >= 2) picks.push(mkPick('9992', '測試乙', 'TPEx', 200, 193, -3.5, 'REVERSAL'))
     return { f, revRef, scrRef, recRef, rulingPath, picks }
   }
 
@@ -1119,25 +1121,25 @@ function writeSyntheticAmbushData(root, {
   const bom = '\uFEFF'
   const marketCsv = [
     `代號,名稱,市場,產業,${prevCloseDate}收盤,${lastCloseDate}收盤,這週漲跌%,屬於,外資買賣超(張),投信買賣超(張),自營商買賣超(張),三大法人合計(張),外資每日(張),投信每日(張),備註`,
-    '9901,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
-    '9902,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
+    '9991,測試甲,上市,測試業,100,99,-1.00%,安靜,10,5,0,15,1 2 3 4,1 1 1 2,',
+    '9992,測試乙,上櫃,測試業,200,193,-3.50%,反轉,-5,0,0,-5,-1 -2 -1 -1,0 0 0 0,',
     '9903,測試丙,上市,測試業,100,103.01,3.01%,動能,2,0,0,2,0 1 0 1,0 0 0 0,',
-    '9904,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
-    '9905,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
-    '9906,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9990,測試丁,上市,測試業,100,103,3.00%,安靜,2,0,0,2,0 1 0 1,0 0 0 0,',
+    '9993,測試戊,上市,測試業,100,97,-3.00%,安靜,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
+    '9989,測試己,上市,測試業,100,96.99,-3.01%,反轉,-2,0,0,-2,0 -1 0 -1,0 0 0 0,',
   ].join('\n') + '\n'
   const eventsCsv = [
     '日期,代號,名稱,市場,事件,時間,內容,出處,這週漲跌%,屬於',
-    `${eventDate},9901,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9901,-1.00%,安靜`,
+    `${eventDate},9991,測試甲,上市,法說會,14:00,假測試法說,https://example.com/mops/9991,-1.00%,安靜`,
   ].join('\n') + '\n'
   const finCsv = [
     '代號,名稱,市場,2026年11月營收(千元),2025年11月營收(千元),11月營收年增%,2026第三季營收(千元),2026第三季毛利率%,2026第三季營益率%,2025第三季營收(千元),2025第三季毛利率%,2025第三季營益率%,第三季營收年增%',
-    '9901,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
-    '9902,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
+    '9991,測試甲,上市,1100,1000,10,3300,30,15,3000,28,12,10',
+    '9992,測試乙,上櫃,2200,2000,10,6600,25,10,6000,24,9,10',
     '9903,測試丙,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9904,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9905,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
-    '9906,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9990,測試丁,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9993,測試戊,上市,1000,1000,0,3000,20,10,3000,20,10,0',
+    '9989,測試己,上市,1000,1000,0,3000,20,10,3000,20,10,0',
   ].join('\n') + '\n'
   const newsCsv = '發言日,代號,名稱,市場,主旨,符合條款,事實發生日,說明（前 300 字）,出處\n'
   const mRef = writeFile(root, `${dirRel}/6-選股料-1-全市場.csv`, bom + marketCsv)
@@ -1170,17 +1172,17 @@ function buildReviewMd({
   prevCloseLabel = '12/24 收盤',
   lastCloseLabel = '12/31 收盤',
   poolRows = [
-    '| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
-    '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
+    '| 9991 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 假測試理由一 |',
+    '| 9992 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 假測試理由二 |',
   ],
   picks = [{
-    code: '9901', name: '測試甲', market: '上市',
+    code: '9991', name: '測試甲', market: '上市',
     prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
     reason: '假入選理由',
     currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
     prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-    peer: '優於 9902 測試乙', invalidation: '跌破季線',
+    catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+    peer: '優於 9992 測試乙', invalidation: '跌破季線',
   }],
 } = {}) {
   const lines = [
@@ -1300,10 +1302,10 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
   // 6) All 6 check codes + FORMAT produced by REAL tool propagate to report & Telegram
   const cases = [
     ['COUNT', buildReviewMd({ result: '空手', cashReason: '無' }), undefined],
-    ['POOL', buildReviewMd({ poolRows: ['| 9901 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
-    ['IDENTITY', buildReviewMd({ picks: [{ code: '9901', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
-    ['PRICE', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901', peer: 'p', invalidation: 'i' }] }), undefined],
-    ['CATALYST', buildReviewMd({ picks: [{ code: '9901', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['POOL', buildReviewMd({ poolRows: ['| 9991 | 測試甲 | 上市 | 下週有法說或公告 | 是 | -1.00% | 缺另一來源 |'] }), undefined],
+    ['IDENTITY', buildReviewMd({ picks: [{ code: '9991', name: '錯名字', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['PRICE', buildReviewMd({ picks: [{ code: '9991', name: '測試甲', market: '上市', prevClose: '100', lastClose: '98', pct: '-2.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991', peer: 'p', invalidation: 'i' }] }), undefined],
+    ['CATALYST', buildReviewMd({ picks: [{ code: '9991', name: '測試甲', market: '上市', prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜', reason: 'r', currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%', prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%', catalyst: '法說會', catalystDate: '2027-01-11', catalystUrl: 'not-a-url', peer: 'p', invalidation: 'i' }] }), undefined],
     ['CONSISTENCY', buildReviewMd(), '這份口播稿完全沒提那個名稱。'],
     ['FORMAT', buildReviewMd({ approved: '昨天' }), undefined],
   ]
@@ -1319,17 +1321,17 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
 
   // 7) Boundaries via REAL tool: +3.00% ok (安靜), +3.01% fail (PRICE), -3.00% ok (安靜), -3.01% ok (反轉)
   const boundaryCases = [
-    ['9904', '測試丁', '103', '3.00%', '安靜', true],
+    ['9990', '測試丁', '103', '3.00%', '安靜', true],
     ['9903', '測試丙', '103.01', '3.01%', '安靜', false],
-    ['9905', '測試戊', '97', '-3.00%', '安靜', true],
-    ['9906', '測試己', '96.99', '-3.01%', '反轉', true],
+    ['9993', '測試戊', '97', '-3.00%', '安靜', true],
+    ['9989', '測試己', '96.99', '-3.01%', '反轉', true],
   ]
   for (const [code, name, lastClose, pct, lane, shouldPass] of boundaryCases) {
     const f = setupReal(0, {
       review: buildReviewMd({
         poolRows: [
           `| ${code} | ${name} | 上市 | 下週有法說或公告 | 是 | ${pct} | 邊界測試 |`,
-          '| 9902 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
+          '| 9992 | 測試乙 | 上櫃 | 同一條供應鏈 | 是 | -3.50% | 配對 |',
         ],
         picks: [{
           code, name, market: '上市', prevClose: '100', lastClose, pct, lane,
@@ -1452,7 +1454,7 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     assert.equal(rPartial.status, 'DATA_UNAVAILABLE')
     assert.match(rPartial.errors[0].message, /正式機不放行/)
 
-    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': True, 'self_reported': ['9901'],"))
+    fs.writeFileSync(toolPath, orig.replace("'ok': True,", "'ok': True, 'full_data': True, 'self_reported': ['9991'],"))
     const rSelf = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify: makeFakeNotify().notify })
     assert.equal(rSelf.status, 'DATA_UNAVAILABLE')
     assert.match(rSelf.errors[0].message, /自填未核對代號/)
@@ -1645,13 +1647,13 @@ test('14. fix-3：--from-round 重跑回 ALREADY_CORRECTED，內容不同須帶�
         result: '選股', approved: '2026-12-25 17:30', cashReason: '無',
         prevCloseLabel: '12/18 收盤', lastCloseLabel: '12/24 收盤',
         picks: [{
-          code: '9901', name: '測試甲', market: '上市',
+          code: '9991', name: '測試甲', market: '上市',
           prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
           reason: '假入選理由',
           currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
           prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9901',
-          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+          catalyst: '法說會', catalystDate: '2026-12-29', catalystUrl: 'https://example.com/mops/9991',
+          peer: '優於 9992 測試乙', invalidation: '跌破季線',
         }],
       }),
       script: '本週提到測試甲與測試乙。',
@@ -1747,30 +1749,36 @@ test('15. 第二輪審查回歸：外層逾時、財報降級重抓、上週結�
     fs.writeFileSync(manifestPath, jsonBuf(failedManifest))
     let buildCalls = 0
     const counterFile = path.join(f.root, 'm2-builder-count.txt')
-    const builder = `#!/usr/bin/env node
-import fs from 'node:fs'
-import path from 'node:path'
-const argv = process.argv.slice(2)
-const out = argv[argv.indexOf('--out') + 1]
-const cp = ${JSON.stringify(counterFile)}
-fs.writeFileSync(cp, String((fs.existsSync(cp) ? Number(fs.readFileSync(cp, 'utf8')) : 0) + 1))
-const src = ${JSON.stringify(dataDir)}
-fs.mkdirSync(out, { recursive: true })
-for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-  if (entry.isFile()) fs.copyFileSync(path.join(src, entry.name), path.join(out, entry.name))
-}
+    const builder = `#!/usr/bin/env python3
+import argparse, pathlib, shutil
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+cp = pathlib.Path(${JSON.stringify(counterFile)})
+cp.write_text(str((int(cp.read_text()) if cp.exists() else 0) + 1))
+src = pathlib.Path(${JSON.stringify(dataDir)})
+dst = pathlib.Path(args.out)
+dst.mkdir(parents=True, exist_ok=True)
+for item in src.iterdir():
+    if item.is_file():
+        shutil.copy2(item, dst / item.name)
 `
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, builder)
     writeRound(f.root, 'ep86', 0, {
       review: buildReviewMd({
         picks: [{
-          code: '9901', name: '測試甲', market: '上市',
+          code: '9991', name: '測試甲', market: '上市',
           prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
           reason: '假入選理由',
           currFin: '缺件：官方季損益沒抓到',
           prevFin: '缺件：官方季損益沒抓到',
-          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-          peer: '優於 9902 測試乙', invalidation: '跌破季線',
+          catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+          peer: '優於 9992 測試乙', invalidation: '跌破季線',
         }],
       }),
       script: '本週提到測試甲與測試乙。',
@@ -2116,22 +2124,22 @@ for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
       review: buildReviewMd({
         picks: [
           {
-            code: '9901', name: '測試甲', market: '上市',
+            code: '9991', name: '測試甲', market: '上市',
             prevClose: '100', lastClose: '99', pct: '-1.00%', lane: '安靜',
             reason: '假入選理由一',
             currFin: '2026第三季：營收 3,300千元、毛利率 30%、營益率 15%',
             prevFin: '2025第三季：營收 3,000千元、毛利率 28%、營益率 12%',
-            catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9901',
-            peer: '優於 9902 測試乙', invalidation: '跌破季線',
+            catalyst: '法說會', catalystDate: '2027-01-06', catalystUrl: 'https://example.com/mops/9991',
+            peer: '優於 9992 測試乙', invalidation: '跌破季線',
           },
           {
-            code: '9902', name: '測試乙', market: '上櫃',
+            code: '9992', name: '測試乙', market: '上櫃',
             prevClose: '200', lastClose: '193', pct: '-3.50%', lane: '反轉',
             reason: '假入選理由二',
             currFin: '2026第三季：營收 6,600千元、毛利率 25%、營益率 10%',
             prevFin: '2025第三季：營收 6,000千元、毛利率 24%、營益率 9%',
-            catalyst: '法說會', catalystDate: '2027-01-07', catalystUrl: 'https://example.com/mops/9902',
-            peer: '優於 9901 測試甲', invalidation: '跌破月線',
+            catalyst: '法說會', catalystDate: '2027-01-07', catalystUrl: 'https://example.com/mops/9992',
+            peer: '優於 9991 測試甲', invalidation: '跌破月線',
           },
         ],
       }),
@@ -2183,7 +2191,7 @@ for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
 
   // (10) Minor 7: Unrecognized JSON code field MUST NOT become MATCHED against CASH
   {
-    const badJson = Buffer.from(JSON.stringify([{ ticker: '9901' }]))
+    const badJson = Buffer.from(JSON.stringify([{ ticker: '9991' }]))
     assert.deepEqual(extractPublishedPickCodes(badJson), { parseable: false, codes: null })
     assert.deepEqual(extractPublishedPickCodes(Buffer.from('[]')), { parseable: false, codes: null })
 
@@ -2599,7 +2607,7 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
     fs.utimesSync(staleDir, twoHoursAgo, twoHoursAgo)
 
-    const failBuilder = 'process.exit(1)\n'
+    const failBuilder = '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n'
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, failBuilder)
     const failRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
     assert.equal(failRes.ok, false)
@@ -2610,28 +2618,32 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     assert.equal(fs.readdirSync(parentAbs).some(n => n.startsWith('.building-2026-12-31-')), false)
 
     // Pinning happens DURING build -> swap aborted, liveDir untouched, temp dir discarded
-    const pinDuringBuild = `#!/usr/bin/env node
-import { createHash } from 'node:crypto'
-import fs from 'node:fs'
-import path from 'node:path'
-const argv = process.argv.slice(2)
-const out = argv[argv.indexOf('--out') + 1]
-fs.mkdirSync(out, { recursive: true })
-const files = {}
-for (const [key, name] of [['market', '6-選股料-1-全市場.csv'], ['events', '6-選股料-2-下週事件.csv'], ['financials', '6-選股料-3-財報.csv']]) {
-  const raw = Buffer.from('code,name\\n9901,x\\n', 'utf8')
-  fs.writeFileSync(path.join(out, name), raw)
-  files[key] = { name, sha256: createHash('sha256').update(raw).digest('hex'), rows: 1 }
-}
-fs.writeFileSync(path.join(out, '6-選股料-0-資料說明.json'), JSON.stringify({ schema: 'ambush-data/v1', files, sources: [] }))
-const root = ${JSON.stringify(f.root)}
-const issPath = path.join(root, 'ep86/late-pin.json')
-fs.mkdirSync(path.dirname(issPath), { recursive: true })
-fs.writeFileSync(issPath, JSON.stringify({ source_refs: [{ role: 'AMBUSH_DATA', path: 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json' }] }))
-const idxPath = path.join(root, ${JSON.stringify(CANONICAL_RESEARCH_MAINLINE_INDEX)})
-const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'))
-idx.entries.push({ episode: 'ep86', issuance_ref: { path: 'ep86/late-pin.json', sha256: '0'.repeat(64) } })
-fs.writeFileSync(idxPath, JSON.stringify(idx))
+    const pinDuringBuild = `#!/usr/bin/env python3
+import argparse, hashlib, json, pathlib
+p = argparse.ArgumentParser()
+p.add_argument('--air-date', required=True)
+p.add_argument('--out', required=True)
+p.add_argument('--episode', default='')
+p.add_argument('--cache-dir', default='')
+p.add_argument('--deadline-seconds', type=float, default=0.0)
+p.add_argument('--holidays', action='append', default=[])
+args = p.parse_args()
+out = pathlib.Path(args.out)
+out.mkdir(parents=True, exist_ok=True)
+files = {}
+for key, name in [('market', '6-選股料-1-全市場.csv'), ('events', '6-選股料-2-下週事件.csv'), ('financials', '6-選股料-3-財報.csv')]:
+    raw = b'code,name\\n9991,x\\n'
+    (out / name).write_bytes(raw)
+    files[key] = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'rows': 1}
+(out / '6-選股料-0-資料說明.json').write_text(json.dumps({'schema': 'ambush-data/v1', 'files': files, 'sources': []}, ensure_ascii=False))
+root = pathlib.Path(${JSON.stringify(f.root)})
+iss_path = root / 'ep86/late-pin.json'
+iss_path.parent.mkdir(parents=True, exist_ok=True)
+iss_path.write_text(json.dumps({'source_refs': [{'role': 'AMBUSH_DATA', 'path': 'data/ambush-data/2026-12-31/6-選股料-0-資料說明.json'}]}))
+idx_path = root / ${JSON.stringify(CANONICAL_RESEARCH_MAINLINE_INDEX)}
+idx = json.loads(idx_path.read_text())
+idx['entries'].append({'episode': 'ep86', 'issuance_ref': {'path': 'ep86/late-pin.json', 'sha256': '0'*64}})
+idx_path.write_text(json.dumps(idx))
 `
     writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, pinDuringBuild)
     const latePinRes = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
@@ -2727,7 +2739,7 @@ fs.writeFileSync(idxPath, JSON.stringify(idx))
     const staleKept = path.join(parentAbs, '.replacing-2026-12-31-55555-1000')
     fs.mkdirSync(staleKept, { recursive: true })
     fs.utimesSync(staleKept, twoHoursAgo, twoHoursAgo)
-    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, 'process.exit(1)\n')
+    writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, '#!/usr/bin/env python3\nimport sys\nsys.exit(1)\n')
     const failed = ensureAmbushData({ podcastDir: f.root, episode: 'ep86', selectionDate: '2027-01-01', closeDate: '2026-12-31' })
     assert.equal(failed.ok, false)
     assert.equal(fs.existsSync(staleKept), true, 'stale .replacing-* must NOT be removed when live dir is missing/failed')
@@ -2735,33 +2747,14 @@ fs.writeFileSync(idxPath, JSON.stringify(idx))
 })
 
 // ---------------------------------------------------------------------------
-// 17. JP-92 / JP-114: Real build-ambush-data.mjs + real cross-year holiday fixture
+// 17. JP-92: Real build-ambush-data.py + real cross-year holiday fixture
 // ---------------------------------------------------------------------------
-test('17. JP-92/JP-114 真 build-ambush-data.mjs 搭配兩年合一休市表，不卡休市表而停在抓收盤連線（並鎖住不叫舊 .py）', async t => {
-  assert.equal(DEFAULT_AMBUSH_DATA_BUILDER_REL, 'tools/build-ambush-data.mjs')
-  const driverSrc = fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/research-mainline-writer-picks.mjs'), 'utf8')
-  assert.doesNotMatch(driverSrc, /tools\/build-ambush-data\.py/u)
-
+test('17. JP-92 真 build-ambush-data.py 搭配兩年合一休市表，不卡休市表而停在抓收盤連線', async t => {
   const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v4', revealEpisode: 'ep85', revealAirDate: '2027-01-01' })
-  // Trap legacy Python script: ensureAmbushData MUST ignore it and run build-ambush-data.mjs.
-  writeFile(f.root, 'tools/build-ambush-data.py', 'import sys\nsys.stderr.write("LEGACY_PY_SHOULD_NOT_RUN\\n")\nsys.exit(99)\n')
-  const stageFiles = [
-    DEFAULT_AMBUSH_DATA_BUILDER_REL,
-    'tools/lib/shared-rules.mjs',
-    'tools/lib/shared-rules.json',
-    'tools/lib/calendar-date.mjs',
-    'tools/lib/sha256.mjs',
-    'tools/lib/market-fetch.mjs',
-    'tools/lib/official-vm-transport.mjs',
-    'tools/lib/postclose-step-result.mjs',
-    'tools/lib/strict-number.mjs',
-    'data/official-empty-means-zero-fields.json',
-    'tools/lib/research-mainline-strategy.mjs',
-    ...fs.readdirSync(path.join(REPO_PODCAST, 'tools/lib/ambush-data')).map(n => `tools/lib/ambush-data/${n}`),
-  ]
-  for (const rel of stageFiles) {
-    writeFile(f.root, rel, fs.readFileSync(path.join(REPO_PODCAST, rel)))
-  }
+  writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_DATA_BUILDER_REL)))
+  writeFile(f.root, 'tools/lib/shared_rules.py', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared_rules.py')))
+  writeFile(f.root, 'tools/lib/shared-rules.json', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared-rules.json')))
+  writeFile(f.root, 'tools/lib/emergency-closures.json', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/emergency-closures.json')))
   const realYearsBytes = fs.readFileSync(path.join(REPO_PODCAST, 'tools/fixtures/twse-holiday-schedule/years-2026-2027.json'))
   const calRef = writeFile(f.root, 'ep84/research-mainline-trading-calendar-2026-12-25.json', realYearsBytes)
   const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')
@@ -2784,15 +2777,14 @@ test('17. JP-92/JP-114 真 build-ambush-data.mjs 搭配兩年合一休市表，�
     },
   })
   const elapsedMs = performance.now() - started
-  t.diagnostic(`ensureAmbushData real build-ambush-data.mjs elapsed: ${Math.round(elapsedMs)}ms`)
+  t.diagnostic(`ensureAmbushData real build-ambush-data elapsed: ${Math.round(elapsedMs)}ms`)
 
   assert.equal(res.ok, false)
   assert.equal(res.status, 'DATA_UNAVAILABLE')
   assert.equal(res.code, 'DATA_UNAVAILABLE')
   assert.match(res.message, /build-ambush-data 失敗.*exit=2.*STOPPED:/u)
-  assert.doesNotMatch(res.message, /LEGACY_PY_SHOULD_NOT_RUN/u)
   assert.doesNotMatch(res.message, /休市表|不認得|JSON 格式|不得外推/u)
-  assert.match(res.message, /fetch failed|ECONNREFUSED|EPERM|Connection refused|Operation not permitted|Tunnel connection failed|Cannot connect|Errno/iu)
+  assert.match(res.message, /urlopen error|Connection refused|Operation not permitted|Tunnel connection failed|Cannot connect|Errno/iu)
   assert.ok(elapsedMs < 20_000, `expected < 20s, took ${Math.round(elapsedMs)}ms`)
 })
 
@@ -3209,7 +3201,7 @@ test('18. JP-101 選股核對優先採用發給寫稿端的那份料（第一版
     const counterFile = path.join(f.root, 'self-build-count.txt')
     writeFakePythonTools(f.root, { counterFile })
     const builderPath = path.join(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL)
-    fs.writeFileSync(builderPath, fs.readFileSync(builderPath, 'utf8').replace("airDate === '2027-01-01' ? '2026-12-31' : airDate", "'2027-01-08'"))
+    fs.writeFileSync(builderPath, fs.readFileSync(builderPath, 'utf8').replace("'2026-12-31' if args.air_date == '2027-01-01' else args.air_date", "'2027-01-08'"))
     const checkerPath = path.join(f.root, DEFAULT_AMBUSH_CHECKER_REL)
     fs.writeFileSync(checkerPath, fs.readFileSync(checkerPath, 'utf8').replace("'2027-01-06'", "'2027-01-12'"))
     writeRound(f.root, 'ep88', 0)

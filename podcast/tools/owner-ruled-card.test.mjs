@@ -669,7 +669,11 @@ async function prepareContractReveal(f) {
     else if (u.pathname.endsWith('/dailyQuotes')) body = { stat: 'ok', date, tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: snapshot.calls.filter(c => c.market === 'tpex').map(c => [c.code, c.name, date === '20261106' ? 96 : 100]).concat([['9999', 'fixture上櫃', 100]]) }] }
     else if (u.pathname.endsWith('/TWT49U')) body = { stat: '很抱歉，沒有符合條件的資料!', strDate: '20261030', endDate: '20261106', data: [] }
     else if (u.pathname.endsWith('/tpex_exright_prepost')) body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
-    else if (u.pathname.endsWith('/tpex_spendi_history')) body = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+    else if (u.pathname.endsWith('/sprcHis')) {
+      const year = u.searchParams.get('date')
+      const data = year === '2026' ? [[1, '上櫃股票', '9999', 'fixture上櫃', '115/01/01', '8:00', '-', '-']] : []
+      body = { date: year, stat: 'ok', tables: [{ date: year, totalCount: data.length, fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'], data }] }
+    }
     else if (/\/(TWTAUU|TWTB8U)$/u.test(u.pathname)) body = { stat: 'OK', title: u.pathname.endsWith('TWTAUU') ? '減資' : '變更股票面額', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), params: { action: u.pathname.split('/').at(-1), ...Object.fromEntries(u.searchParams) }, fields: ['恢復買賣日期', '股票代號'], data: [] }
     else throw new Error(`unexpected fixture request ${rawUrl}`)
     const raw = JSON.stringify(body), hash = sha(raw)
