@@ -594,32 +594,28 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
-def _data_tls_failures():
-    # Use the interpreter that just failed. Only pass configured host names to the notification.
-    script = TOOLS_DIR / 'check-pinned-python-tls.py'
-    proc = subprocess.run([sys.executable, '-I', '-B', str(script), 'drive-feed'],
-                          env={'PATH': '/usr/bin:/bin'}, capture_output=True, text=True, timeout=30)
+def _data_tls_failures(cmd):
     pin = _load('wg_pin', 'lib/pinned_python.py')
-    hosts = pin.tls_hosts(TOOLS_DIR / 'lib/pinned-python.json', 'drive-feed')
-    failed = set()
-    for line in proc.stdout.splitlines():
-        host, sep, reason = line.partition('｜不通｜')
-        if sep and host in hosts and pin.certificate_verification_failed(RuntimeError(reason)):
-            failed.add(host)
-    if not failed:
-        proc.check_returncode()
-    return sorted(failed)
+    detail, _ = pin.check_pinned_python_tls(TOOLS_DIR.parents[1], 'drive-feed')
+    official = ('www.twse.com.tw', 'www.tpex.org.tw') if cmd == 'list' else ()
+    hosts = ('api.finmindtrade.com', *official)
+    failed = [host for host in hosts if any(
+        line.startswith(host + '｜不通｜') and pin.certificate_verification_failed(RuntimeError(line))
+        for line in (detail or '').splitlines())]
+    return failed, bool(detail)
 
 
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
     # --alert-log is the offline test sink. Only diagnose the final fetch failure, never each retry.
     if args.alert_log is None and code in {'WAITING_INDEX_DATA', 'WAITING_MARKET_PRICES', 'WAITING_FINMIND', 'BRAIN_TIMEOUT'}:
         try:
-            failed = _data_tls_failures()
-            if failed:
-                body += ' CERTIFICATE_VERIFY_FAILED：' + '、'.join(failed)
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:
-            log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result='TLS_CHECK_FAILED', extra=type(exc).__name__)
+            failed, issue = _data_tls_failures(args.cmd)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            failed, issue = [], True
+        if failed:
+            body += ' CERTIFICATE_VERIFY_FAILED：' + '、'.join(failed)
+        elif issue:
+            log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result='TLS_CHECK_FAILED')
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')

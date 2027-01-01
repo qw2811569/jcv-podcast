@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import os
 import runpy
 import socket
@@ -166,6 +167,17 @@ class CheckPinnedPythonTlsTest(unittest.TestCase):
                                     capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 2)
             self.assertIn("TLS_CONFIG", result.stdout)
+
+    def test_invalid_certificate_markers_fail_before_any_probe(self):
+        config = self.root / "pinned-python.json"
+        for markers in (None, [], [""], [123], "invalid"):
+            config.write_text(json.dumps({"tls_cert_markers": markers}), encoding="utf-8")
+            out = io.StringIO()
+            probe = mock.Mock()
+            rc = self.check(hosts=["offline.test"], probe=probe, config_path=config, stream=out)
+            self.assertEqual(rc, 2)
+            self.assertIn("TLS_CONFIG", out.getvalue())
+            probe.assert_not_called()
 
     def test_addresses_and_handshake_share_one_deadline(self):
         addresses = [(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", n)) for n in range(4)]

@@ -1034,6 +1034,10 @@
       "sha256": "9cb6f64eeb6a3968120999886c25de4c92c2e98f6d1f9eb8579aadcf4edb22c9"
     },
     {
+      "path": "podcast/tools/lib/pinned-python.json",
+      "sha256": "cfe58b68a54b8ffa84a00e70da9ebbbbaf2c0467baaad19c84111eb54fd06ea6"
+    },
+    {
       "path": "podcast/tools/lib/platform-runtime.mjs",
       "sha256": "9d22f0884512a7a261b040f5d939cf1451701cb50672ae11f88f9155fabe5fb6"
     },
@@ -1387,7 +1391,7 @@
     },
     {
       "path": "podcast/tools/lib/tls-alert-hint.mjs",
-      "sha256": "98ec86859df476a9e5eeb938628e449a39f34db4eaf62542947028f3126abda5"
+      "sha256": "0b88f8ac0ed2eb5cf9b873fdb28756cb48c7731773957259e7e3d7360426c9ca"
     },
     {
       "path": "podcast/tools/lib/transcript-authority.mjs",
@@ -1743,7 +1747,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "793cba807326398a6fe3f1ba9f32ec78bd8550c7a63a2388a04ac9f3119e997f"
+      "sha256": "5af1a59f98bf31d1fb9a5455798af8b7be6bdc92867bcfd3fbedafa200879806"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

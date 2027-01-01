@@ -1354,6 +1354,12 @@ class WeeklyGroupsTest(unittest.TestCase):
 class WeeklyGroupsAlertTitleTest(unittest.TestCase):
     """Sandbox-safe unit tests for JP-136 upload vs generate alert title."""
 
+    def setUp(self):
+        from unittest.mock import patch
+        override = patch.dict(os.environ, {'PODCAST_PYTHON_BIN': sys.executable})
+        override.start()
+        self.addCleanup(override.stop)
+
     def _load_wg(self):
         spec = importlib.util.spec_from_file_location('wg_alert_title_mod', str(WEEKLY_GROUPS))
         mod = importlib.util.module_from_spec(spec)
@@ -1387,9 +1393,15 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
         from unittest.mock import patch
         wg = self._load_wg()
         real_run = subprocess.run
-        for mode, host, reason in [('list', 'www.twse.com.tw', '全市場股價還沒齊'),
-                                   ('grade', 'api.finmindtrade.com', 'FinMind 暫時抓不到')]:
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+        finmind = 'api.finmindtrade.com'
+        google = 'www.googleapis.com'
+        for mode, host, reason, timeout in (
+            ('list', 'www.twse.com.tw', '全市場股價還沒齊', False),
+            ('grade', google, '大盤資料不齊', False),
+            ('grade', finmind, 'FinMind 暫時抓不到', False),
+            ('grade', finmind, 'FinMind 暫時抓不到', True),
+        ):
+            with self.subTest(mode=mode, host=host, timeout=timeout), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 args, groups = self._base_args(wg, root)
                 args.cmd = mode
@@ -1407,6 +1419,8 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
                 child.write_text("""
 import io, runpy, ssl, sys, time, urllib.error, urllib.request
 def fetch(request, **kwargs):
+    if sys.argv[1] == 'grade' and """ + repr(host == google) + """:
+        return io.BytesIO(b'{"status":200,"data":[]}')
     if sys.argv[1] == 'groups' and 'finmindtrade' in request.full_url:
         return io.BytesIO(b'{"status":200,"data":[{"date":"2026-12-24"}]}')
     raise urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
@@ -1447,15 +1461,17 @@ export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2
                         out = io.StringIO()
 
                         def probe(name, ctx, timeout):
-                            if name == host:
+                            if name in {host, google}:
                                 raise ssl.SSLCertVerificationError('private-detail')
-                            raise TimeoutError()
 
-                        status = pin.probe_tls_hosts([host, 'other.invalid'], probe, None, 2, out)
+                        hosts = [finmind] if timeout else sorted({host, google, finmind})
+                        status = pin.probe_tls_hosts(hosts, probe, None, 2, out, pin.tls_cert_markers())
+                        if timeout:
+                            raise subprocess.TimeoutExpired(cmd, 30, output=out.getvalue().encode())
                         return subprocess.CompletedProcess(cmd, status, out.getvalue(), '')
                     result = real_run(cmd, **kwargs)
                     if str(child) in cmd:
-                        self.assertIn('URLError', result.stderr)
+                        self.assertIn('大盤資料不齊' if host == google else 'URLError', result.stderr)
                         self.assertNotIn('private-detail', result.stderr)
                     return result
 
@@ -1467,12 +1483,28 @@ export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2
                         patch.object(subprocess, 'run', side_effect=offline):
                     self.assertEqual(command(args, clock, dt.date(2026, 12, 31)), 1)
                 text = (root / 'sent.txt').read_text()
-                self.assertRegex(text.splitlines()[0], '憑證.*-ca2')
-                self.assertIn('CERTIFICATE_VERIFY_FAILED：' + host, text)
+                if host == google:
+                    self.assertEqual(text.splitlines()[0], '每週族群對答案失敗')
+                    self.assertNotIn('CERTIFICATE_VERIFY_FAILED', text)
+                else:
+                    self.assertRegex(text.splitlines()[0], '憑證.*-ca2')
+                    self.assertIn('CERTIFICATE_VERIFY_FAILED：' + host, text)
+                self.assertNotIn(google, text)
                 self.assertIn(reason, text)
                 self.assertNotIn('private-detail', text)
-                self.assertNotIn('other.invalid', text)
                 self.assertEqual(len(probes), 1)
+
+    def test_tls_hosts_follow_each_command(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        pin = wg._load('wg_pin', 'lib/pinned_python.py')
+        hosts = pin.tls_hosts(wg.TOOLS_DIR / 'lib/pinned-python.json', 'drive-feed')
+        failures = '\n'.join(f'{host}｜不通｜SSLCertVerificationError: untrusted' for host in hosts)
+        with patch.object(pin, 'check_pinned_python_tls', return_value=(failures, False)) as check:
+            self.assertCountEqual(wg._data_tls_failures('list')[0],
+                                  ['api.finmindtrade.com', 'www.twse.com.tw', 'www.tpex.org.tw'])
+            self.assertEqual(wg._data_tls_failures('grade')[0], ['api.finmindtrade.com'])
+            check.assert_called_with(REPO, 'drive-feed')
 
     def test_tls_unavailable_preserves_original_alert_and_logs_once(self):
         from unittest.mock import patch
@@ -1482,7 +1514,8 @@ export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2
             args.cmd = 'grade'
             for failure in (OSError(), subprocess.TimeoutExpired('probe', 30),
                             subprocess.CompletedProcess([], 1, 'other.invalid｜不通｜TimeoutError', ''),
-                            subprocess.CompletedProcess([], 2, 'TLS_ENV｜不通｜cafile', '')):
+                            subprocess.CompletedProcess([], 2, 'TLS_ENV｜不通｜cafile', ''),
+                            subprocess.CompletedProcess([], 2, 'TLS_CONFIG｜不通｜缺少或無效的 tls_cert_markers', '')):
                 with self.subTest(failure=failure), patch.object(subprocess, 'run', side_effect=[failure]) as check, \
                         patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert, \
                         patch.object(wg, 'log_event') as log:

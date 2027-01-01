@@ -28,6 +28,22 @@ class CertificateAlert(unittest.TestCase):
             http.request('GET', 'https://fixture.invalid/')
         self.assertEqual(str(err.exception), 'CERTIFICATE_VERIFY_FAILED')
 
+    def test_bad_marker_config_preserves_transport_failure(self):
+        api = m.api_module()
+        http = api.Http()
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = Path(tmp)
+            (lib / 'pinned_python.py').write_bytes(Path(api.__file__).with_name('pinned_python.py').read_bytes())
+            with patch.object(api, '__file__', str(lib / 'drive_api_uploader.py')), \
+                    patch.object(http.opener, 'open', side_effect=TimeoutError('private-detail')):
+                for config in (None, '{}', 'broken'):
+                    if config is not None:
+                        (lib / 'pinned-python.json').write_text(config)
+                    with self.subTest(config=config):
+                        with self.assertRaises(api.Transport) as err:
+                            http.request('GET', 'https://fixture.invalid/')
+                        self.assertEqual(str(err.exception), 'TimeoutError: TLS_CHECK_FAILED')
+
     def test_drive_read_certificate_survives_text_only_alerts(self):
         api = m.api_module()
         reader = m.ApiReader.__new__(m.ApiReader)

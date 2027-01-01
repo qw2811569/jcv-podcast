@@ -133,7 +133,10 @@ def _cert_verify_failed(error):
     spec = importlib.util.spec_from_file_location('pinned_python_tls', Path(__file__).resolve().with_name('pinned_python.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.certificate_verification_failed(error)
+    try:
+        return mod.certificate_verification_failed(error)
+    except (OSError, ValueError):
+        raise Transport(f'{type(error).__name__}: TLS_CHECK_FAILED') from None
 
 
 class Http:

@@ -13,6 +13,7 @@ import time
 from typing import Any, Callable, Mapping, TextIO
 
 PINNED_PYTHON_JSON_REL = "podcast/tools/lib/pinned-python.json"
+CONFIG_PATH = Path(__file__).with_name("pinned-python.json")
 PINNED_PYTHON_ENV_VAR = "PODCAST_PYTHON_BIN"
 ALERT_TITLE = "韭菜之聲｜鎖定 Python 缺失"
 
@@ -110,17 +111,24 @@ def resolve_pinned_python(
     raise PinnedPythonError("PINNED_PYTHON_MISSING", message, candidate)
 
 
-def _certificate_error_text(text: str) -> bool:
+def tls_cert_markers(path: Path = CONFIG_PATH) -> tuple[str, ...]:
+    config = json.loads(path.read_text(encoding="utf-8"))
+    markers = config.get("tls_cert_markers") if isinstance(config, dict) else None
+    if not isinstance(markers, list) or not markers or not all(
+        isinstance(word, str) and word.strip() for word in markers
+    ):
+        raise ValueError("缺少或無效的 tls_cert_markers")
+    return tuple(word.upper() for word in markers)
+
+
+def _certificate_error_text(text: str, markers: tuple[str, ...]) -> bool:
     message = text.upper()
-    return (
-        "SSLCERTVERIFICATIONERROR" in message
-        or "CERTIFICATE_VERIFY_FAILED" in message
-        or "CERTIFICATE VERIFY FAILED" in message
-    )
+    return any(word in message for word in markers)
 
 
 def certificate_verification_failed(error: BaseException) -> bool:
     """Recognize certificate verification failures without swallowing other TLS errors."""
+    markers = tls_cert_markers()
     pending: list[BaseException] = [error]
     seen: set[int] = set()
     while pending:
@@ -128,9 +136,7 @@ def certificate_verification_failed(error: BaseException) -> bool:
         if id(current) in seen:
             continue
         seen.add(id(current))
-        if isinstance(current, ssl.SSLCertVerificationError):
-            return True
-        if _certificate_error_text(str(current)):
+        if _certificate_error_text(f"{type(current).__name__}: {current}", markers):
             return True
         for nested in (
             getattr(current, "reason", None),
@@ -164,7 +170,7 @@ def check_tls_env(ctx: ssl.SSLContext, cafile: str | None, toolchain_root: Path)
     return None
 
 
-def probe_tls_hosts(hosts, probe, ctx, timeout: float, out: TextIO) -> int:
+def probe_tls_hosts(hosts, probe, ctx, timeout: float, out: TextIO, markers: tuple[str, ...]) -> int:
     # getaddrinfo has no timeout. A stuck resolver must not delay the CLI's exit.
     results = queue.Queue()
     deadline = time.monotonic() + timeout
@@ -173,8 +179,9 @@ def probe_tls_hosts(hosts, probe, ctx, timeout: float, out: TextIO) -> int:
         try:
             probe(host, ctx, max(0.0, deadline - time.monotonic()))
         except Exception as exc:
-            code = 2 if isinstance(exc, ssl.SSLCertVerificationError) else 1
-            results.put((host, code, f"{type(exc).__name__}: {exc}"))
+            reason = f"{type(exc).__name__}: {exc}"
+            code = 2 if _certificate_error_text(reason, markers) else 1
+            results.put((host, code, reason))
         else:
             results.put((host, 0, "ok"))
 
@@ -199,11 +206,12 @@ _UNSET = object()
 
 
 def run_tls_checks(
-    hosts=None, *, probe, target=None, config_path=Path(__file__).with_name("pinned-python.json"),
+    hosts=None, *, probe, target=None, config_path=CONFIG_PATH,
     ctx=None, cafile=_UNSET, toolchain_root=None, timeout=10.0, stream=None,
 ) -> int:
     out = sys.stdout if stream is None else stream
     try:
+        markers = tls_cert_markers(config_path)
         if hosts is None:
             hosts = tls_hosts(config_path, target)
     except (OSError, ValueError) as exc:
@@ -216,7 +224,7 @@ def run_tls_checks(
     if error:
         print(f"TLS_ENV｜不通｜{error}", file=out, flush=True)
         return 2
-    return probe_tls_hosts(hosts, probe, ctx, timeout, out)
+    return probe_tls_hosts(hosts, probe, ctx, timeout, out, markers)
 
 
 def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 30.0) -> tuple[str | None, bool]:
@@ -240,12 +248,13 @@ def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 3
             partial = partial.decode("utf-8", errors="replace")
         completed = {line.split("｜", 1)[0] for line in partial.splitlines() if line.count("｜") >= 2}
         try:
+            markers = tls_cert_markers(source_dir / PINNED_PYTHON_JSON_REL)
             hosts = tls_hosts(source_dir / PINNED_PYTHON_JSON_REL, target)
         except (OSError, ValueError) as error:
             return f"{partial}TLS_CONFIG｜不通｜{error}", False
         pending = "、".join(host for host in hosts if host not in completed)
         cert_failed = any(
-            "｜不通｜" in line and _certificate_error_text(line)
+            "｜不通｜" in line and _certificate_error_text(line, markers)
             for line in partial.splitlines()
         )
         detail = f"TLS 檢查逾時（>{timeout:.0f}s）\n{partial.rstrip()}\n還沒回來：{pending or '無'}"
