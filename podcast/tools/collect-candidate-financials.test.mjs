@@ -35,6 +35,7 @@ import {
   parseArgs,
   parseMopsIncomeStatement,
   parseMopsPeriodLabel,
+  parseRocPeriod,
   ppDiff,
   ratioChangePct,
   requestFingerprint,
@@ -250,7 +251,14 @@ test('marginPct／ratioChangePct：分母缺或為 0 回 null，不回 0', () =>
 
 test('rocPeriodToIso：11507 → 2026-07；長度或月份不合法回 null', () => {
   assert.equal(rocPeriodToIso('11507'), '2026-07')
+  assert.equal(rocPeriodToIso('11508'), '2026-08')
+  assert.equal(rocPeriodToIso('115/8'), '2026-08')
+  assert.equal(rocPeriodToIso('9901'), '2010-01')
+  assert.equal(rocPeriodToIso('202601'), '2026-01')
+  assert.equal(rocPeriodToIso('2026-01'), '2026-01')
   assert.equal(rocPeriodToIso('11513'), null)
+  assert.equal(rocPeriodToIso('202600'), null)
+  assert.equal(rocPeriodToIso('202613'), null)
   assert.equal(rocPeriodToIso('115'), null)
   assert.equal(rocPeriodToIso(''), null)
 })
@@ -349,6 +357,73 @@ test('unitCrossCheck：只在剛好差一個月時才算，其餘回 INAPPLICABL
   assert.equal(unitCrossCheck({ monthly, quarterCumulativeRevenue: 7715738, season: '1' }).status, 'INAPPLICABLE')
   assert.equal(unitCrossCheck({ monthly: null, quarterCumulativeRevenue: 1, season: '2' }).status, 'INAPPLICABLE')
   assert.equal(unitCrossCheck({ monthly, quarterCumulativeRevenue: null, season: '2' }).status, 'INAPPLICABLE')
+})
+
+test('parseRocPeriod 與 unitCrossCheck：115/7 與 11507 共用解析結果，差異 100% 均須發警告', () => {
+  assert.deepEqual(parseRocPeriod('115/7'), { rocYear: 115, adYear: 2026, month: 7 })
+  assert.deepEqual(parseRocPeriod('11507'), { rocYear: 115, adYear: 2026, month: 7 })
+  assert.deepEqual(parseRocPeriod('2026-07'), { rocYear: 115, adYear: 2026, month: 7 })
+  assert.equal(parseRocPeriod('11513'), null)
+  assert.equal(parseRocPeriod('202600'), null)
+  assert.equal(parseRocPeriod(''), null)
+
+  const slashCheck = unitCrossCheck({
+    monthly: { period_roc: '115/7', revenue: 100, cumulative_revenue: 900 },
+    quarterCumulativeRevenue: 700,
+    season: '2',
+  })
+  const compactCheck = unitCrossCheck({
+    monthly: { period_roc: '11507', revenue: 100, cumulative_revenue: 900 },
+    quarterCumulativeRevenue: 700,
+    season: '2',
+  })
+  assert.equal(slashCheck.status, 'DEVIATION')
+  assert.equal(slashCheck.implied_month_revenue, 200)
+  assert.equal(slashCheck.deviation_pct, 100)
+  assert.deepEqual(slashCheck, compactCheck)
+
+  const slashConsistent = unitCrossCheck({
+    monthly: { period_roc: '115/7', revenue: 1500937, cumulative_revenue: 9216573 },
+    quarterCumulativeRevenue: 7715738,
+    season: '2',
+  })
+  const compactConsistent = unitCrossCheck({
+    monthly: { period_roc: '11507', revenue: 1500937, cumulative_revenue: 9216573 },
+    quarterCumulativeRevenue: 7715738,
+    season: '2',
+  })
+  assert.deepEqual(slashConsistent, compactConsistent)
+  assert.equal(slashConsistent.status, 'CONSISTENT')
+})
+
+test('collectCandidateFinancials：period 115/7 與 11507 均發出 UNIT_CROSS_CHECK_DEVIATION 警告', async (t) => {
+  const mops9999 = mopsHtml({
+    company: '假股甲',
+    headers: ['115年第2季', '114年第2季', '115年01月01日至115年06月30日', '114年01月01日至114年06月30日'],
+    rows: [
+      { label: '營業收入合計', values: ['400', '100.00', '350', '100.00', '700', '100.00', '650', '100.00'] },
+      { label: '營業毛利（毛損）淨額', values: ['120', '30.00', '100', '28.57', '200', '28.57', '180', '27.69'] },
+      { label: '營業利益（損失）', values: ['60', '15.00', '50', '14.29', '100', '14.29', '90', '13.85'] },
+      { label: '本期淨利（淨損）', values: ['50', '12.50', '40', '11.43', '80', '11.43', '70', '10.77'] },
+    ],
+  })
+  for (const period of ['115/7', '11507']) {
+    const podcastRoot = tempRoot(t)
+    const fetchImpl = makeFetch({
+      twseMonthly: [monthlyRow({ code: '9999', name: '假股甲', period, revenue: '100', priorYear: '100', cumulative: '900', cumulativePrior: '900' })],
+      twseQuarterly: [quarterlyRowTwse({ code: '9999', name: '假股甲', revenue: '700', gross: '200', operating: '100' })],
+      mops: { '9999': mops9999 },
+    })
+    const { manifest } = await collectCandidateFinancials({
+      ...BASE, podcastRoot, stockIds: ['9999'], fetchImpl,
+    })
+    assert.equal(manifest.candidates[0].unit_cross_check.status, 'DEVIATION', `period=${period}`)
+    assert.equal(manifest.candidates[0].unit_cross_check.deviation_pct, 100, `period=${period}`)
+    assert.ok(
+      manifest.warnings.some((w) => w.code === 'UNIT_CROSS_CHECK_DEVIATION' && w.stock_id === '9999'),
+      `period=${period} 必須發出 UNIT_CROSS_CHECK_DEVIATION`,
+    )
+  }
 })
 
 // ── 端到端（注入 fetch，零 live）────────────────────────────────────────────

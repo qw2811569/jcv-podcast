@@ -30,6 +30,7 @@
 
 import { createHash } from 'node:crypto'
 import { gzipSync, gunzipSync } from 'node:zlib'
+import { perThousandToRatio } from './strict-number.mjs'
 
 export const TWSE_EX_RIGHTS_DATASET = 'TWSE TWT49U 除權除息計算結果表官方抽核'
 export const TPEX_EX_RIGHTS_DATASET = 'TPEx exDailyQ 除權除息計算結果官方抽核'
@@ -263,7 +264,7 @@ export function parseTpexExRights(body, { sourceUrl = null, targetCodes = null, 
         rights_and_dividend_value: requireNumber(pick(row, '權值+息值'), `${code} ${eventDate} 權值+息值`),
         rights_value: numberOrNull(pick(row, '權值')),
         dividend_value: numberOrNull(pick(row, '息值')),
-        stock_ratio_official: perThousand / 1000,
+        stock_ratio_official: perThousandToRatio(perThousand, { table: 'TPEx exDailyQ', field: '每仟股無償配股' }),
         cash_official: requireNumber(pick(row, '現金股利'), `${code} ${eventDate} 現金股利`),
         subscription_shares_official: requireNumber(pick(row, '現金增資股數'), `${code} ${eventDate} 現金增資股數`),
         market: 'TPEX',

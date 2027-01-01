@@ -12,6 +12,7 @@ import { dateLabel, validateScanTradingSessions } from './selection-validation.m
 import { parseCmp, cmpHolds } from './lib/threshold-grammar.mjs'
 import { collectRevealScan, validateRevealScanContract } from './collect-reveal-scan.mjs'
 import { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay } from './lib/research-mainline-strategy.mjs'
+import { hitShareExcludingTies } from './lib/hit-rate.mjs'
 
 export const POLICY_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json'
 export const INDEX_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-index.jsonl'
@@ -392,6 +393,19 @@ export async function settleShadow({ podcastDir = ROOT, episodeArg, now = null, 
   appendRef(podcastDir, LEDGER_PATH, episodeArg, ref(podcastDir, settlementPath(episodeArg)))
   return { status: 'SETTLED', settlement, live_comparison: settlement.live_comparison }
 }
+/** @param {any[]} settlements */
+export function summarizeShadowArms(settlements) {
+  return Object.fromEntries(ARMS.map(arm => {
+    const results = settlements.flatMap(s => s.arms[arm].results), misses = results.filter(r => r.verdict === '失準')
+    const hits = results.filter(r => ['中', '大中'].includes(r.verdict)).length
+    const utility = results.reduce((sum, r) => sum + r.utility, 0)
+    return [arm, { seats: results.length, hits, misses: misses.length, ties: results.length - hits - misses.length,
+      utility, hit_rate_excluding_ties: hitShareExcludingTies({ hit: hits, miss: misses.length }),
+      max_miss_magnitude_pp: misses.length ? Math.max(...misses.map(r => r.miss_magnitude_pp)) : null,
+      condition_failed_seats: results.filter(r => r.condition_failed).length,
+      paired_utility_delta: settlements.reduce((sum, s) => sum + s.arms[arm].utility - s.arms.live.utility, 0) }]
+  }))
+}
 export function reportShadow({ podcastDir = ROOT, now = new Date(), rawVerifier = verifyRawOutcome } = {}) {
   const p = policy(podcastDir), index = logRows(podcastDir, INDEX_PATH), ledger = logRows(podcastDir, LEDGER_PATH)
   const issuances = new Map(index.map(row => {
@@ -404,16 +418,7 @@ export function reportShadow({ podcastDir = ROOT, now = new Date(), rawVerifier 
     equal(row.ref.path, settlementPath(row.episode), 'ledger path drift'); verifyRef(podcastDir, row.ref)
     return verifySettlement(podcastDir, issuance, rawVerifier)
   })
-  const arms = Object.fromEntries(ARMS.map(arm => {
-    const results = settlements.flatMap(s => s.arms[arm].results), misses = results.filter(r => r.verdict === '失準')
-    const hits = results.filter(r => ['中', '大中'].includes(r.verdict)).length
-    const utility = results.reduce((sum, r) => sum + r.utility, 0)
-    return [arm, { seats: results.length, hits, misses: misses.length, ties: results.length - hits - misses.length,
-      utility, hit_rate_excluding_ties: hits + misses.length ? hits / (hits + misses.length) : null,
-      max_miss_magnitude_pp: misses.length ? Math.max(...misses.map(r => r.miss_magnitude_pp)) : null,
-      condition_failed_seats: results.filter(r => r.condition_failed).length,
-      paired_utility_delta: settlements.reduce((sum, s) => sum + s.arms[arm].utility - s.arms.live.utility, 0) }]
-  }))
+  const arms = summarizeShadowArms(settlements)
   const reviewReady = Object.fromEntries(ARMS.slice(1).map(arm => [arm,
     settlements.length >= p.promotion.minimum_complete_weeks && arms[arm].paired_utility_delta > 0
       && (arms[arm].max_miss_magnitude_pp ?? 0) <= (arms.live.max_miss_magnitude_pp ?? 0)]))

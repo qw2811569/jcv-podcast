@@ -286,3 +286,56 @@ export function validateCorporateActionNumbers(event, { table, rawValues = {}, f
   }
   return out
 }
+
+/**
+ * 每千股配股／認購股數換算為每股比率（÷ 1000）。
+ * 僅接受非負有限數，拒絕 null／空字串／字串／負數。
+ * @param {unknown} perThousandShares
+ * @param {{ table?: string, field?: string }} [options]
+ * @returns {number}
+ */
+export function perThousandToRatio(perThousandShares, { table = 'per_thousand_ratio', field = 'per_thousand_shares' } = {}) {
+  const value = strictFinite(perThousandShares)
+  if (value === null || value < 0) {
+    throw new StrictNumberParseError(
+      `表「${table}」欄「${field}」每千股股數必須是非負有限數：${describeValue(perThousandShares)}`,
+      { field, rawValue: perThousandShares },
+    )
+  }
+  return value / 1000
+}
+
+export const TWSE_DETAIL_FIELDS = Object.freeze({
+  cash: '(每股配發現金股利)除息',
+  stockPerThousand: 'A. 按普通股股東持股比例每千股無償配股',
+  subscriptionPerThousand: '按股東持股比例每千股認購',
+  subscriptionPrice: '每股認購金額',
+})
+
+/**
+ * 解析並驗證 TWSE TWT49UDetail 單筆公司行動明細（R08 正本）。
+ * @param {Record<string, unknown> | null | undefined} detailMap
+ * @param {{ table?: string }} [options]
+ * @returns {CorporateActionNumbers}
+ */
+export function parseTwseDetailCorporateAction(detailMap, { table = 'TWSE TWT49UDetail' } = {}) {
+  const cash = parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.cash, { table })
+  const stockRatio = perThousandToRatio(
+    parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.stockPerThousand, { table }),
+    { table, field: TWSE_DETAIL_FIELDS.stockPerThousand },
+  )
+  const subscriptionRatio = perThousandToRatio(
+    parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.subscriptionPerThousand, { table }),
+    { table, field: TWSE_DETAIL_FIELDS.subscriptionPerThousand },
+  )
+  const subscriptionPrice = parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.subscriptionPrice, { table })
+  return validateCorporateActionNumbers(
+    {
+      cash_dividend: cash,
+      stock_dividend_ratio: stockRatio,
+      subscription_ratio: subscriptionRatio,
+      subscription_price: subscriptionPrice,
+    },
+    { table, rawValues: { subscription_price: detailMap?.[TWSE_DETAIL_FIELDS.subscriptionPrice] } },
+  )
+}

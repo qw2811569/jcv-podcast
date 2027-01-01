@@ -33,6 +33,7 @@ import {
 import { sourceMemberships } from './lib/scorecard-sources.mjs'
 import { emitRoundSkipAlert } from './lib/input-tolerance.mjs'
 import { actualOfficialDividendDatasets } from './lib/weekly-scorecard-dividend.mjs'
+import { computeAdjustedTotalReturn } from './lib/market-fetch.mjs'
 import {
   TPEX_EX_RIGHTS_DATASET,
   TWSE_COMPANY_PROFILE_DATASET,
@@ -495,20 +496,22 @@ function classifyDividendEvent(event, prices, officialByKey, policies, parValues
 }
 
 export function calculateReturn(startPrice, endPrice, events) {
-  let shares = 1
-  let cash = 0
-  for (const event of [...events].sort((left, right) => left.date.localeCompare(right.date))) {
-    cash += shares * event.cash_dividend_per_share
-    shares *= 1 + event.stock_dividend_ratio
-  }
-  const published = ((endPrice * shares + cash) / startPrice - 1) * 100
+  const normalizedEvents = events.map((event) => ({
+    date: event.date,
+    cash_dividend: event.cash_dividend_per_share,
+    stock_dividend_ratio: event.stock_dividend_ratio,
+    subscription_ratio: 0,
+    subscription_price: 0,
+  }))
+  const calc = computeAdjustedTotalReturn(startPrice, endPrice, normalizedEvents)
+  const published = calc.returnPct
   const raw = (endPrice / startPrice - 1) * 100
   return {
     published_return_pct: round(published, 6),
     display_return_pct: round(published, 2),
     debug_raw_return_pct: round(raw, 6),
-    cash_dividend_per_share: round(cash, 6),
-    stock_dividend_ratio: round(shares - 1, 8),
+    cash_dividend_per_share: round(calc.cashPerInitialShare, 6),
+    stock_dividend_ratio: round(calc.endingSharesPerInitialShare - 1, 8),
     return_basis: events.length ? 'total_return_adjusted' : 'raw_no_action',
     corporate_action_flag: events.length > 0,
     corporate_action_types: [...new Set(events.map((event) => event.type))],

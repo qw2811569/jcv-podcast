@@ -14,8 +14,9 @@ const podcastDir = path.resolve(toolsDir, '..')
 // 表上「點名 8」與「0+3+4+0=7」對不起來，而百分比照印，零警告。
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'calls-stats-'))
-  fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'tools', 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'calls-stats.mjs'), path.join(root, 'tools/calls-stats.mjs'))
+  fs.copyFileSync(path.join(toolsDir, 'lib/hit-rate.mjs'), path.join(root, 'tools/lib/hit-rate.mjs'))
   for (const dir of fs.readdirSync(podcastDir).filter((d) => /^ep\d+$/.test(d))) {
     const src = path.join(podcastDir, dir, 'scoring-population.json')
     if (!fs.existsSync(src)) continue

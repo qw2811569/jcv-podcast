@@ -147,10 +147,14 @@ test('real producer shells: overlapping second does no work; failure releases OS
   const beforeReceipts = receiptSnapshot(f.receipts)
   const beforeCalls = f.invocations()
   const lockInode = fs.statSync(path.join(f.receipts, 'producer.lock')).ino
+  const stale = path.join(f.root, 'ep53/.editorial-intake-staging/postclose-Ab12Cd')
+  fs.mkdirSync(stale, { recursive: true })
+  fs.utimesSync(stale, new Date(0), new Date(0))
 
   const second = await f.start('B').done
   assert.notEqual(second.code, 0, 'overlapping shell must fail before any producer')
   assert.match(second.stderr, /POST_CLOSE_BUSY/u)
+  assert.ok(fs.existsSync(stale), 'contender must not clean intake staging')
   assert.deepEqual(f.invocations(), beforeCalls, 'loser must not invoke even Node runtime/collectors')
   assert.equal(fs.existsSync(path.join(f.root, 'entered-B')), false)
   assert.deepEqual(fs.readFileSync(f.witness), beforeWitness)

@@ -21,7 +21,9 @@ import { fileURLToPath } from 'node:url'
 
 import {
   colIndex,
+  computeAdjustedTotalReturn,
   fetchOfficial,
+  indexChangePct,
   num,
   podcastDir as defaultPodcastDir,
   rocToIso,
@@ -34,7 +36,8 @@ const MARKET_CALENDAR_CONTRACT_VERSION = rule('versions.market_calendar_contract
 import {
   describeValue,
   parseOfficialNumber,
-  parseTwseDetailNumber,
+  parseTwseDetailCorporateAction,
+  perThousandToRatio,
   strictFinite,
   strictPositive,
   validateCorporateActionNumbers,
@@ -394,7 +397,7 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
         return strictNonNegative(parseOfficialNumber(row[at[name]], { table: label, field: name }), `${label} ${code}:${date} ${name}`)
       }
       const cashDividend = numAt('現金股利')
-      const stockDividendRatio = numAt('每仟股無償配股') / 1000
+      const stockDividendRatio = perThousandToRatio(numAt('每仟股無償配股'), { table: label, field: '每仟股無償配股' })
       const subShares = numAt('現金增資股數')
       const subscriptionPrice = numAt('現金增資認購價')
       const origShares = numAt('原股東認購股數')
@@ -405,7 +408,7 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
           currentField = '原股東認購股數'
           fail(`${label} ${code}:${date} 有現金增資股數 ${subShares} 但原股東認購股數為 0`)
         }
-        subscriptionRatio = (perThousandSub / 1000) * subShares / origShares
+        subscriptionRatio = perThousandToRatio(perThousandSub, { table: label, field: '按持股比例仟股認購' }) * subShares / origShares
       }
       if (isTarget && (includeStart ? date >= priceWindow.start : date > priceWindow.start) && date <= priceWindow.end) {
         actions.push(normalizeAction({
@@ -712,7 +715,7 @@ function parseBenchmark(json, date) {
   return value
 }
 
-async function collectBenchmark(priceWindow, fetcher) {
+export async function collectBenchmark(priceWindow, fetcher) {
   const fetchOne = async (date) => {
     const url = `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${ymd(date)}&type=IND&response=json`
     const response = await fetchPinned(fetcher, url, `reveal_scan_benchmark_${ymd(date)}`)
@@ -726,7 +729,7 @@ async function collectBenchmark(priceWindow, fetcher) {
     start_value: start.value,
     end_date: end.date,
     end_value: end.value,
-    return_pct: round(((end.value / start.value) - 1) * 100, 6),
+    return_pct: round(indexChangePct(start.value, end.value), 6),
     source_urls: [start.url, end.url],
     raw_sha256: [start.raw_sha256, end.raw_sha256],
   }
@@ -808,14 +811,11 @@ export async function collectCorporateActions({ priceWindow, codes, fetcher, ski
           code,
           `TWSE TWT49UDetail ${code}:${date}`,
         )
-        cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
-        stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
-        subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
-        subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
-        validateCorporateActionNumbers(
-          { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
-          { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
-        )
+        const parsedDetail = parseTwseDetailCorporateAction(detailMap)
+        cash = parsedDetail.cash_dividend
+        stockRatio = parsedDetail.stock_dividend_ratio
+        subscriptionRatio = parsedDetail.subscription_ratio
+        subscriptionPrice = parsedDetail.subscription_price
         sourceEvidenceId = `twse_corporate_action_detail_${code}_${ymd(date)}`
         sources.push({
           source_id: sourceEvidenceId,
@@ -1129,38 +1129,21 @@ function actionCalculation(startClose, endClose, actions) {
   const start = strictPositive(startClose)
   const end = strictPositive(endClose)
   if (start === null || end === null) fail('報酬起訖收盤必須是正數')
-  let shares = 1
-  let cashflow = 0
-  let stockShares = 0
-  let subscriptionShares = 0
-  let subscriptionCost = 0
-  const normalizedActions = []
-  for (const [index, raw] of [...actions].sort((a, b) => a.date.localeCompare(b.date)).entries()) {
-    const action = normalizeAction(raw, `corporate_actions[${index}]`)
-    const before = shares
-    cashflow += before * action.cash_dividend
-    const currentSubscriptionCost = before * action.subscription_ratio * action.subscription_price
-    cashflow -= currentSubscriptionCost
-    const currentStockShares = before * action.stock_dividend_ratio
-    const currentSubscriptionShares = before * action.subscription_ratio
-    stockShares += currentStockShares
-    subscriptionShares += currentSubscriptionShares
-    subscriptionCost += currentSubscriptionCost
-    shares += currentStockShares + currentSubscriptionShares
-    normalizedActions.push(action)
-  }
-  const cashPerInitialShare = cashflow + subscriptionCost
+  const normalizedActions = [...actions]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((raw, index) => normalizeAction(raw, `corporate_actions[${index}]`))
+  const calc = computeAdjustedTotalReturn(start, end, normalizedActions, { accumulateShareDeltas: true })
   const types = []
-  if (cashPerInitialShare > 0) types.push('cash_dividend')
-  if (stockShares > 0) types.push('stock_dividend')
-  if (subscriptionShares > 0) types.push('subscription')
+  if (calc.cashPerInitialShare > 0) types.push('cash_dividend')
+  if (calc.stockSharesPerInitialShare > 0) types.push('stock_dividend')
+  if (calc.subscriptionSharesPerInitialShare > 0) types.push('subscription')
   return {
-    returnPct: ((end * shares + cashflow) / start - 1) * 100,
-    cashPerInitialShare,
-    stockSharesPerInitialShare: stockShares,
-    subscriptionSharesPerInitialShare: subscriptionShares,
-    subscriptionCostPerInitialShare: subscriptionCost,
-    endingSharesPerInitialShare: shares,
+    returnPct: calc.returnPct,
+    cashPerInitialShare: calc.cashPerInitialShare,
+    stockSharesPerInitialShare: calc.stockSharesPerInitialShare,
+    subscriptionSharesPerInitialShare: calc.subscriptionSharesPerInitialShare,
+    subscriptionCostPerInitialShare: calc.subscriptionCostPerInitialShare,
+    endingSharesPerInitialShare: calc.endingSharesPerInitialShare,
     types,
     actions: normalizedActions,
   }
@@ -1273,7 +1256,7 @@ function evidenceRegistry(doc) {
   return registry
 }
 
-function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
+export function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
   const codeSet = new Set(codes)
   const registry = evidenceRegistry(doc)
   const actions = []
@@ -1310,14 +1293,11 @@ function actionsFromPinnedRaw(doc, codes, priceWindow, podcastDir) {
         }
         const detailJson = readPinnedRaw(podcastDir, detailSource.raw_sha256, sourceEvidenceId)
         const detailMap = parseTwseCorporateActionDetail(detailJson, code, sourceEvidenceId)
-        cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
-        stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
-        subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
-        subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
-        validateCorporateActionNumbers(
-          { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
-          { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
-        )
+        const parsedDetail = parseTwseDetailCorporateAction(detailMap)
+        cash = parsedDetail.cash_dividend
+        stockRatio = parsedDetail.stock_dividend_ratio
+        subscriptionRatio = parsedDetail.subscription_ratio
+        subscriptionPrice = parsedDetail.subscription_price
       }
       actions.push(normalizeAction({
         code,
@@ -1554,6 +1534,7 @@ export function buildRevealScanContract({
     }
     const rawReturn = ((endClose / startClose) - 1) * 100
     const calculation = actionCalculation(startClose, endClose, actions)
+    const publishedReturn = round(calculation.returnPct, 4)
     const market = marketKey === 'tpex' ? '上櫃' : '上市'
     const quoteSource = marketDays[priceWindow.start][marketKey]
     const endQuoteSource = marketDays[priceWindow.end][marketKey]
@@ -1605,14 +1586,14 @@ export function buildRevealScanContract({
       close_end: endClose,
       raw_pct: round(rawReturn, 6),
       adj_pct: round(calculation.returnPct, 6),
-      published_return_pct: round(calculation.returnPct, 4),
+      published_return_pct: publishedReturn,
       return_basis: 'total_return_adjusted',
       return_status: 'ok',
       corporate_action_flag: actions.length > 0,
       corporate_action_types: calculation.types,
       adjustment_method: actions.length ? 'official_event_total_return' : 'none_required_no_action_in_window',
       debug_raw_return_pct: round(rawReturn, 6),
-      excess_pp_vs_taiex_total_return: round(round(calculation.returnPct, 4) - benchmarkReturn, 4),
+      excess_pp_vs_taiex_total_return: round(publishedReturn - benchmarkReturn, 4),
       requested_end: priceWindow.end,
       resolved_end: priceWindow.end,
       trading_days_used: priceWindow.session_dates.length,
@@ -1846,17 +1827,6 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
       fail(`${row.id} raw return 重算不符`)
     }
     if (row.corporate_action_flag) {
-      const cash = strictFinite(row.cash_dividend_per_share)
-      const stock = strictFinite(row.stock_dividend_ratio)
-      const subscription = strictFinite(row.subscription_ratio)
-      const subscriptionCost = strictFinite(row.subscription_cost_per_initial_share)
-      const endingShares = strictPositive(row.ending_shares_per_initial_share)
-      if ([cash, stock, subscription, subscriptionCost].some((value) => value === null || value < 0) || endingShares === null) {
-        fail(`${row.id} corporate action 數字有 null／空白／非有限值`)
-      }
-      if (row.corporate_action_types.length === 0 || (cash === 0 && stock === 0 && subscription === 0)) {
-        fail(`${row.id} corporate_action_flag=true 但事件內容為空`)
-      }
       if (!Array.isArray(row.corporate_actions) || row.corporate_actions.length === 0) {
         fail(`${row.id} corporate_action_flag=true 但缺 corporate_actions[]`)
       }
@@ -1888,7 +1858,20 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
           fail(`${row.id} 公司行動 source_evidence_id 與官方 dataset/date 不一致`)
         }
       }
-      const calculation = actionCalculation(row.close_start, row.close_end, row.corporate_actions)
+    }
+    const calculation = actionCalculation(row.close_start, row.close_end, row.corporate_action_flag ? row.corporate_actions : [])
+    if (row.corporate_action_flag) {
+      const cash = strictFinite(row.cash_dividend_per_share)
+      const stock = strictFinite(row.stock_dividend_ratio)
+      const subscription = strictFinite(row.subscription_ratio)
+      const subscriptionCost = strictFinite(row.subscription_cost_per_initial_share)
+      const endingShares = strictPositive(row.ending_shares_per_initial_share)
+      if ([cash, stock, subscription, subscriptionCost].some((value) => value === null || value < 0) || endingShares === null) {
+        fail(`${row.id} corporate action 數字有 null／空白／非有限值`)
+      }
+      if (row.corporate_action_types.length === 0 || (cash === 0 && stock === 0 && subscription === 0)) {
+        fail(`${row.id} corporate_action_flag=true 但事件內容為空`)
+      }
       if (JSON.stringify(row.corporate_action_types) !== JSON.stringify(calculation.types)) {
         fail(`${row.id} corporate_action_types 與逐事件重算不一致`)
       }
@@ -1899,8 +1882,7 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
         || Math.abs(calculation.subscriptionCostPerInitialShare - subscriptionCost) > 0.00000001
         || Math.abs(calculation.endingSharesPerInitialShare - endingShares) > 0.00000001
       ) fail(`${row.id} corporate action 摘要與逐事件明細不一致`)
-      const formula = calculation.returnPct
-      if (Math.abs(formula - row.adj_pct) > 0.000002 || Math.abs(round(formula, 4) - row.published_return_pct) > 0.0001) {
+      if (Math.abs(calculation.returnPct - row.adj_pct) > 0.000002) {
         fail(`${row.id} corporate action adjusted return 重算不符`)
       }
     } else {
@@ -1918,7 +1900,7 @@ export function validateRevealScanContract(doc, lock, { podcastDir = null, mainl
       ? 'official_event_total_return'
       : 'none_required_no_action_in_window'
     if (row.adjustment_method !== expectedAdjustmentMethod) fail(`${row.id}.adjustment_method 不符事件狀態`)
-    if (Math.abs(round(row.adj_pct, 4) - row.published_return_pct) > 0.0001) fail(`${row.id} published_return_pct 重算不符`)
+    if (Math.abs(round(calculation.returnPct, 4) - row.published_return_pct) > 0.0001) fail(`${row.id} published_return_pct 重算不符`)
     const excessExpected = round(row.published_return_pct - doc.meta?.benchmark?.return_pct, 4)
     if (strictFinite(excessExpected) === null || Math.abs(excessExpected - row.excess_pp_vs_taiex_total_return) > 0.0001) {
       fail(`${row.id} excess_pp_vs_taiex_total_return 重算不符`)

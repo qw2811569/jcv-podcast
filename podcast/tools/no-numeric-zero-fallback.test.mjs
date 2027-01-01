@@ -197,8 +197,33 @@ const ALLOWED_PY_ZERO_FALLBACKS = [
 const PY_PARSER_NAMES = 'number|first_number|_strict_official_non_negative|_parse_official_number|float|int|Decimal'
 const PY_CALL_START_RE = new RegExp(`\\b(?:${PY_PARSER_NAMES})\\s*\\(`, 'g')
 const PY_ASSIGN_RE = new RegExp(`^\\s*([A-Za-z_][\\w]*)\\s*=\\s*(?:${PY_PARSER_NAMES})\\s*\\(`)
-const PY_GET_ZERO_RE = /\.get\([^)]*,\s*0(?:\.0+)?\s*\)/g
 const PY_GET_CALL_RE = /\.get\s*\(/g
+const PY_ZERO_LITERAL_RE = /^0(?:\.0+)?$/
+
+function splitTopLevelArgs(source) {
+  const args = []
+  let depth = 0
+  let quote = null
+  let start = 0
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i]
+    if (quote) {
+      if (ch === '\\') { i += 1; continue }
+      if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"') { quote = ch; continue }
+    if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') depth -= 1
+    else if (ch === ',' && depth === 0) {
+      args.push(source.slice(start, i))
+      start = i + 1
+    }
+  }
+  const tail = source.slice(start)
+  if (tail.trim() !== '') args.push(tail)
+  return args
+}
 
 function stripPythonComments(source) {
   return source.split('\n').map((line) => {
@@ -229,7 +254,7 @@ function scanPythonSource(source) {
     hits.push({ line, text })
   }
 
-  // Pass 1: 平衡括號解析函式呼叫做 or 0 / or 0.0 / .get(..., 0)
+  // Pass 1: 平衡括號解析解析函式呼叫做 or 0 / or 0.0（排除 0.05、0.5 等非零小數）
   PY_CALL_START_RE.lastIndex = 0
   let callMatch
   while ((callMatch = PY_CALL_START_RE.exec(cleaned)) !== null) {
@@ -238,20 +263,19 @@ function scanPythonSource(source) {
     if (closeIdx === -1) continue
     const inner = cleaned.slice(openIdx + 1, closeIdx)
     const after = cleaned.slice(closeIdx + 1)
-    if (/\bor\s+0(?:\.0+)?\b|\.get\([^)]*,\s*0(?:\.0+)?\s*\)/.test(inner) || /^\s*or\s+0(?:\.0+)?\b/.test(after)) {
+    if (/\bor\s+0(?:\.0+)?(?![\w.])/.test(inner) || /^\s*or\s+0(?:\.0+)?(?![\w.])/.test(after)) {
       const line = lineNumberAt(cleaned, callMatch.index)
       addHit(line, rawLines[line - 1].trim())
     }
   }
 
-  // Pass 2: 暫存變數相鄰 20 行内 `or 0` / `if v is None else 0`
-  // Pass 3: `.get(..., 0)` / `.get(..., 0.0)`
+  // Pass 2: 暫存變數相鄰 20 行内 `or 0` / `if v is None else 0`（排除 0.05、0.5 等非零小數）
   for (let i = 0; i < rawLines.length; i += 1) {
     const assign = rawLines[i].match(PY_ASSIGN_RE)
     if (assign) {
       const name = assign[1]
       const useRe = new RegExp(
-        `\\b${name}\\s+or\\s+0(?:\\.0+)?\\b|\\b${name}\\s+if\\s+${name}\\s+is\\s+not\\s+None\\s+else\\s+0(?:\\.0+)?\\b|\\b0(?:\\.0+)?\\s+if\\s+${name}\\s+is\\s+None\\s+else\\s+${name}\\b`,
+        `\\b${name}\\s+or\\s+0(?:\\.0+)?(?![\\w.])|\\b${name}\\s+if\\s+${name}\\s+is\\s+not\\s+None\\s+else\\s+0(?:\\.0+)?(?![\\w.])|\\b0(?:\\.0+)?(?![\\w.])\\s+if\\s+${name}\\s+is\\s+None\\s+else\\s+${name}\\b`,
       )
       const limit = Math.min(rawLines.length, i + 20)
       for (let j = i + 1; j < limit; j += 1) {
@@ -261,21 +285,21 @@ function scanPythonSource(source) {
         }
       }
     }
-    PY_GET_ZERO_RE.lastIndex = 0
-    if (PY_GET_ZERO_RE.test(rawLines[i])) {
-      addHit(i + 1, rawLines[i].trim())
-    }
   }
 
-  // Pass 4: 平衡括號 `.get(...) or 0` / `.get(...) or 0.0`（含外層有括號，如 `(row.get("shares") or 0.0) / 1000.0`）
+  // Pass 3: 平衡括號 `.get(..., 0)`（含多行）與 `.get(...) or 0` / `.get(...) or 0.0`
   PY_GET_CALL_RE.lastIndex = 0
   let getMatch
   while ((getMatch = PY_GET_CALL_RE.exec(cleaned)) !== null) {
     const openIdx = getMatch.index + getMatch[0].length - 1
     const closeIdx = findMatchingCloseParen(cleaned, openIdx)
     if (closeIdx === -1) continue
+    const inner = cleaned.slice(openIdx + 1, closeIdx)
     const after = cleaned.slice(closeIdx + 1)
-    if (/^\s*or\s+0(?:\.0+)?(?![\w.])/.test(after)) {
+    const args = splitTopLevelArgs(inner)
+    const hasZeroDefault = (args.length >= 2 && PY_ZERO_LITERAL_RE.test(args[1].trim()))
+      || args.some((arg) => /^default\s*=\s*0(?:\.0+)?$/.test(arg.trim()))
+    if (hasZeroDefault || /^\s*or\s+0(?:\.0+)?(?![\w.])/.test(after)) {
       const line = lineNumberAt(cleaned, getMatch.index)
       addHit(line, rawLines[line - 1].trim())
     }
@@ -313,6 +337,14 @@ test('掃描器自測：抓得出 Python 的 or 0／跨行／first_number／floa
   )
   assert.equal(scanPythonSource('x = row.get("k") or 0.5').length, 0)
   assert.equal(scanPythonSource('x = row.get("k") or 0.05').length, 0)
+  assert.equal(scanPythonSource('x = number(v) or 0.05').length, 0)
+  assert.equal(scanPythonSource('x = number(v) or 0.5').length, 0)
+  assert.equal(scanPythonSource('p = number(v)\ny = p or 0.05').length, 0)
+  assert.equal(scanPythonSource('p = number(v)\ny = 0.5 if p is None else p').length, 0)
+  assert.equal(scanPythonSource('x = row.get(\n  "shares", 0\n)').length, 1)
+  assert.equal(scanPythonSource('x = row.get(\n  "shares",\n  0.0,\n)').length, 1)
+  assert.equal(scanPythonSource('x = row.get(\n  "shares",\n  0.5,\n)').length, 0)
+  assert.equal(scanPythonSource('x = row.get(foo(a, 0))').length, 0)
   assert.equal(scanPythonSource('x = _parse_official_number(v, table="T", field="f")').length, 0)
   assert.equal(scanPythonSource('# x = number(v) or 0.0').length, 0)
 })

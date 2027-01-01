@@ -19,6 +19,7 @@ const modules = [
   'lib/shared-rules.json',
   'lib/calendar-date.mjs',
   'lib/sha256.mjs',
+  'lib/hit-rate.mjs',
   'lib/strategy-governance.mjs',
   'lib/workspace-roots.mjs',
   'preflight-new-call.mjs',

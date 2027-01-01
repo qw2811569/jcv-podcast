@@ -5,6 +5,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { registerHooks } from 'node:module'
+import { pathToFileURL } from 'node:url'
 
 import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
@@ -15,6 +17,7 @@ import {
   parseResearchMainlineTradingCalendar,
   validateResearchMainlineIssuance,
 } from './lib/research-mainline-strategy.mjs'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './lib/telegram-transport.mjs'
 import { ambushSectionCount, organizeAmbushErrors } from './lib/ambush-format-errors.mjs'
 import { checkRoundAmbushFormat } from './check-drive-receive-ambush-format.mjs'
 import {
@@ -393,6 +396,67 @@ function makeV4IssuanceObj({
     ],
   }
 }
+
+test('JP-134 Telegram 上限縮短時，傳送、IMAP、選股核對與收件格式提醒一起縮短', async t => {
+  const { root, episode, airDate } = makeTempPodcast(t)
+  writeRound(root, episode, 1)
+  const errors = Array.from({ length: 16 }, (_, i) => ({
+    code: 'FORMAT', field: `欄位${i}`, got: '錯'.repeat(260), expected: '修正',
+  }))
+  const payload = { ok: false, errors, record: { picked_by: '寫稿對話', model: 'test-m' } }
+  writeFile(root, 'checker.py', `print(${JSON.stringify(JSON.stringify(payload))})\nraise SystemExit(1)\n`)
+
+  // 只替換暫存副本的上限。用不同 URL 載入使用端，避免讀到已快取的正式值。
+  const limit = 1200
+  const original = new URL('./lib/telegram-transport.mjs', import.meta.url)
+  const copy = path.join(root, 'telegram-transport.mjs')
+  fs.writeFileSync(copy, fs.readFileSync(original, 'utf8').replace(
+    /export const TELEGRAM_MAX_TEXT_LENGTH = [\d_]+/u, `export const TELEGRAM_MAX_TEXT_LENGTH = ${limit}`,
+  ))
+  const hook = registerHooks({
+    resolve(specifier, context, next) {
+      const resolved = next(specifier, context)
+      return resolved.url === original.href ? { ...resolved, url: pathToFileURL(copy).href } : resolved
+    },
+  })
+  const [transport, imap, writer, receiver, tolerance] = await Promise.all([
+    import('./lib/telegram-transport.mjs'),
+    import('./send-imap-alert.mjs?short-limit'),
+    import('./lib/research-mainline-writer-picks.mjs?short-limit'),
+    import('./check-drive-receive-ambush-format.mjs?short-limit'),
+    import('./lib/input-tolerance.mjs?short-limit'),
+  ]).finally(() => hook.deregister())
+  let sentText = ''
+  const send = transport.telegramTransport({
+    credentials: { token: 'fake', chat: 'fake' },
+    fetchImpl: async (_, init) => {
+      sentText = JSON.parse(init.body).text
+      return { status: 200, json: async () => ({ ok: true }) }
+    },
+  })
+  await send({ title: '標題', body: '字'.repeat(limit * 4) })
+  const alert = writer.formatWriterPicksAlert({ episode, revision: 1, status: 'VERIFY_FAILED', errors })
+  const received = receiver.checkRoundAmbushFormat({
+    podcastDir: root, receivedRoot: path.join(root, 'data/drive-received'),
+    episode, revision: 1, selectionDate: airDate, checkerToolPath: 'checker.py',
+  })
+  assert.equal(received.status, 'FORMAT_ERROR')
+  assert.deepEqual({
+    transport: sentText.length,
+    imap: imap.PREFIX.length + 1 + imap.MAX_TEXT_LENGTH,
+    writer: alert.body.split('\n').at(-1),
+    receiver: received.message.split('\n').at(-1),
+  }, { transport: limit, imap: limit, writer: '另外還有 13 條沒列', receiver: '另外還有 14 條沒列' })
+  assert.ok(`${alert.title}\n${alert.body}`.length <= limit)
+  assert.ok(received.message.length <= limit)
+
+  const round = tolerance.composeRoundAlert({
+    runLabel: 'postclose',
+    entries: [{ path_label: '測試', skipped: 50, total: 50, items: Array(50).fill('明細'.repeat(40)) }],
+  })
+  assert.match(round.body, /項明細未列/u)
+  assert.ok(`${round.title}\n${round.body}`.length <= limit, round.body.length.toString())
+})
 
 // ---------------------------------------------------------------------------
 // 1. Zero model calls (PATH trap + import graph + v4 guard in old job)
@@ -1461,7 +1525,7 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.equal(res.status, 'VERIFY_FAILED')
     const { title, body } = sent[0]
     const text = `${title}\n${body}`
-    assert.ok(text.length <= 3900, `alert length: ${text.length}`)
+    assert.ok(text.length <= TELEGRAM_MAX_TEXT_LENGTH, `alert length: ${text.length}`)
     const lines = body.split('\n')
     assert.equal(lines.at(-1), `EP86 r2｜核對用料：${res.data_source.label}`)
     const details = lines.filter(line => line.startsWith('EP86 r2｜['))

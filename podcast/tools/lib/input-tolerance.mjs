@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './telegram-transport.mjs'
 
 export const ROUND_ALERT_SPOOL_ENV = 'JCV_ROUND_ALERT_SPOOL'
 
@@ -170,8 +171,8 @@ function removeQuietly(file) {
   }
 }
 
-// telegram-transport 把「標題＋換行＋內文」截到 3,900 字元；整則（不只明細）都要留在這個長度內。
-const ALERT_TEXT_BUDGET = 3600
+// 盤後合併通知沿用 300 字餘量，標題、換行與內文一起計算。
+const ALERT_TEXT_BUDGET = TELEGRAM_MAX_TEXT_LENGTH - 300
 const MAX_PENDING_ENTRIES = 50
 // 只有這幾種結果代表不必再送：已送出、一小時內送過同一則、或維運明確停用通知。
 // claimed_elsewhere、no_channel、config_invalid、send_failed 都還沒送到人手上，要留著。

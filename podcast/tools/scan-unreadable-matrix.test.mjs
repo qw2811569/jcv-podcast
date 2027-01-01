@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Table-driven end-to-end matrix test for JP-120 round 2:
 // Real scan_biaotai.py -> auditA3Q1SectorConfirmation -> check-ma20-coverage.mjs -> check-biaotai-scan-capability.mjs
-// Uses ONLY synthetic stock codes 9999 (上市), 9997 (上市), 9998 (上櫃), 9996 (上櫃).
+// Uses ONLY synthetic stock codes 9999 (假股甲), 9998 (假股乙), 9997 (假股丙).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -42,6 +42,8 @@ out_root = Path(sys.argv[2])
 mode = sys.argv[3]
 bad_table = sys.argv[4]
 bad_kind = sys.argv[5]
+layout = sys.argv[6]
+assert layout in ("twse", "tpex"), layout
 
 spec = importlib.util.spec_from_file_location("scan_mod", repo_root / "podcast/tools/scan_biaotai.py")
 SCAN = importlib.util.module_from_spec(spec)
@@ -87,14 +89,22 @@ def write_json(name, obj):
     (cache / name).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
 
 # Company maps (exact as-of 2026-08-21)
-write_json("twse_ind.json", [
-    {"出表日期": "1150821", "公司代號": "9999", "公司簡稱": "假股甲", "產業別": "24", "已發行普通股數或TDR原股發行股數": "100000000"},
-    {"出表日期": "1150821", "公司代號": "9997", "公司簡稱": "假股丙", "產業別": "24", "已發行普通股數或TDR原股發行股數": "100000000"},
-])
-write_json("tpex_ind.json", [
-    {"Date": "1150821", "SecuritiesCompanyCode": "9998", "CompanyAbbreviation": "假股乙", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
-    {"Date": "1150821", "SecuritiesCompanyCode": "9996", "CompanyAbbreviation": "假股丁", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
-])
+if layout == "twse":
+    write_json("twse_ind.json", [
+        {"出表日期": "1150821", "公司代號": "9999", "公司簡稱": "假股甲", "產業別": "24", "已發行普通股數或TDR原股發行股數": "100000000"},
+        {"出表日期": "1150821", "公司代號": "9997", "公司簡稱": "假股丙", "產業別": "24", "已發行普通股數或TDR原股發行股數": "100000000"},
+    ])
+    write_json("tpex_ind.json", [
+        {"Date": "1150821", "SecuritiesCompanyCode": "9998", "CompanyAbbreviation": "假股乙", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
+    ])
+else:
+    write_json("twse_ind.json", [
+        {"出表日期": "1150821", "公司代號": "9999", "公司簡稱": "假股甲", "產業別": "24", "已發行普通股數或TDR原股發行股數": "100000000"},
+    ])
+    write_json("tpex_ind.json", [
+        {"Date": "1150821", "SecuritiesCompanyCode": "9998", "CompanyAbbreviation": "假股乙", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
+        {"Date": "1150821", "SecuritiesCompanyCode": "9997", "CompanyAbbreviation": "假股丙", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
+    ])
 write_json("twse_newlisting.json", {"fields": ["公司代號", "公司簡稱", "股票上市買賣日期"], "data": []})
 
 # Benchmarks (2026-07 & 2026-08)
@@ -123,9 +133,9 @@ for i, d in enumerate(days):
     p = f"{100.0 + i * 0.1:.2f}"
     hi = f"{101.0 + i * 0.1:.2f}"
     r9999 = ["9999", "假股甲", "5000000", "1000", "500000000", p, hi, p, p, "+", "0.10"]
-    r9997 = ["9997", "假股丙", "5000000", "1000", "500000000", p, hi, p, p, "+", "0.10"]
     r9998 = ["9998", "假股乙", p, "0.10", p, hi, p, p, "5000000", "500000000"]
-    r9996 = ["9996", "假股丁", p, "0.10", p, hi, p, p, "5000000", "500000000"]
+    r9997_twse = ["9997", "假股丙", "5000000", "1000", "500000000", p, hi, p, p, "+", "0.10"]
+    r9997_tpex = ["9997", "假股丙", p, "0.10", p, hi, p, p, "5000000", "500000000"]
     if d == bad_day and bad_table == "mi_index":
         r9999 = r9999[:-1] if bad_kind == "short" else (r9999[:4] + [bad_val] + r9999[5:])
     if d == bad_day and bad_table == "daily_quotes":
@@ -171,24 +181,29 @@ for i, d in enumerate(days):
         if d == when_days[q_when]:
             if q_mkt == "twse":
                 r9999 = r9999[:8] + [bad_val] + r9999[9:]
-                r9997 = r9997[:8] + [bad_val] + r9997[9:]
+                r9997_twse = r9997_twse[:8] + [bad_val] + r9997_twse[9:]
             else:
                 r9998 = r9998[:2] + [bad_val] + r9998[3:]
-                r9996 = r9996[:2] + [bad_val] + r9996[3:]
-    write_json(f"mi_{cd}.json", {"stat": "OK", "date": cd, "tables": [{"title": "每日收盤行情(全部(不含權證、牛熊證、可展延牛熊證))", "fields": mi_fields, "data": [r9999, r9997]}]})
-    write_json(f"tpexq_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "上櫃股票行情", "fields": tpexq_fields, "data": [r9998, r9996]}]})
+                r9997_tpex = r9997_tpex[:2] + [bad_val] + r9997_tpex[3:]
+    mi_rows = [r9999, r9997_twse] if layout == "twse" else [r9999]
+    tpexq_rows = [r9998] if layout == "twse" else [r9998, r9997_tpex]
+    write_json(f"mi_{cd}.json", {"stat": "OK", "date": cd, "tables": [{"title": "每日收盤行情(全部(不含權證、牛熊證、可展延牛熊證))", "fields": mi_fields, "data": mi_rows}]})
+    write_json(f"tpexq_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "上櫃股票行情", "fields": tpexq_fields, "data": tpexq_rows}]})
     if d >= week_start:
         f9999 = ["9999", "假股甲", "200000", "0", "200000", "0", "0", "0", "100000", "0", "100000"]
-        f9997 = ["9997", "假股丙", "200000", "0", "200000", "0", "0", "0", "100000", "0", "100000"]
+        f9997_twse = ["9997", "假股丙", "200000", "0", "200000", "0", "0", "0", "100000", "0", "100000"]
         f9998 = ["9998", "假股乙", "200000", "0", "200000", "0", "0", "0", "0", "0", "0", "0", "0", "100000"]
-        f9996 = ["9996", "假股丁", "200000", "0", "200000", "0", "0", "0", "0", "0", "0", "0", "0", "100000"]
+        f9997_tpex = ["9997", "假股丙", "200000", "0", "200000", "0", "0", "0", "0", "0", "0", "0", "0", "100000"]
         f9997_otc = ["9997", "假股丙", "100000", "0", "100000", "0", "0", "0", "0", "0", "0", "0", "0", "50000"]
+        f9999_otc = ["9999", "假股甲", "100000", "0", "100000", "0", "0", "0", "0", "0", "0", "0", "0", "50000"]
         if d == bad_day and bad_table == "t86":
             f9999 = f9999[:-1] if bad_kind == "short" else (f9999[:4] + [bad_val] + f9999[5:])
         if d == bad_day and bad_table == "tpex_insti":
             f9998 = f9998[:-1] if bad_kind == "short" else (f9998[:4] + [bad_val] + f9998[5:])
-        write_json(f"t86_{cd}.json", {"stat": "OK", "date": cd, "fields": t86_fields, "data": [f9999, f9997]})
-        write_json(f"tpexinsti_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "三大法人買賣明細資訊", "fields": insti_fields, "data": [f9998, f9996, f9997_otc]}]})
+        t86_rows = [f9999, f9997_twse] if layout == "twse" else [f9999]
+        insti_rows = [f9998, f9997_otc] if layout == "twse" else [f9998, f9997_tpex, f9999_otc]
+        write_json(f"t86_{cd}.json", {"stat": "OK", "date": cd, "fields": t86_fields, "data": t86_rows})
+        write_json(f"tpexinsti_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "三大法人買賣明細資訊", "fields": insti_fields, "data": insti_rows}]})
 
 # Corporate actions: TWSE TWT49U + TWT49UDetail, TPEx prepost + exDailyQ
 twt_fields = ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"]
@@ -365,8 +380,8 @@ const CASES = [
   { id: 'tpex_prepost_exdailyq_outage', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1, expectMa20Exit: 1, note: '整張表抓不到，照舊停' },
 ]
 
-function runScan(workDir, mode, badTable, badKind) {
-  const res = spawnSync('python3', ['-B', '-c', RUNNER_PY, path.resolve(podcastDir, '..'), workDir, mode, badTable, badKind], { encoding: 'utf8' })
+function runScan(workDir, mode, badTable, badKind, layout = 'twse') {
+  const res = spawnSync('python3', ['-B', '-c', RUNNER_PY, path.resolve(podcastDir, '..'), workDir, mode, badTable, badKind, layout], { encoding: 'utf8' })
   assert.equal(res.status, 0, `${mode} scan failed:\n${res.stdout}\n${res.stderr}`)
   const lines = res.stdout.trim().split('\n')
   return { scanPath: lines.at(-2), regPath: lines.at(-1) }
@@ -432,19 +447,25 @@ async function runCheckers(scanPath, regPath) {
 test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 → A3 → MA20 → capability）', async () => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp120-matrix-'))
   try {
-    const base = runScan(workDir, 'baseline', 'none', 'none')
-    const baseCheck = await runCheckers(base.scanPath, base.regPath)
-    assert.deepEqual(baseCheck.a3.errors, [])
-    assert.equal(baseCheck.ma20.status, 0, baseCheck.ma20.stdout + baseCheck.ma20.stderr)
-    assert.equal(baseCheck.cap.status, 0, baseCheck.cap.stdout + baseCheck.cap.stderr)
-    assert.equal(baseCheck.scanDoc.metadata.unreadable_cells_count, 0)
-    assert.equal(baseCheck.scanDoc.metadata.generated_at_asia_taipei, '2026-08-21T18:00:00+08:00')
-    const baseById = Object.fromEntries(baseCheck.scanDoc.evidence.map((r) => [r.stock_id, r]))
+    /** @type {Record<string, Record<string, any>>} */
+    const baselines = {}
+    for (const layout of ['twse', 'tpex']) {
+      const base = runScan(workDir, `baseline_${layout}`, 'none', 'none', layout)
+      const baseCheck = await runCheckers(base.scanPath, base.regPath)
+      assert.deepEqual(baseCheck.a3.errors, [], `baseline_${layout} A3 errors`)
+      assert.equal(baseCheck.ma20.status, 0, baseCheck.ma20.stdout + baseCheck.ma20.stderr)
+      assert.equal(baseCheck.cap.status, 0, baseCheck.cap.stdout + baseCheck.cap.stderr)
+      assert.equal(baseCheck.scanDoc.metadata.unreadable_cells_count, 0)
+      assert.equal(baseCheck.scanDoc.metadata.generated_at_asia_taipei, '2026-08-21T18:00:00+08:00')
+      baselines[layout] = Object.fromEntries(baseCheck.scanDoc.evidence.map((r) => [r.stock_id, r]))
+    }
 
     for (const c of CASES) {
+      const layout = c.badStock === '9998' ? 'tpex' : 'twse'
+      const baseById = baselines[layout]
       for (const kind of c.kinds) {
         const mode = `${c.id.replaceAll(':', '_')}_${kind}`
-        const { scanPath, regPath } = runScan(workDir, mode, c.id, kind)
+        const { scanPath, regPath } = runScan(workDir, mode, c.id, kind, layout)
         const { scanDoc, a3, ma20, cap } = await runCheckers(scanPath, regPath)
         assert.deepEqual(a3.errors, [], `${mode} A3 errors`)
         assert.equal(cap.status, 0, `${mode} capability failed:\n${cap.stdout}\n${cap.stderr}`)
@@ -502,9 +523,9 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
           assert.equal(byId[c.badStock].metrics.adjusted_return_pct, null, `${mode} ${c.badStock} adjusted_return_pct must be null`)
           assert.equal(byId[c.badStock].metrics.excess_pct_points, null, `${mode} ${c.badStock} excess_pct_points must be null`)
         }
-        for (const sid of ['9999', '9998', '9997', '9996']) {
+        for (const sid of ['9999', '9998', '9997']) {
           if (sid === c.badStock) continue
-          if (c.id === 'tpex_prepost_exdailyq_outage' && sid === '9996') {
+          if (c.id === 'tpex_prepost_exdailyq_outage' && sid === '9997') {
             // exDailyQ 故障時，整個上櫃市場的 corporate_action_verified=false（JP-118）
             assert.equal(byId[sid].gates.corporate_action_verified, false, `${mode} ${sid} should be unverified during outage`)
             assert.equal(byId[sid].gates.quadrant_1_2.price_stage, 'UNKNOWN', `${mode} ${sid} price_stage should be UNKNOWN during outage`)
@@ -521,7 +542,8 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
     // 整張行情表全壞（2 市場 × 4 天）必停，不得當休市或完整日放行
     for (const ac of ALL_QUOTE_ABORT_CASES) {
       const mode = ac.id.replaceAll(':', '_')
-      const res = spawnSync('python3', ['-B', '-c', RUNNER_PY, path.resolve(podcastDir, '..'), workDir, mode, ac.id, 'note'], { encoding: 'utf8' })
+      const layout = ac.id.includes(':tpex:') ? 'tpex' : 'twse'
+      const res = spawnSync('python3', ['-B', '-c', RUNNER_PY, path.resolve(podcastDir, '..'), workDir, mode, ac.id, 'note', layout], { encoding: 'utf8' })
       assert.notEqual(res.status, 0, `${mode} all-unreadable quote table must abort`)
       const output = `${res.stdout}\n${res.stderr}`
       assert.ok(output.includes(ac.marketLabel), `${mode} missing market label in: ${output}`)
@@ -529,7 +551,7 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
     }
 
     // Negative controls: stripping markers on corrupted 權息 row MUST make checkers fail
-    const twtBad = runScan(workDir, 'neg_twt49u_master_val_dash', 'twt49u_master:權息:val', 'dash')
+    const twtBad = runScan(workDir, 'neg_twt49u_master_val_dash', 'twt49u_master:權息:val', 'dash', 'twse')
     const twtDoc = JSON.parse(fs.readFileSync(twtBad.scanPath, 'utf8'))
     twtDoc.metadata.corporate_action_coverage.unverified_stocks = []
     const negTwtPath = path.join(workDir, 'neg-twt.json')
