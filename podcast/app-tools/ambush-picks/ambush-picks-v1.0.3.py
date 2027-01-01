@@ -277,7 +277,7 @@ def parse_review_text(text, data, format_only=False):
             if pv: g['上週收盤'] = pv
             if lv: g['這週收盤'] = lv
             row = {k: (flat_bold(kv.get(k, '')) if k in ('入選理由', '下週催化', '和同業比', '失效條件') else kv.get(k, '')) for k in PICK_J}
-            picks.append({**row, '_given': g})
+            picks.append({**row, '_title': title, '_given': g})
         elif title != '候選池': errs.append(err('FORMAT', '### ' + title, '未預期標題', '候選池 或 入選 N'))
     if not pool_seen: errs.append(err('FORMAT', '### 候選池', '缺段', '必須有 ### 候選池'))
     who_full = flat_bold(top.get('誰選的', ''))
@@ -362,7 +362,7 @@ def validate_doc_format(doc, parse_errs, prev_close_date, last_close_date, windo
         validate_pool_item_format(it, '候選池[{}]'.format(it.get('_row', i)), pool_map, errs, format_only=True)
     validate_pool_sources(pool, errs)
     for i, it in enumerate(picks, 1):
-        validate_pick_item_format(it, '入選{}'.format(i), pool_map, window_days, errs, format_only=True)
+        validate_pick_item_format(it, it.get('_title', '入選{}'.format(i)), pool_map, window_days, errs, format_only=True)
     return {'ok': not errs, 'errors': errs,
             'record': {'result': rt, 'picked_by': picked_by, 'model': model,
                        'owner_ok_at': None if approved == '還沒' else approved,
