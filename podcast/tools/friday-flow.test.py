@@ -11,10 +11,12 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+_os.environ.setdefault('PODCAST_PYTHON_BIN', sys.executable)
 TOOLS=Path(__file__).resolve().parent
 
 def load(name,path):
@@ -947,7 +949,7 @@ try {{
   console.error(err.message); process.exitCode = 1;
 }}
 """
-                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kw.get('timeout', 30))
+                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, env=kw.get('env'), timeout=kw.get('timeout', 30))
                 if command[1].endswith('prepare-drive-session.mjs'):
                     opt = lambda f: command[command.index(f) + 1] if f in command else None
                     prev = opt('--previous-manifest')
@@ -970,7 +972,7 @@ const res = buildSession({{
 console.log(JSON.stringify(res));
 if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitCode = 3;
 """
-                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kw.get('timeout', 30))
+                    return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, env=kw.get('env'), timeout=kw.get('timeout', 30))
                 return subprocess.run(command, **kw)
             return run_cmd
 

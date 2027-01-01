@@ -25,7 +25,6 @@ import sys
 
 PROD_RUNTIME_ROOT = "/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed"
 PROD_LABEL = "jcv-podcast-drive-feed"
-PROD_PYTHON = "/opt/homebrew/bin/python3"
 PROD_WORKSPACE_ROOT = "/Volumes/JCV-Projects/runtime/podcast-workspace/caa7535ec"
 EXIT_BUSY = 75
 EXIT_NEEDS_HUMAN = 76
@@ -169,8 +168,31 @@ def _load_runtime_cfg(runtime_root: Path) -> dict:
     }
 
 
-def _build_prod_installer_cmd(tmp_repo: Path, sha: str, unit_out: Path) -> list[str]:
-    return [PROD_PYTHON, "-I", str(tmp_repo / "deploy/install-drive-feed.py"),
+def _pinned_module(source_dir: Path, missing: str = "PINNED_PYTHON_MISSING") -> dict:
+    for root in (source_dir, Path(__file__).resolve().parents[2]):
+        mod = root / "podcast/tools/lib/pinned_python.py"
+        if mod.is_file() and not mod.is_symlink():
+            return runpy.run_path(str(mod))
+    raise FeedReleaseError(missing, "missing podcast/tools/lib/pinned_python.py")
+
+
+def _resolve_prod_python(source_dir: Path) -> str:
+    ns = _pinned_module(source_dir)
+    try:
+        return ns["resolve_pinned_python"](notify=False)
+    except ns["PinnedPythonError"] as exc:
+        raise FeedReleaseError(exc.code, str(exc)) from None
+
+
+def _run_tls_check(source_dir: Path) -> None:
+    ns = _pinned_module(source_dir, "PINNED_PYTHON_TLS_CHECK_MISSING")
+    tls_err, tls_retry = ns["check_pinned_python_tls"](source_dir, "drive-feed")
+    if tls_err:
+        raise FeedReleaseError("PINNED_PYTHON_TLS_FAILED", tls_err, exit_code=EXIT_BUSY if tls_retry else 1)
+
+
+def _build_prod_installer_cmd(tmp_repo: Path, sha: str, unit_out: Path, python_bin: str | None = None) -> list[str]:
+    return [python_bin or _resolve_prod_python(tmp_repo), "-I", str(tmp_repo / "deploy/install-drive-feed.py"),
             "--platform", "macos", "--repository", str(tmp_repo), "--release-sha", sha,
             "--workspace-root", PROD_WORKSPACE_ROOT, "--unit-output", str(unit_out)]
 
@@ -386,7 +408,7 @@ def _strict_eq(a: object, b: object) -> bool:
 
 
 def diff_plist_fields(old: dict, new: dict) -> list[str]:
-    """Return sorted field names that differ outside the 4 allowed slots. Never returns values."""
+    """Return sorted field names that differ outside release slots and the one-way Python migration. Never returns values."""
     diffs: set[str] = set()
     for key in set(old) | set(new):
         if key == "WorkingDirectory":
@@ -402,8 +424,13 @@ def diff_plist_fields(old: dict, new: dict) -> list[str]:
                 diffs.add(key)
             else:
                 for idx, (ov, nv) in enumerate(zip(oa, na)):
-                    if idx not in ALLOWED_PA_DIFF_INDICES and not _strict_eq(ov, nv):
-                        diffs.add(f"ProgramArguments[{idx}]")
+                    if idx in ALLOWED_PA_DIFF_INDICES or _strict_eq(ov, nv):
+                        continue
+                    if idx == 0 and ov == "/opt/homebrew/bin/python3":
+                        pinned = _pinned_module(Path(__file__).resolve().parents[2])["get_pinned_python_path"]()
+                        if pinned and nv == pinned:
+                            continue
+                    diffs.add(f"ProgramArguments[{idx}]")
         elif key == "EnvironmentVariables":
             oe, ne = old[key], new[key]
             if not isinstance(oe, dict) or not isinstance(ne, dict):
@@ -535,7 +562,9 @@ def cmd_prepare(args: argparse.Namespace) -> dict:
     tmp_repo = src_base / f"repo-{sha[:12]}-{secrets.token_hex(3)}"
     try:
         subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(mirror_dir), str(tmp_repo)], check=True)
-        subprocess.run(["git", "-C", str(tmp_repo), "-c", "core.hooksPath=/dev/null", "sparse-checkout", "set", "--no-cone", "/deploy/"], check=True)
+        subprocess.run(["git", "-C", str(tmp_repo), "-c", "core.hooksPath=/dev/null", "sparse-checkout", "set", "--no-cone",
+                        "/deploy/", "/podcast/tools/lib/pinned_python.py", "/podcast/tools/lib/pinned-python.json",
+                        "/podcast/tools/check-pinned-python-tls.py"], check=True)
         subprocess.run(["git", "-C", str(tmp_repo), "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", sha], check=True)
         st_proc = subprocess.run(["git", "-C", str(tmp_repo), "status", "--porcelain=v1", "--untracked-files=all"],
                                  capture_output=True, text=True, check=True)
@@ -564,7 +593,9 @@ def cmd_prepare(args: argparse.Namespace) -> dict:
             if proc.returncode != 0:
                 raise FeedReleaseError("INSTALLER_FAILED", _extract_error_code(proc.stderr or proc.stdout))
         else:
-            proc = subprocess.run(_build_prod_installer_cmd(tmp_repo, sha, unit_out),
+            prod_py = _resolve_prod_python(source_dir)
+            _run_tls_check(source_dir)
+            proc = subprocess.run(_build_prod_installer_cmd(tmp_repo, sha, unit_out, prod_py),
                                   capture_output=True, text=True, check=False)
             if proc.returncode != 0:
                 raise FeedReleaseError("INSTALLER_FAILED", _extract_error_code(proc.stderr or proc.stdout))

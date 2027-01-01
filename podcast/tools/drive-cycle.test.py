@@ -17,6 +17,87 @@ spec.loader.exec_module(m)
 m.DRIVE_API_BASE = 'http://127.0.0.1:9'  # JP-23: loopback only, never Google
 
 
+class CertificateAlert(unittest.TestCase):
+    def test_wrapped_certificate_failure_reaches_feed_notification(self):
+        import ssl
+        import urllib.error
+        api = m.api_module()
+        http = api.Http()
+        failure = urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
+        with patch.object(http.opener, 'open', side_effect=failure), self.assertRaises(api.Transport) as err:
+            http.request('GET', 'https://fixture.invalid/')
+        self.assertEqual(str(err.exception), 'CERTIFICATE_VERIFY_FAILED')
+
+    def test_bad_marker_config_preserves_transport_failure(self):
+        api = m.api_module()
+        http = api.Http()
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = Path(tmp)
+            (lib / 'pinned_python.py').write_bytes(Path(api.__file__).with_name('pinned_python.py').read_bytes())
+            with patch.object(api, '__file__', str(lib / 'drive_api_uploader.py')), \
+                    patch.object(http.opener, 'open', side_effect=TimeoutError('private-detail')):
+                for config in (None, '{}', 'broken'):
+                    if config is not None:
+                        (lib / 'pinned-python.json').write_text(config)
+                    with self.subTest(config=config):
+                        with self.assertRaises(api.Transport) as err:
+                            http.request('GET', 'https://fixture.invalid/')
+                        self.assertEqual(str(err.exception), 'TimeoutError: TLS_CHECK_FAILED')
+
+    def test_shared_markers_and_unreadable_config(self):
+        reason = 'transport certificate verify failed private-detail'
+        stopped = {'stage': 'prepare', 'reason': reason}
+        self.assertEqual(m.google_reason(reason), 'CERTIFICATE_VERIFY_FAILED')
+        self.assertEqual(m.stop_reason_code(stopped), 'CERTIFICATE_VERIFY_FAILED')
+        with patch.object(Path, 'read_text', side_effect=OSError('missing')):
+            self.assertIsNone(m.google_reason('CERTIFICATE_VERIFY_FAILED'))
+            self.assertEqual(m.stop_reason_code({'stage': 'prepare', 'reason': 'CERTIFICATE_VERIFY_FAILED'}),
+                             'PREPARATION_STOPPED')
+
+    def test_drive_read_certificate_survives_text_only_alerts(self):
+        api = m.api_module()
+        reader = m.ApiReader.__new__(m.ApiReader)
+
+        def read():
+            raise api.Stop('DRIVE_READ_FAILED', 'transport CERTIFICATE_VERIFY_FAILED private-detail')
+
+        with self.assertRaises(ValueError) as err:
+            reader.call(read)
+        self.assertEqual(str(err.exception), 'DRIVE_API_DRIVE_READ_FAILED: CERTIFICATE_VERIFY_FAILED')
+        self.assertTrue(m.temporary_read(err.exception, 'method_preflight'))
+
+    def test_prepare_certificate_survives_stop_redaction(self):
+        stopped = {'stage': 'prepare', 'reason': 'ValueError: CERTIFICATE_VERIFY_FAILED private-detail'}
+        self.assertEqual(m.stop_reason_code(stopped), 'CERTIFICATE_VERIFY_FAILED')
+
+    def test_certificate_detail_survives_upload_and_stop_code(self):
+        api = m.api_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / 'manifest.json'
+            manifest.write_bytes(b'{}')
+            ready = {'manifest': str(manifest), 'manifest_sha256': m.sha256(b'{}'), 'run': tmp, 'episode': 'ep86'}
+
+            def upload(plan, receipt, log):
+                stop = api.Stop('DRIVE_READ_FAILED', 'transport CERTIFICATE_VERIFY_FAILED private-detail')
+                receipt.write_text(json.dumps(api.stopped_receipt(stop)))
+                return 2
+
+            with patch.object(m, 'finalize_manifest', return_value=(str(manifest), ready['manifest_sha256'])), \
+                    patch.object(m, 'api_upload_manifest', return_value={'files': []}), \
+                    patch.object(m, 'run_api_uploader', side_effect=upload):
+                result = m.api_upload(ready)
+            self.assertEqual(result['reason'], 'DRIVE_API_NOT_WRITTEN')
+            state = {'status': 'STOPPED', 'stage': 'upload', 'upload': result, 'date': '2027-01-01',
+                     'slot': 'fri', 'feed_number': 2, 'episode': 'ep86'}
+            with patch.object(m, 'valid_notification_root', return_value=True), \
+                    patch.object(m.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '{}')) as sink:
+                m.alert_friday_stop(state, coordination=root / 'coord', notification_root=root, runner=sink)
+            body = sink.call_args.args[0][-1]
+            self.assertIn('CERTIFICATE_VERIFY_FAILED', body)
+            self.assertNotIn('private-detail', body)
+
+
 class DevelopmentHost(unittest.TestCase):
     def test_mac_requires_owned_private_allowlist_with_matching_uuid(self):
         def output(command, **kwargs):

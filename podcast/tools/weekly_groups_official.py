@@ -109,7 +109,13 @@ def _safe_get(get_json, url, label):
     except NotReady:
         raise
     except Exception as err:
-        raise NotReady(f'{label} 全市場股價還沒齊（{type(err).__name__}）') from None
+        reason = type(err).__name__
+        try:
+            if _load('wgo_pin', 'lib/pinned_python.py').certificate_verification_failed(err):
+                reason = 'CERTIFICATE_VERIFY_FAILED'
+        except Exception:
+            pass  # Keep the original failure when certificate diagnostics are unavailable.
+        raise NotReady(f'{label} 全市場股價還沒齊（{reason}）') from None
     if not isinstance(obj, dict):
         raise NotReady(f'{label} 全市場股價還沒齊（格式不符）')
     return obj

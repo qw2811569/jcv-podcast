@@ -9,9 +9,9 @@
     <array>
         <string>/usr/bin/perl</string>
         <string>-e</string>
-        <string>alarm 5400; exec @ARGV</string>
+        <string>alarm 5400; exec @ARGV; die "exec failed: $!\n"</string>
         <string>--</string>
-        <string>/opt/homebrew/bin/python3</string>
+        <string>/Volumes/JCV-Projects/runtime/_toolchains/python-3.14.11-ca1/bin/python3.14</string>
         <string>-I</string>
         <string>/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py</string>
         <string>grade</string>
