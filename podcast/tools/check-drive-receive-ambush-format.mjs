@@ -1,290 +1,100 @@
 #!/usr/bin/env node
-// 收件當下檢查「偷偷埋伏」格式（週五集）與已上架後新輪／未入帳通知。
-// 只讀收件原件、登記簿與正式帳本；不交付候選稿、不寫正式帳、不呼模型。
-// 所有通知判斷與已送紀錄統一交由 lib/ambush-notice.mjs 處理，本檔只快取格式檢查結果。
+// Pure stateless ambush-picks format checker for receive-time inspection.
 import fs from 'node:fs'
 import path from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import {
-  inspectPublishedAmbushLedger,
-  loadDriveRoundReview,
-  resolveFormatCheckCalendarDates,
-  runAmbushFormatChecker,
-} from './lib/research-mainline-writer-picks.mjs'
-import { buildUnissuedAlert, emitAmbushNotice } from './lib/ambush-notice.mjs'
-import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
-import { sendOpsAlert } from './send-ops-alert.mjs'
-
-export { buildUnissuedAlert }
-
-const CLI_ERROR_CODES = new Set(['ARGUMENTS_REQUIRED', 'INVALID_REVISION', 'INVALID_NOW'])
-
-function cacheFilePath(stateRoot, episode, revision) {
-  return path.join(stateRoot, 'ambush-format', episode, `r${revision}.json`)
+import { sha256 } from './lib/sha256.mjs'
+import { isValidIsoDate } from './lib/calendar-date.mjs'
+import { readArchivedHolidaySchedule } from './lib/twse-holiday-calendar.mjs'
+import { RESEARCH_MAINLINE_V4_PICKER_CHANNELS, parseResearchMainlineTradingCalendar, resolveResearchMainlineNextWeekTradingDays } from './lib/research-mainline-strategy.mjs'
+import { DEFAULT_AMBUSH_CHECKER_REL, resolveWriterCloseDates } from './lib/research-mainline-writer-picks.mjs'
+import { jobPaths } from './lib/research-mainline-inspect.mjs'
+const MAX_LINES = 12, MAX_BODY_CHARS = 3400, CLI_ERROR_CODES = new Set(['ARGUMENTS_REQUIRED', 'INVALID_REVISION', 'INVALID_DATE'])
+const normField = f => String(f ?? '').trim().replace(/^偷偷埋伏\./u, '').replace(/^入選\s+(\d+)\./u, '入選$1.')
+const normErr = e => ({ code: String(e?.code ?? 'FORMAT'), field: String(e?.field ?? '未知欄位'), got: String(e?.got ?? '—'), expected: String(e?.expected ?? '—') })
+const readRegular = (root, rel) => { const full = path.resolve(root, rel); return (full === root || full.startsWith(`${root}${path.sep}`)) && fs.existsSync(full) && fs.realpathSync(full) === full && fs.statSync(full).isFile() ? fs.readFileSync(full) : null }
+const loadCal = (year, baseCal) => {
+  if (baseCal?.years?.includes(year)) return baseCal
+  const archived = readArchivedHolidaySchedule(year)
+  if (!archived) throw new Error('CALENDAR_ERROR')
+  return parseResearchMainlineTradingCalendar(archived.bytes)
 }
 
-function readJsonSafe(filePath) {
+function groupErrors(rawErrors) {
+  const list = rawErrors.map(normErr)
+  const zero = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(e.got))
+  if (zero) return { total: 1, lines: [{ text: '1. 找不到「## 偷偷埋伏」這一段（空手也要交）', n: 1 }] }
+  const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
+  if (dup) return { total: 1, lines: [{ text: `1. ${dup.got}「## 偷偷埋伏」，請只留 1 段`, n: 1 }] }
+  const byKey = new Map(), prio = g => /^(?:缺欄|缺段|沒有表格)/u.test(g) ? 3 : g === '空白' ? 1 : 2
+  for (const item of list) {
+    const k = `${item.code}::${normField(item.field)}`, prev = byKey.get(k)
+    if (!prev || prio(item.got) > prio(prev.got)) byKey.set(k, item)
+  }
+  const unique = [...byKey.values()], groups = [], idxMap = new Map()
+  for (const e of unique) {
+    const m = /^(候選池)\[(\d+)\]\.(.+)$/u.exec(normField(e.field)) ?? /^(入選)(\d+)\.(.+)$/u.exec(normField(e.field))
+    if (!m) { groups.push({ ...e, kind: null, idxs: [], label: e.field }); continue }
+    const gk = JSON.stringify([e.code, m[1], m[3], e.got, e.expected])
+    if (idxMap.has(gk)) {
+      const g = groups[idxMap.get(gk)]
+      if (!g.idxs.includes(Number(m[2]))) g.idxs.push(Number(m[2]))
+    } else { idxMap.set(gk, groups.length); groups.push({ ...e, kind: m[1], sub: m[3], idxs: [Number(m[2])], label: e.field }) }
+  }
+  return { total: unique.length, lines: groups.map((g, i) => ({
+    text: `${i + 1}. [${g.code}] ${g.kind && g.idxs.length > 1 ? `${g.kind}第 ${g.idxs.sort((a, b) => a - b).join('、')} 檔．${g.sub}` : g.label}：寫了「${g.got}」，應該「${g.expected}」`,
+    n: g.kind ? g.idxs.length : 1,
+  })) }
+}
+
+export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revision, selectionDate, checkerToolPath = null, pythonBin = 'python3', env = process.env }) {
+  const root = fs.realpathSync(podcastDir), recRoot = fs.realpathSync(receivedRoot), roundRel = `${episode}/r${revision}`
+  const receiptRaw = readRegular(recRoot, `${roundRel}/receipt.json`)
+  const receipt = receiptRaw ? (() => { try { return JSON.parse(receiptRaw.toString('utf8')) } catch { return null } })() : null
+  const row = receipt?.episode === episode && receipt?.revision === revision ? (receipt.files ?? []).find(f => f?.name === 'candidate-review.md') : null
+  const reviewRaw = row ? readRegular(recRoot, `${roundRel}/candidate-review.md`) : null
+  if (!reviewRaw || reviewRaw.length !== row.bytes || sha256(reviewRaw) !== row.sha256) return { status: 'TOOL_ERROR', error_code: 'REVIEW_INVALID' }
+  let dates
   try {
-    if (!fs.existsSync(filePath) || fs.lstatSync(filePath).isSymbolicLink()) return null
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
-  } catch {
-    return null
+    const calRaw = readRegular(root, jobPaths(episode, selectionDate).calendar)
+    const cal = calRaw ? parseResearchMainlineTradingCalendar(calRaw) : loadCal(Number(selectionDate.slice(0, 4)), null)
+    dates = { ...resolveWriterCloseDates({ selectionDate, calendar: cal }), windowDays: resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar: cal, calendarForYear: y => loadCal(y, cal) }).tradingDates }
+  } catch { return { status: 'TOOL_ERROR', error_code: 'CALENDAR_ERROR' } }
+  const toolRel = checkerToolPath ?? DEFAULT_AMBUSH_CHECKER_REL
+  if (!readRegular(root, toolRel)) return { status: 'TOOL_ERROR', error_code: 'TOOL_MISSING' }
+  const run = spawnSync(pythonBin, ['-I', path.resolve(root, toolRel), '格式', '--review', path.join(recRoot, roundRel, 'candidate-review.md'), '--prev-close-date', dates.prior_close_date, '--last-close-date', dates.current_close_date, '--window-days', dates.windowDays.join(','), '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 30_000, env: { ...env, PYTHONDONTWRITEBYTECODE: '1' } })
+  if (run.error || run.signal || run.status === null) return { status: 'TOOL_ERROR', error_code: run.signal ? 'TOOL_TIMEOUT' : 'TOOL_SPAWN_ERROR' }
+  if (run.status === 2) return { status: 'TOOL_ERROR', error_code: 'TOOL_EXIT_2' }
+  let payload
+  try { payload = JSON.parse(String(run.stdout ?? '').trim()) } catch { return { status: 'TOOL_ERROR', error_code: 'TOOL_BAD_JSON' } }
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.errors) || typeof payload.ok !== 'boolean') return { status: 'TOOL_ERROR', error_code: 'TOOL_BAD_PAYLOAD' }
+  const errs = payload.errors.map(normErr)
+  const who = String(payload.record?.picked_by ?? '').trim(), model = String(payload.record?.model ?? '').trim()
+  if (!errs.some(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏') && !(RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(who) && model)) {
+    errs.push({ code: 'FORMAT', field: '誰選的', got: !who && !model ? '（空白）' : !model ? who : `${who}，${model}`, expected: '寫稿對話，模型名 或 排程任務，模型名' })
   }
+  if (!errs.length) return run.status === 0 ? { status: 'FORMAT_OK', count: 0, message: '' } : { status: 'TOOL_ERROR', error_code: 'TOOL_EXIT_MISMATCH' }
+  const { total, lines } = groupErrors(errs), header = `第 ${revision} 輪偷偷埋伏有 ${total} 處格式要改，不改會入不了帳`, kept = [], lenLimit = MAX_BODY_CHARS - header.length - 32
+  let used = 0, omitted = 0
+  for (const line of lines) {
+    if (kept.length >= MAX_LINES || (kept.length > 0 && used + line.text.length + 1 > lenLimit)) { omitted += line.n; continue }
+    kept.push(line.text); used += line.text.length + 1
+  }
+  return { status: 'FORMAT_ERROR', count: total, message: [header, ...kept, ...(omitted > 0 ? [`另外還有 ${omitted} 處`] : [])].join('\n') }
 }
 
-function atomicWriteCache(filePath, value) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 })
-  const tmp = `${filePath}.${process.pid}.${randomUUID()}.tmp`
-  fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
-  fs.renameSync(tmp, filePath)
-}
-
-/**
- * @param {{
- *   podcastDir: string,
- *   receivedRoot: string,
- *   stateRoot: string,
- *   episode: string,
- *   revision: number,
- *   now?: Date,
- *   afterPublish?: boolean,
- *   checkUnissued?: boolean,
- *   priorYearCalendar?: any,
- *   checkerToolPath?: string | null,
- *   pythonBin?: string,
- *   env?: NodeJS.ProcessEnv,
- *   notify?: typeof sendOpsAlert,
- *   transport?: any,
- *   checker?: typeof checkResearchMainlineStrategyState,
- * }} options
- */
-export async function checkDriveReceiveAmbushFormat({
-  podcastDir,
-  receivedRoot,
-  stateRoot,
-  episode,
-  revision,
-  now = new Date(),
-  afterPublish = false,
-  checkUnissued = false,
-  priorYearCalendar = null,
-  checkerToolPath = null,
-  pythonBin = 'python3',
-  env = process.env,
-  notify = sendOpsAlert,
-  transport = null,
-  checker = checkResearchMainlineStrategyState,
-}) {
-  const registry = readJsonSafe(path.join(podcastDir, 'episode-registry.json'))
-  const entry = registry?.episodes?.[episode]
-  const isFriday = entry?.slot_type === 'fri'
-  const isPublished = afterPublish || checkUnissued || entry?.status === 'published'
-
-  // 非週五集：只有在「已上架後又收到新輪」才發一則通知，不查偷偷埋伏格式。
-  if (!isFriday) {
-    if (!afterPublish) return { status: 'NOT_FRIDAY', episode, revision }
-    const notice = await emitAmbushNotice({
-      podcastDir, episode, revision, slot: 'receive', now,
-      afterPublish: true, isPublished: true,
-      classification: { kind: 'ok', count: 0, issues: [] },
-      env, notify, transport,
-    })
-    return {
-      status: notice.delivered ? 'RECEIVED_AFTER_PUBLISH_NOTIFIED' : 'ALREADY_NOTIFIED',
-      episode,
-      revision,
-      notification_action: notice.action,
-    }
-  }
-
-  const review = loadDriveRoundReview(receivedRoot, episode, revision)
-  if (!review.ok && review.status === 'RECEIPT_EMPTY') {
-    return { status: 'RECEIPT_EMPTY', episode, revision }
-  }
-
-  const ledger = checkUnissued ? inspectPublishedAmbushLedger({ podcastDir, episode, checker }) : null
-
-  if (!review.ok && review.status === 'REVIEW_NOT_PRESENT') {
-    if (!afterPublish) return { status: 'REVIEW_NOT_PRESENT', episode, revision }
-    const notice = await emitAmbushNotice({
-      podcastDir, episode, revision, slot: 'receive', now,
-      afterPublish: true, isPublished, reviewMissing: true,
-      classification: { kind: 'ok', count: 0, issues: [] },
-      ledger, env, notify, transport,
-    })
-    return {
-      status: 'REVIEW_NOT_PRESENT',
-      episode,
-      revision,
-      after_publish: true,
-      notification_action: notice.action,
-      ...(ledger ? { ledger_status: ledger.status } : {}),
-    }
-  }
-
-  if (!review.ok) {
-    const notice = await emitAmbushNotice({
-      podcastDir, episode, revision, slot: 'receive', now,
-      afterPublish, isPublished, toolError: true, ledger,
-      env, notify, transport,
-    })
-    return {
-      status: 'TOOL_ERROR',
-      episode,
-      revision,
-      error_kind: review.status,
-      notification_action: notice.action,
-      ...(ledger ? { ledger_status: ledger.status } : {}),
-    }
-  }
-
-  // 純格式檢查結果快取：只決定要不要重跑 Python 工具，不存「通知發過沒」。
-  const cachePath = cacheFilePath(stateRoot, episode, revision)
-  const cached = readJsonSafe(cachePath)
-  const cacheHit = Boolean(
-    cached
-    && cached.episode === episode
-    && cached.revision === revision
-    && cached.review_sha256 === review.review_sha256
-    && (cached.check_status === 'FORMAT_OK' || cached.check_status === 'FORMAT_ERROR')
-    && cached.classification
-  )
-
-  let checkStatus
-  let classification
-  if (cacheHit) {
-    checkStatus = cached.check_status
-    classification = cached.classification
-  } else {
-    const selectionDate = entry?.air_date
-    let dates
-    try {
-      dates = resolveFormatCheckCalendarDates({ podcastDir, episode, selectionDate, priorYearCalendar })
-    } catch {
-      const notice = await emitAmbushNotice({
-        podcastDir, episode, revision, slot: 'receive', now,
-        afterPublish, isPublished, toolError: true, ledger,
-        env, notify, transport,
-      })
-      return {
-        status: 'TOOL_ERROR',
-        episode,
-        revision,
-        error_kind: 'CALENDAR_ERROR',
-        notification_action: notice.action,
-        ...(ledger ? { ledger_status: ledger.status } : {}),
-      }
-    }
-
-    const checked = runAmbushFormatChecker({
-      podcastDir,
-      reviewAbs: review.review_abs,
-      prevCloseDate: dates.prior_close_date,
-      lastCloseDate: dates.current_close_date,
-      windowDays: dates.window_days,
-      checkerToolPath,
-      pythonBin,
-      env,
-    })
-    if (checked.status === 'TOOL_ERROR') {
-      const notice = await emitAmbushNotice({
-        podcastDir, episode, revision, slot: 'receive', now,
-        afterPublish, isPublished, toolError: true, ledger,
-        env, notify, transport,
-      })
-      return {
-        status: 'TOOL_ERROR',
-        episode,
-        revision,
-        error_kind: checked.error_kind,
-        notification_action: notice.action,
-        ...(ledger ? { ledger_status: ledger.status } : {}),
-      }
-    }
-
-    classification = checked.classification
-    checkStatus = checked.ok ? 'FORMAT_OK' : 'FORMAT_ERROR'
-    atomicWriteCache(cachePath, {
-      schema: 'ambush-format-cache/v1',
-      episode,
-      revision,
-      review_sha256: review.review_sha256,
-      check_status: checkStatus,
-      classification_kind: classification.kind,
-      issues_count: classification.count,
-      classification,
-      checked_at: now.toISOString(),
-    })
-  }
-
-  const notice = await emitAmbushNotice({
-    podcastDir, episode, revision, slot: 'receive', now,
-    afterPublish, isPublished, classification, ledger,
-    env, notify, transport,
-  })
-  return {
-    status: checkStatus,
-    episode,
-    revision,
-    ...(cacheHit ? { cached: true } : {}),
-    classification_kind: classification.kind,
-    issues_count: classification.count,
-    notification_action: notice.action,
-    ...(ledger ? { ledger_status: ledger.status } : {}),
-  }
-}
-
-function parseCliArgs(argv) {
-  const { values } = parseArgs({
-    args: argv,
-    strict: true,
-    allowPositionals: false,
-    options: {
-      'podcast-dir': { type: 'string' },
-      'received-root': { type: 'string' },
-      'state-root': { type: 'string' },
-      episode: { type: 'string' },
-      revision: { type: 'string' },
-      now: { type: 'string' },
-      'after-publish': { type: 'boolean', default: false },
-      'check-unissued': { type: 'boolean', default: false },
-      'checker-tool': { type: 'string' },
-    },
-  })
-  if (!values['podcast-dir'] || !values['received-root'] || !values['state-root'] || !values.episode || values.revision == null) {
-    throw new Error('ARGUMENTS_REQUIRED')
-  }
-  const revision = Number(values.revision)
-  if (!Number.isSafeInteger(revision) || revision < 0) throw new Error('INVALID_REVISION')
-  const now = values.now ? new Date(values.now) : new Date()
-  if (Number.isNaN(now.getTime())) throw new Error('INVALID_NOW')
-  return {
-    podcastDir: path.resolve(values['podcast-dir']),
-    receivedRoot: path.resolve(values['received-root']),
-    stateRoot: path.resolve(values['state-root']),
-    episode: values.episode,
-    revision,
-    now,
-    afterPublish: Boolean(values['after-publish']),
-    checkUnissued: Boolean(values['check-unissued']),
-    checkerToolPath: values['checker-tool'] ?? null,
-  }
-}
-
-const invokedDirectly = (() => {
-  try { return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)) }
-  catch { return false }
-})()
-if (invokedDirectly) {
+if ((() => { try { return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)) } catch { return false } })()) {
   try {
-    const args = parseCliArgs(process.argv.slice(2))
-    const result = await checkDriveReceiveAmbushFormat(args)
-    process.stdout.write(`${JSON.stringify(result)}\n`)
+    const { values } = parseArgs({ args: process.argv.slice(2), strict: true, allowPositionals: false, options: Object.fromEntries(['podcast-dir', 'received-root', 'episode', 'revision', 'air-date', 'checker-tool'].map(k => [k, { type: 'string' }])) })
+    if (!values['podcast-dir'] || !values['received-root'] || !values.episode || values.revision == null || !values['air-date']) throw new Error('ARGUMENTS_REQUIRED')
+    const revision = Number(values.revision)
+    if (!Number.isSafeInteger(revision) || revision < 0) throw new Error('INVALID_REVISION')
+    if (!isValidIsoDate(values['air-date'])) throw new Error('INVALID_DATE')
+    process.stdout.write(`${JSON.stringify(checkRoundAmbushFormat({ podcastDir: path.resolve(values['podcast-dir']), receivedRoot: path.resolve(values['received-root']), episode: values.episode, revision, selectionDate: values['air-date'], checkerToolPath: values['checker-tool'] ?? null }))}\n`)
   } catch (error) {
-    const code = CLI_ERROR_CODES.has(error?.message) ? error.message : 'CLI_ERROR'
-    process.stderr.write(`AMBUSH_FORMAT_CLI_ERROR ${code}\n`)
+    process.stderr.write(`AMBUSH_FORMAT_CLI_ERROR ${CLI_ERROR_CODES.has(error?.message) ? error.message : 'CLI_ERROR'}\n`)
     process.exitCode = 1
   }
 }
