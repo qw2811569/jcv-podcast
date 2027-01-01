@@ -832,7 +832,8 @@ function makeSimulationFetcher(root, { closedDates = new Set(['20261225', '20270
     } else if (key.includes('twsePar')) {
       json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }
     } else if (key.includes('tpexSuspension')) {
-      json = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+      const data = date === '2026' ? [[1, '上櫃股票', '9999', '假股甲', '115/01/01', '8:00', '-', '-']] : []
+      json = { date, stat: 'ok', tables: [{ date, totalCount: data.length, fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'], data }] }
     } else if (key.includes('twse_')) {
       json = closed
         ? { date, stat: '很抱歉，沒有符合條件的資料!' }

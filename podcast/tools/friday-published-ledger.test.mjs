@@ -176,8 +176,19 @@ function makeFetcher({
         data: [],
       })
     }
-    if (u.pathname === '/openapi/v1/tpex_spendi_history') {
-      return wrap([{ SecuritiesCompanyCode: '9990', DateOfSuspendedTrading: '115/01/02', DateOfResumedTrading: '115/01/03' }])
+    if (u.pathname === '/www/zh-tw/bulletin/sprcHis') {
+      const year = u.searchParams.get('date')
+      const data = year === '2026' ? [[1, '上櫃股票', '9990', '假股9990', '115/01/02', '8:00', '-', '-']] : []
+      return wrap({
+        date: year,
+        stat: 'ok',
+        tables: [{
+          date: year,
+          totalCount: data.length,
+          fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'],
+          data,
+        }],
+      })
     }
     throw new Error(`Unexpected URL in mock fetcher: ${url}`)
   }

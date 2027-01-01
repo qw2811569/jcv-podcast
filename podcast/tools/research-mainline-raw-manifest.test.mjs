@@ -114,8 +114,10 @@ async function fixture(t) {
       }
     } else if (u.pathname.endsWith('/tpex_exright_prepost')) {
       body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
-    } else if (u.pathname.endsWith('/tpex_spendi_history')) {
-      body = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+    } else if (u.pathname.endsWith('/sprcHis')) {
+      const year = u.searchParams.get('date')
+      const data = year === '2026' ? [[1, '上櫃股票', '9999', '合成上櫃', '115/01/01', '8:00', '-', '-']] : []
+      body = { date: year, stat: 'ok', tables: [{ date: year, totalCount: data.length, fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'], data }] }
     } else if (/\/(TWTAUU|TWTB8U)$/u.test(u.pathname)) {
       const action = u.pathname.split('/').at(-1)
       body = {
