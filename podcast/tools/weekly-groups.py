@@ -408,7 +408,7 @@ def lookup_friday_episode(registry_path, day_date):
 def manual_rerun_hint(args, base_str, *, typhoon_hint=False, prev_day=None):
     need_placeholder = typhoon_hint and not args.confirmed_last_day
     day_arg = 'YYYY-MM-DD' if need_placeholder else base_str
-    parts = ['python3', '-I', str(Path(__file__).resolve()), args.cmd, '--day', day_arg]
+    parts = [sys.executable, '-I', str(Path(__file__).resolve()), args.cmd, '--day', day_arg]
     if typhoon_hint or args.confirmed_last_day:
         parts.append('--confirmed-last-day')
     if args.cmd == 'grade':
@@ -531,9 +531,10 @@ def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=
             ops.append(row['operation'])
         return ops
     err_code = _redact(receipt.get('error') or 'UPLOAD_FAILED', token)
+    detail = err_code + (' CERTIFICATE_VERIFY_FAILED' if 'CERTIFICATE_VERIFY_FAILED' in str(receipt.get('error_detail')) else '')
     if proc.returncode == 2 and receipt.get('write_state') == 'NOT_WRITTEN' and err_code in TRANSIENT_UPLOAD_ERRORS:
-        raise SafeError(err_code, f'Drive 暫時無法連線（{err_code}）', retryable=True)
-    raise SafeError(err_code, f'Drive 上傳停止（{err_code}）')
+        raise SafeError(err_code, f'Drive 暫時無法連線（{detail}）', retryable=True)
+    raise SafeError(err_code, f'Drive 上傳停止（{detail}）')
 
 
 def load_grades_ledger(grades_path):
@@ -593,7 +594,28 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
+def _data_tls_failures(cmd):
+    pin = _load('wg_pin', 'lib/pinned_python.py')
+    detail, _ = pin.check_pinned_python_tls(TOOLS_DIR.parents[1], 'drive-feed')
+    official = ('www.twse.com.tw', 'www.tpex.org.tw') if cmd == 'list' else ()
+    hosts = ('api.finmindtrade.com', *official)
+    failed = [host for host in hosts if any(
+        line.startswith(host + '｜不通｜') and pin.certificate_verification_failed(RuntimeError(line))
+        for line in (detail or '').splitlines())]
+    return failed, bool(detail)
+
+
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    # --alert-log is the offline test sink. Only diagnose the final fetch failure, never each retry.
+    if args.alert_log is None and code in {'WAITING_INDEX_DATA', 'WAITING_MARKET_PRICES', 'WAITING_FINMIND', 'BRAIN_TIMEOUT'}:
+        try:
+            failed, issue = _data_tls_failures(args.cmd)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            failed, issue = [], True
+        if failed:
+            body += ' CERTIFICATE_VERIFY_FAILED：' + '、'.join(failed)
+        elif issue:
+            log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result='TLS_CHECK_FAILED')
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')

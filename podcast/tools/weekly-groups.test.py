@@ -304,6 +304,43 @@ class FakeDriveHandler(http.server.BaseHTTPRequestHandler):
             return self.reply(200, self.state.meta(ident))
 
 
+class WeeklyLaunchTest(unittest.TestCase):
+    def test_missing_python_fails_both_jobs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in (LIST_PLIST, GRADE_PLIST):
+                with self.subTest(path=path):
+                    args = plistlib.loads(path.read_bytes())['ProgramArguments']
+                    result = subprocess.run([*args[:4], str(Path(tmp) / 'missing'), '-I'],
+                                            capture_output=True, text=True, timeout=5)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertRegex(result.stderr, r'^exec failed: .+\n$')
+
+    def test_launchd_plists_contract(self):
+        expected_prog = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py'
+        pinned_python = json.loads((REPO / 'podcast/tools/lib/pinned-python.json').read_text(encoding='utf-8'))['pinned_python']
+        for path, label, subcmd, hour, minute, alarm in (
+            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 14, 0, 18000),
+            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15, 5400),
+        ):
+            doc = plistlib.loads(path.read_bytes())
+            self.assertEqual(doc['Label'], label)
+            self.assertFalse(doc['RunAtLoad'])
+            self.assertEqual(doc['Umask'], 0o077)
+            pa = doc['ProgramArguments']
+            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV; die "exec failed: $!\\n"', '--'])
+            self.assertEqual(pa[4], pinned_python)
+            self.assertNotEqual(pa[4], '/opt/homebrew/bin/python3')
+            self.assertIn(expected_prog, pa)
+            self.assertIn(subcmd, pa)
+            self.assertNotIn('open', pa)
+            self.assertNotIn('midday', pa)
+            self.assertEqual(pa[pa.index('--finmind-env-file') + 1], '__FINMIND_ENV_FILE__')
+            self.assertEqual(
+                doc['StartCalendarInterval'],
+                [{'Weekday': wd, 'Hour': hour, 'Minute': minute} for wd in (1, 2, 3, 4, 5)],
+            )
+
+
 class WeeklyGroupsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix='wg-test-')
@@ -399,28 +436,6 @@ class WeeklyGroupsTest(unittest.TestCase):
         raw = BRAIN_SCRIPT.read_bytes()
         self.assertEqual(len(raw), EXPECTED_BRAIN_BYTES)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), EXPECTED_BRAIN_SHA256)
-
-    def test_launchd_plists_contract(self):
-        expected_prog = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py'
-        for path, label, subcmd, hour, minute, alarm in (
-            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 14, 0, 18000),
-            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15, 5400),
-        ):
-            doc = plistlib.loads(path.read_bytes())
-            self.assertEqual(doc['Label'], label)
-            self.assertFalse(doc['RunAtLoad'])
-            self.assertEqual(doc['Umask'], 0o077)
-            pa = doc['ProgramArguments']
-            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV', '--'])
-            self.assertIn(expected_prog, pa)
-            self.assertIn(subcmd, pa)
-            self.assertNotIn('open', pa)
-            self.assertNotIn('midday', pa)
-            self.assertEqual(pa[pa.index('--finmind-env-file') + 1], '__FINMIND_ENV_FILE__')
-            self.assertEqual(
-                doc['StartCalendarInterval'],
-                [{'Weekday': wd, 'Hour': hour, 'Minute': minute} for wd in (1, 2, 3, 4, 5)],
-            )
 
     def test_cli_rejects_open_and_midday(self):
         for bad in ('open', 'midday'):
@@ -1081,7 +1096,10 @@ class WeeklyGroupsTest(unittest.TestCase):
             '--groups-dir', str(self.groups_dir), '--day', '2027-01-08',
         ])
         self.assertFalse(wg_mod._is_test_run(formal_args))
-        self.assertIn('--confirmed-last-day', wg_mod.manual_rerun_hint(formal_args, '2027-01-08', typhoon_hint=True))
+        hint_formal = wg_mod.manual_rerun_hint(formal_args, '2027-01-08', typhoon_hint=True)
+        self.assertIn('--confirmed-last-day', hint_formal)
+        import shlex as _shlex
+        self.assertEqual(_shlex.split(hint_formal.split('人工補跑：', 1)[1].split('（', 1)[0])[0], sys.executable)
 
     def test_b2_no_undefined_globals_static_check(self):
         import builtins
@@ -1336,6 +1354,12 @@ class WeeklyGroupsTest(unittest.TestCase):
 class WeeklyGroupsAlertTitleTest(unittest.TestCase):
     """Sandbox-safe unit tests for JP-136 upload vs generate alert title."""
 
+    def setUp(self):
+        from unittest.mock import patch
+        override = patch.dict(os.environ, {'PODCAST_PYTHON_BIN': sys.executable})
+        override.start()
+        self.addCleanup(override.stop)
+
     def _load_wg(self):
         spec = importlib.util.spec_from_file_location('wg_alert_title_mod', str(WEEKLY_GROUPS))
         mod = importlib.util.module_from_spec(spec)
@@ -1364,6 +1388,179 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
             '--deadline', '18:45',
         ])
         return args, groups_dir
+
+    def test_certificate_failure_in_list_and_grade_reaches_alert(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        real_run = subprocess.run
+        finmind = 'api.finmindtrade.com'
+        google = 'www.googleapis.com'
+        for mode, host, reason, timeout in (
+            ('list', 'www.twse.com.tw', '全市場股價還沒齊', False),
+            ('grade', google, '大盤資料不齊', False),
+            ('grade', finmind, 'FinMind 暫時抓不到', False),
+            ('grade', finmind, 'FinMind 暫時抓不到', True),
+        ):
+            with self.subTest(mode=mode, host=host, timeout=timeout), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                args, groups = self._base_args(wg, root)
+                args.cmd = mode
+                if mode == 'grade':
+                    args.brain_script = BRAIN_SCRIPT
+                    args.list_day = '2026-12-24'
+                    obj = make_fake_list_obj('EP86', '2026-12-31')
+                    (groups / '族群名單-EP86-2026-12-31.json').write_text(json.dumps(obj))
+                    (groups / '族群名單-EP86-2026-12-31.md').write_text(make_fake_list_md(obj))
+                    prior = make_fake_list_obj('EP85', args.list_day)
+                    (groups / '族群名單-EP85-2026-12-24.json').write_text(json.dumps(prior))
+
+                # Run the real child. Its error handling drops the certificate reason.
+                child = root / 'offline.py'
+                child.write_text("""
+import io, runpy, ssl, sys, time, urllib.error, urllib.request
+def fetch(request, **kwargs):
+    if sys.argv[1] == 'grade' and """ + repr(host == google) + """:
+        return io.BytesIO(b'{"status":200,"data":[]}')
+    if sys.argv[1] == 'groups' and 'finmindtrade' in request.full_url:
+        return io.BytesIO(b'{"status":200,"data":[{"date":"2026-12-24"}]}')
+    raise urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
+urllib.request.urlopen = fetch
+time.sleep = lambda seconds: None
+runpy.run_path(""" + repr(str(args.brain_script)) + """, run_name='__main__')
+""")
+                args.brain_script = child
+                args.notification_root = root
+                config = root / 'data/production-notify/telegram-channel.json'
+                config.parent.mkdir(parents=True)
+                config.write_text(json.dumps({'enabled': True, 'env_file': str(root / 'unused')}))
+                # Capture the complete wire text before any external request.
+                sender = root / 'sender.mjs'
+                sender.write_text(f"""
+import {{ sendOpsAlert as send }} from '{wg.TOOLS_DIR.as_uri()}/send-ops-alert.mjs'
+import {{ telegramTransport }} from '{wg.TOOLS_DIR.as_uri()}/lib/telegram-transport.mjs'
+import fs from 'node:fs'
+const transport = telegramTransport({{
+  credentials: {{ token: 'fixture', chat: 'fixture' }},
+  fetchImpl: async (_, request) => {{
+    fs.writeFileSync(new URL('sent.txt', import.meta.url), JSON.parse(request.body).text)
+    return {{ status: 200, json: async () => ({{ ok: true }}) }}
+  }}
+}})
+export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2026-12-31T18:45:00+08:00') }})
+""")
+                probes = []
+
+                def offline(cmd, **kwargs):
+                    if str(wg.TOOLS_DIR / 'check-pinned-python-tls.py') in cmd:
+                        probes.append(cmd)
+                        self.assertEqual(cmd[0], sys.executable)
+                        self.assertEqual(cmd[-1], 'drive-feed')
+                        self.assertLessEqual(kwargs['timeout'], 30)
+                        import io, ssl
+                        pin = wg._load('wg_pin', 'lib/pinned_python.py')
+                        out = io.StringIO()
+
+                        def probe(name, ctx, timeout):
+                            if name in {host, google}:
+                                raise ssl.SSLCertVerificationError('private-detail')
+
+                        hosts = [finmind] if timeout else sorted({host, google, finmind})
+                        status = pin.probe_tls_hosts(hosts, probe, None, 2, out, pin.tls_cert_markers())
+                        if timeout:
+                            raise subprocess.TimeoutExpired(cmd, 30, output=out.getvalue().encode())
+                        return subprocess.CompletedProcess(cmd, status, out.getvalue(), '')
+                    result = real_run(cmd, **kwargs)
+                    if str(child) in cmd:
+                        self.assertIn('大盤資料不齊' if host == google else 'URLError', result.stderr)
+                        self.assertNotIn('private-detail', result.stderr)
+                    return result
+
+                clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
+                command = wg.cmd_list if mode == 'list' else wg.cmd_grade
+                with patch.object(wg, 'SEND_OPS_ALERT_SCRIPT', sender), \
+                        patch.object(wg._drive_cycle(), 'valid_notification_root', return_value=True), \
+                        patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '0'}), \
+                        patch.object(subprocess, 'run', side_effect=offline):
+                    self.assertEqual(command(args, clock, dt.date(2026, 12, 31)), 1)
+                text = (root / 'sent.txt').read_text()
+                if host == google:
+                    self.assertEqual(text.splitlines()[0], '每週族群對答案失敗')
+                    self.assertNotIn('CERTIFICATE_VERIFY_FAILED', text)
+                else:
+                    self.assertRegex(text.splitlines()[0], '憑證.*-ca2')
+                    self.assertIn('CERTIFICATE_VERIFY_FAILED：' + host, text)
+                self.assertNotIn(google, text)
+                self.assertIn(reason, text)
+                self.assertNotIn('private-detail', text)
+                self.assertEqual(len(probes), 1)
+
+    def test_tls_hosts_follow_each_command(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        pin = wg._load('wg_pin', 'lib/pinned_python.py')
+        hosts = pin.tls_hosts(wg.TOOLS_DIR / 'lib/pinned-python.json', 'drive-feed')
+        failures = '\n'.join(f'{host}｜不通｜SSLCertVerificationError: untrusted' for host in hosts)
+        with patch.object(pin, 'check_pinned_python_tls', return_value=(failures, False)) as check:
+            self.assertCountEqual(wg._data_tls_failures('list')[0],
+                                  ['api.finmindtrade.com', 'www.twse.com.tw', 'www.tpex.org.tw'])
+            self.assertEqual(wg._data_tls_failures('grade')[0], ['api.finmindtrade.com'])
+            check.assert_called_with(REPO, 'drive-feed')
+
+    def test_tls_unavailable_preserves_original_alert_and_logs_once(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, _ = self._base_args(wg, Path(tmp))
+            args.cmd = 'grade'
+            for failure in (OSError(), subprocess.TimeoutExpired('probe', 30),
+                            subprocess.CompletedProcess([], 1, 'other.invalid｜不通｜TimeoutError', ''),
+                            subprocess.CompletedProcess([], 2, 'TLS_ENV｜不通｜cafile', ''),
+                            subprocess.CompletedProcess([], 2, 'TLS_CONFIG｜不通｜缺少或無效的 tls_cert_markers', '')):
+                with self.subTest(failure=failure), patch.object(subprocess, 'run', side_effect=[failure]) as check, \
+                        patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert, \
+                        patch.object(wg, 'log_event') as log:
+                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
+                                           attempt=3, code='WAITING_FINMIND', title='標題', body='原文')
+                    check.assert_called_once()
+                    self.assertEqual(alert.call_args.args, ('標題', '原文'))
+                    self.assertEqual(log.call_count, 2)
+                    self.assertIn('TLS', log.call_args_list[0].kwargs['result'])
+
+    def test_tls_probe_only_for_failed_fetch(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, _ = self._base_args(wg, Path(tmp))
+            args.cmd = 'grade'
+            with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')) as check, \
+                    patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert:
+                for code in ('GRADE_SHA_REJECTED', 'WAITING_TODAY_LIST', 'WAITING_REGISTRY', 'WAITING_INDEX_DATA'):
+                    wg._emit_alert_and_log('2026-12-31T18:45:00+08:00', args, ep='EP85', day_str='2026-12-31',
+                                           attempt=1, code=code, title='標題', body='原文')
+                check.assert_called_once()
+                self.assertEqual(alert.call_count, 4)
+                self.assertEqual(alert.call_args.args, ('標題', '原文'))
+
+    def test_certificate_failure_in_list_upload_reaches_alert(self):
+        from unittest.mock import patch
+        wg = self._load_wg()
+        with tempfile.TemporaryDirectory() as tmp:
+            args, groups = self._base_args(wg, Path(tmp))
+            obj = make_fake_list_obj('EP86', '2026-12-31')
+            (groups / '族群名單-EP86-2026-12-31.json').write_text(json.dumps(obj))
+            (groups / '族群名單-EP86-2026-12-31.md').write_text(make_fake_list_md(obj))
+
+            def upload(cmd, **kwargs):
+                receipt = Path(cmd[cmd.index('--receipt') + 1])
+                receipt.write_text(json.dumps({'error': 'TOKEN_REFRESH_TRANSPORT', 'write_state': 'NOT_WRITTEN',
+                                               'error_detail': 'CERTIFICATE_VERIFY_FAILED'}))
+                return subprocess.CompletedProcess(cmd, 2, '', '')
+
+            clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
+            with patch.object(wg.subprocess, 'run', side_effect=upload), \
+                    patch.object(wg, 'send_ops_alert', return_value={'action': 'notified'}) as alert:
+                self.assertEqual(wg.cmd_list(args, clock, dt.date(2026, 12, 31)), 1)
+            self.assertIn('CERTIFICATE_VERIFY_FAILED', alert.call_args.args[1])
 
     def test_upload_failure_uses_upload_title_without_no_substitute_note(self):
         from unittest.mock import patch

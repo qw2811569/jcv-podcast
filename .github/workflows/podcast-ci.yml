@@ -103,6 +103,12 @@ jobs:
       - name: Mac-mini drive-feed pull CD lifecycle and contract checks
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 deploy/cd/test_feed_release.py -v
+      - name: Pinned Python guard for drive-feed closure and launchd plists
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: |
+          python3 deploy/check-pinned-python.py
+          python3 deploy/test_check_pinned_python.py -v
+          python3 podcast/tools/check-pinned-python-tls.test.py -v
       - name: Replay gate unit tests and PR replay-result check
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |
