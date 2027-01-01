@@ -2702,3 +2702,42 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
   assert.ok(noIdx.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 不明，抓取時間不明）'), noIdx)
   assert.ok(noIdx.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 1,536.0 億（抓取 不明，抓取時間不明）'), noIdx)
 })
+
+test('JP-136 Wednesday NO_TRADING_WEEK is not a gap and START-HERE states no trading week', () => {
+  const makeWedNoTrading = (receipt) => {
+    const s = wedNumbersSnapshot({ date: '2027-02-10', dataAsOf: '2027-02-01', episode: 'ep90', withBrief: true })
+    s.files = s.files.filter(row => !row.path.includes('weekly-scorecard-'))
+    addJson(s, 'ep90/weekly-scorecard-delivery.json', receipt)
+    return s
+  }
+  const validReceipt = {
+    episode: 'ep90',
+    status: 'NO_TRADING_WEEK',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  }
+  run(makeWedNoTrading(validReceipt), { dataAsOf: '2027-02-01', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    assert.ok(!m.other_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(m.other_gaps))
+    assert.ok(!m.card_materials_gaps.some(g => g.includes('weekly-scorecard-')), JSON.stringify(m.card_materials_gaps))
+    assert.ok(m.files.some(f => f.source === 'ep90/weekly-scorecard-delivery.json'))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    const firstScreen = note.split('\n## 本集固定單元')[0]
+    assert.ok(firstScreen.includes('這一週沒有開盤，沒有對帳單'), firstScreen)
+    assert.ok(!firstScreen.includes('對帳單已附'), firstScreen)
+    assert.ok(!firstScreen.includes('weekly-scorecard-'), firstScreen)
+  } })
+
+  // Negative cases: wrong nominal_tuesday or wrong episode must remain a gap.
+  for (const bad of [
+    { ...validReceipt, window: { ...validReceipt.window, nominal_tuesday: '2027-02-02' } },
+    { ...validReceipt, episode: 'ep89' },
+  ]) {
+    run(makeWedNoTrading(bad), { dataAsOf: '2027-02-01', deadlineReached: true, inspect(res) {
+      const m = JSON.parse(fs.readFileSync(res.manifest))
+      assert.ok(m.other_gaps.some(g => g.includes('weekly-scorecard-delivery.json')), JSON.stringify(m.other_gaps))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      const firstScreen = note.split('\n## 本集固定單元')[0]
+      assert.ok(!firstScreen.includes('這一週沒有開盤，沒有對帳單'), firstScreen)
+    } })
+  }
+})

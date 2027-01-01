@@ -8,7 +8,7 @@ import { mainlineReceipt, MAINLINE_GAP, MAINLINE_ISSUANCE, MAINLINE_SETTLEMENT }
 import { confirmedDualMarketClosure, requiredClosureRecheck } from './lib/market-closure.mjs'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
-import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
+import { planCardDelivery, buildCardMaterials, isFormalIdentity, assertOutsideFormalRuntime, isNoTradingWeekReceipt, nominalTuesdayFor, NO_TRADING_WEEK_COPY, MAC_LOCAL_SOURCE, MAC_FORMAL_ROOT, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 import { formatFirstScreenGaps } from './lib/drive-session/start-here-gaps.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
@@ -499,8 +499,14 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       && checkReceipt('current_sector_board', doc => doc.window?.as_of === packet.data_as_of)
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
-  if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
-  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  const noTradingScorecard = packet.slot === 'wed' && isNoTradingWeekReceipt(weekly, {
+    episode,
+    nominalTuesday: nominalTuesdayFor(packet.air_date),
+  })
+  if (!noTradingScorecard) {
+    if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of || weekly.status === 'NO_TRADING_WEEK') otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
+    if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  }
   const materialOriginals = []
   let priorEpisode = null
   if (packet.slot === 'fri') {
@@ -825,6 +831,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       wedValidMarketPacks,
       suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
       weeklyScorecardDelivery: readDeliveredJson(`${episode}/weekly-scorecard-delivery.json`),
+      noTradingScorecard,
     })
   } catch {
     const firstScreenGaps = selectFirstScreenGaps(allGaps, {
@@ -833,7 +840,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
       omitBriefPath: omitBriefUpload ? `${episode}/cowork/brief.research.json` : null,
     })
-    firstScreenGapBlock = firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'
+    firstScreenGapBlock = (firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件')
+      + (noTradingScorecard ? `\n${NO_TRADING_WEEK_COPY}` : '')
   }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
     ? (omitBriefUpload ? '原件和數字補送' : '研究重點和數字補送')

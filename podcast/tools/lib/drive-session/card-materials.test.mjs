@@ -450,3 +450,55 @@ test('cards refuse an output inside a formal clone before creating it', () => {
   assert.throws(() => buildCardMaterials({ snapshot: {}, out: MAC_FORMAL_RUNTIME + '/podcast/cards' }), /FORMAL_OUTPUT_INSIDE_RUNTIME/u)
   assert.equal(assertOutsideFormalRuntime(path.join(os.tmpdir(), 'x', 'cards')), path.join(fs.realpathSync(os.tmpdir()), 'x', 'cards'))
 })
+
+test('JP-136 Wednesday NO_TRADING_WEEK omits scorecard series and data requirement while keeping receipt', () => {
+  const s = fixture('wed')
+  const reg = JSON.parse(Buffer.from(s.files.find(f => f.path === 'episode-registry.json').base64, 'base64'))
+  reg.episodes.ep67.air_date = '2027-02-10'
+  reg.episodes.ep65.air_date = '2027-02-03'
+  add(s, 'episode-registry.json', reg)
+  s.files = s.files.filter(f => !f.path.startsWith('ep67/weekly-scorecard-'))
+  add(s, 'ep67/weekly-scorecard-delivery.json', {
+    episode: 'ep67',
+    status: 'NO_TRADING_WEEK',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.deepEqual(p.series.map(item => item.role), ['sector_board'])
+  assert.ok(p.files.some(f => f.path === 'ep67/weekly-scorecard-delivery.json'))
+  assert.equal(p.gaps.length, 0)
+
+  // Mismatched nominal_tuesday must NOT be treated as NO_TRADING_WEEK.
+  add(s, 'ep67/weekly-scorecard-delivery.json', {
+    episode: 'ep67',
+    status: 'NO_TRADING_WEEK',
+    window: { nominal_tuesday: '2027-02-02', week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  const bad = planCardMaterials({ snapshot: s })
+  assert.equal(bad.complete, false)
+  assert.ok(bad.gaps.some(g => g.includes('weekly-scorecard-2027-02-01-data.json|csv')))
+})
+
+test('JP-136 normal Wednesday after NO_TRADING_WEEK predecessor uses repo-standard for scorecard', () => {
+  const s = fixture('wed')
+  const reg = JSON.parse(Buffer.from(s.files.find(f => f.path === 'episode-registry.json').base64, 'base64'))
+  reg.episodes.ep65.air_date = '2027-02-10'
+  reg.episodes.ep67.air_date = '2027-02-17'
+  add(s, 'episode-registry.json', reg)
+  add(s, 'ep65/weekly-scorecard-delivery.json', {
+    episode: 'ep65',
+    status: 'NO_TRADING_WEEK',
+    window: { nominal_tuesday: '2027-02-09', week_start: '2027-02-01', end: '2027-02-01' },
+  })
+  s.files = s.files.filter(f => !f.path.startsWith('ep67/weekly-scorecard-'))
+  add(s, 'ep67/weekly-scorecard-delivery.json', {
+    episode: 'ep67',
+    window: { nominal_tuesday: '2027-02-16', week_start: '2027-02-01', end: '2027-02-16' },
+  })
+  add(s, 'ep67/weekly-scorecard-2027-02-16-data.json', { episode: 'ep67' })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.equal(p.requirements.find(r => r.role === 'weekly_scorecard')?.template_source, 'repo-standard')
+  assert.equal(p.requirements.find(r => r.role === 'sector_board')?.template_source, 'previous-same-type')
+})
