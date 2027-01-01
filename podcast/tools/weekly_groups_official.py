@@ -439,6 +439,7 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
                         code for code in d_close
                         if code in p_raw and code not in scales
                     ]
+                    prev_count = len(state['missing_ref_codes'])
                     _apply_exclusions(
                         state['excluded'],
                         state['missing_ref_codes'],
@@ -450,6 +451,8 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
                     official['excluded'] = set(state['excluded'])
                     official['missing_ref_codes'] = set(state['missing_ref_codes'])
                     official['missing_ref_count'] = len(state['missing_ref_codes'])
+                    if official['missing_ref_count'] > prev_count:
+                        print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
                     state['scales'] = scales
                 except Exception as err:
                     state['error'] = err
@@ -551,6 +554,8 @@ def main(argv=None):
         official = official_day(args.day, prev_day, lambda url: _fetch_json(url, args.official_base), final_round=args.final_round)
     except NotReady as err:
         sys.exit(str(err))
+    if official['missing_ref_count'] > 0:
+        print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
 
     brain.fm = patch_fm(cached_fm, args.day, prev_day, official, final_round=args.final_round)
     try:
@@ -558,9 +563,6 @@ def main(argv=None):
         brain.groups(args)
     except NotReady as err:
         sys.exit(str(err))
-    finally:
-        if official['missing_ref_count'] > 0:
-            print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
 
 
 if __name__ == '__main__':

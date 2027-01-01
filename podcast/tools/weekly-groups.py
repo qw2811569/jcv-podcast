@@ -63,8 +63,8 @@ class SafeError(Exception):
 
 def _extract_missing_ref(stderr_val, stdout_val=''):
     txt = '\n'.join(v.decode('utf-8', 'replace') if isinstance(v, bytes) else (v or '') for v in (stderr_val, stdout_val))
-    m = re.search(r'(\d+)\s*檔沒有參考價', txt)
-    return int(m.group(1)) if m else None
+    matches = re.findall(r'(\d+)\s*檔沒有參考價', txt)
+    return int(matches[-1]) if matches else None
 
 
 def _is_test_run(args):
@@ -660,20 +660,20 @@ def cmd_list(args, clock, run_date):
                         shutil.rmtree(str(tmp_dir), ignore_errors=True)
                     local_state = 'GENERATED'
                     if missing_ref > 0:
+                        res = _alert(
+                            args, '每週族群名單已產出（含缺參考價剔除）',
+                            f'{ep}（執行 {clock.now().date().isoformat()}，基準 {base_str}）已產出，缺參考價剔除 {missing_ref} 檔。',
+                            token=token,
+                        )
                         log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
-                                  result='GENERATED', extra=f'missing_ref={missing_ref}')
+                                  result='GENERATED', extra=f'missing_ref={missing_ref} alert={_alert_code(res)}')
                 upload_timeout = _subproc_timeout(clock, args.alarm_budget_sec, 300)
                 ops = upload_groups_pair(json_path, md_path, groups_dir, ep, base_str,
                                          api_base=args.drive_api_base, credentials=args.drive_credentials,
                                          inbox_folder=args.inbox_folder, token=token, timeout_sec=upload_timeout)
                 extra = f'local={local_state} drive={",".join(ops)}'
                 if missing_ref > 0:
-                    res = _alert(
-                        args, '每週族群名單已產出（含缺參考價剔除）',
-                        f'{ep}（執行 {clock.now().date().isoformat()}，基準 {base_str}）已產出並上傳，缺參考價剔除 {missing_ref} 檔。',
-                        token=token,
-                    )
-                    extra += f' missing_ref={missing_ref} alert={_alert_code(res)}'
+                    extra += f' missing_ref={missing_ref}'
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
                           result='DONE', extra=extra)
                 return 0
