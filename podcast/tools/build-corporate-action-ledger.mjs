@@ -372,14 +372,16 @@ export async function updateTpexLedger({
       const fetched = await fetchPinned(fetcher, tpexExDailyQUrl({ start: ms, end: queryEnd }), `tpex_exdailyq_${ms.replaceAll('-', '')}_${queryEnd.replaceAll('-', '')}`)
       const stats = { rows: 0 }, rowIssues = []
       const actions = parseTpexExDailyQActions(fetched.json, { start: ms, end: queryEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true, rowIssues })
-      const prevValid = new Map()
+      const prevValid = new Map(), prevKeys = new Set()
       for (const [sid, list] of Object.entries(ledger.events)) {
         if (!isTpexCommonStockId(sid)) continue
-        for (const ev of list) if (inMonth(ev?.date, ms, me)) prevValid.set(`${sid}:${ev.date}`, { date: ev.date, ...numsOf(ev) })
+        for (const ev of list) if (inMonth(ev?.date, ms, me)) { prevValid.set(`${sid}:${ev.date}`, { date: ev.date, ...numsOf(ev) }); prevKeys.add(`${sid}:${ev.date}`) }
       }
       for (const ex of ledger.excluded) {
-        if (!isTpexCommonStockId(ex?.stock_id) || !exclInMonth(ex, ms, me) || !ex.last) continue
-        for (const item of Array.isArray(ex.last) ? ex.last : [ex.last]) if (item && inMonth(item.date, ms, me)) prevValid.set(`${ex.stock_id}:${item.date}`, { date: item.date, ...numsOf(item) })
+        if (!isTpexCommonStockId(ex?.stock_id) || !exclInMonth(ex, ms, me)) continue
+        if (inMonth(ex.date, ms, me)) prevKeys.add(`${ex.stock_id}:${ex.date}`)
+        if (!ex.last) continue
+        for (const item of Array.isArray(ex.last) ? ex.last : [ex.last]) if (item && inMonth(item.date, ms, me)) { prevValid.set(`${ex.stock_id}:${item.date}`, { date: item.date, ...numsOf(item) }); prevKeys.add(`${ex.stock_id}:${item.date}`) }
       }
       const monthEvents = new Map(), conflictKeys = new Set()
       for (const a of actions) {
@@ -406,7 +408,7 @@ export async function updateTpexLedger({
         }
         return { stock_id: issue.stock_id, date, field: issue.field, reason: issue.reason, from: ms, to: me, last }
       })
-      const missingCount = [...prevValid.keys()].filter((k) => !monthEvents.has(k) && !exclDated.has(k)).length
+      const missingCount = [...prevKeys].filter((k) => !monthEvents.has(k) && !exclDated.has(k)).length
       if (missingCount >= 3) throw new Error(`官方這次少了 ${missingCount} 筆，先不換`)
       for (const [key, prev] of prevValid.entries()) {
         const sid = key.slice(0, key.indexOf(':'))

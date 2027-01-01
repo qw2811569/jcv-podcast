@@ -7,20 +7,17 @@ import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import { updateTpexLedger } from './build-corporate-action-ledger.mjs'
+import { rocSlash, ymd } from './lib/market-fetch.mjs'
 import { sha256 } from './lib/sha256.mjs'
 import { tpexLedgerPaths } from './lib/tpex-corporate-actions.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 
 const FIELDS = ['除權息日期', '代號', '現金股利', '每仟股無償配股', '現金增資股數', '現金增資認購價', '原股東認購股數', '按持股比例仟股認購']
-const isoToRoc = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return `${y - 1911}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`
-}
 const exRow = ({ date, code = '9999', cash = '0', stockPerK = '0', subShares = '0', subPrice = '0', origShares = '0', perKSub = '0' }) =>
-  [isoToRoc(date), code, cash, stockPerK, subShares, subPrice, origShares, perKSub]
+  [rocSlash(date), code, cash, stockPerK, subShares, subPrice, origShares, perKSub]
 const makeExDailyQ = (start, end, rows) => ({
   stat: 'ok',
-  date: `${start.replaceAll('-', '')}~${end.replaceAll('-', '')}`,
+  date: `${ymd(start)}~${ymd(end)}`,
   tables: [{ fields: FIELDS, totalCount: rows.length, data: rows }],
 })
 const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, `${JSON.stringify(v, null, 2)}\n`, 'utf8') }
@@ -654,4 +651,48 @@ test('Stack1 小 2：修訂通知沒送成時印 stderr「修訂通知沒送出�
   assert.equal(r2.notify_pending, true)
   assert.equal(r2.revisionsPending, 1)
   assert.ok(stderrLines.includes('修訂通知沒送出，下次再送'))
+})
+
+test('Stack2 重 1：首次就讀不懂的三筆（last:null）下次官方回空表仍算少 3 筆不換；變好後照換清掉 excluded', async (t) => {
+  const dir = tmpDir(t, 'tpex-m-stack2-m1-')
+  const { basePath, livePath } = tpexLedgerPaths(dir)
+  writeJson(basePath, { windows: [], events: {}, covered_from: null, covered_to: null, gaps: [] })
+
+  // 18:30：三筆首次就讀不懂（last:null）
+  const r1 = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2027-01-08T18:30:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, ['9999', '9998', '9997'].map((code) => exRow({ date: '2027-01-06', code, cash: '1,2' })))),
+    alert: async () => ({ action: 'disabled' }),
+  })
+  assert.equal(r1.ok, true)
+  const d1 = JSON.parse(fs.readFileSync(livePath, 'utf8'))
+  assert.equal(d1.excluded.length, 3)
+  assert.equal(d1.excluded.every((x) => x.last === null), true)
+  assert.deepEqual(d1.events, {})
+
+  // 20:10 情況 A：官方回空表 → 仍算少 3 筆，整月不換、excluded 三筆還在
+  const rEmpty = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2027-01-08T20:10:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [])),
+    alert: async () => ({ action: 'disabled' }),
+  })
+  assert.equal(rEmpty.ok, false)
+  assert.match(rEmpty.failedChunks[0].error, /官方這次少了 3 筆，先不換/u)
+  assert.equal(JSON.parse(fs.readFileSync(livePath, 'utf8')).excluded.length, 3)
+
+  // 20:10 情況 B：三筆都變好 → 照換、excluded 清掉
+  const rFixed = await updateTpexLedger({
+    podcastDir: dir,
+    now: new Date('2027-01-08T20:10:00+08:00'),
+    fetcher: makeFetcher((s, e) => makeExDailyQ(s, e, [['9999', '1'], ['9998', '2'], ['9997', '3']].map(([code, cash]) => exRow({ date: '2027-01-06', code, cash })))),
+    alert: async () => ({ action: 'disabled' }),
+  })
+  assert.equal(rFixed.ok, true)
+  const d3 = JSON.parse(fs.readFileSync(livePath, 'utf8'))
+  assert.deepEqual(d3.excluded, [])
+  assert.equal(d3.events['9999'][0].cash, 1)
+  assert.equal(d3.events['9998'][0].cash, 2)
+  assert.equal(d3.events['9997'][0].cash, 3)
 })
