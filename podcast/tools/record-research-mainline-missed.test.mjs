@@ -10,7 +10,7 @@ import { declareFridayReleaseRoute, readFridayReleaseRoute } from './lib/friday-
 import { inspectResearchMainlinePreflight } from './lib/research-mainline-preflight.mjs'
 import { reconcileResearchMainlineDeadline } from './lib/research-mainline-deadline.mjs'
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
-import { recordMainlineCorrection } from './record-research-mainline-correction.mjs'
+import { recordMainlineCorrection, recordMainlineCorrectionAsync } from './record-research-mainline-correction.mjs'
 import { main as checkStrategy, checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
 import { runWeekly } from './run-research-mainline-weekly.mjs'
 import { deriveResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
@@ -1146,4 +1146,305 @@ test('JP-69 選股持鎖時補簽只能預覽，工作結束後才可寫入', as
   assert.deepEqual(inspectResearchMainlineJob({ podcastDir: root, episode }).warnings, [])
   const state = JSON.parse(fs.readFileSync(file(jobPaths(episode, day).state)))
   assert.deepEqual(state.issuance_warnings, [{ code: 'FOUR_WEEK_REVIEW_OVERDUE', range: '1–4', reason: 'UNSIGNED' }])
+})
+
+// ---------------------------------------------------------------------------
+// JP-130: Four-week review (post-correction, fifth-week revalidation, prior
+// signed review comparison) and --all check with EP86 missing-field backfill.
+// ---------------------------------------------------------------------------
+function jp130SimulationFetcher(root, closedDates = new Set(['20261225', '20270101'])) {
+  fs.mkdirSync(path.join(root, 'data/raw'), { recursive: true })
+  return async (url, key, options) => {
+    assert.equal(options.forceRefresh, true)
+    const params = new URL(url).searchParams
+    const date = params.get('date')?.replaceAll('/', '')
+    const closed = date ? closedDates.has(date) : false
+    const strDate = params.get('strDate') ?? params.get('startDate') ?? '20251231'
+    const endDate = params.get('endDate') ?? '20270108'
+    const base = { stat: 'OK', strDate, endDate, fields: ['恢復買賣日期', '股票代號'], data: [] }
+    let json
+    if (key.includes('benchmark')) {
+      json = { date, stat: 'OK', tables: [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', '100']] }] }
+    } else if (key.includes('twse_actions')) {
+      json = { ...base, strDate, endDate, fields: ['資料日期', '股票代號', '權值+息值', '權/息', '詳細資料'] }
+    } else if (key.includes('exright')) {
+      json = [{ SecuritiesCompanyCode: '9999', ExRrightsExDividendDate: '1150102', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
+    } else if (key.includes('twseReduction')) {
+      json = { ...base, title: '上市公司減資恢復買賣參考價格' }
+    } else if (key.includes('twsePar')) {
+      json = { ...base, title: '上市公司變更股票面額恢復買賣參考價格', params: { action: 'TWTB8U', startDate: base.strDate, endDate: base.endDate, response: 'json' } }
+    } else if (key.includes('tpexSuspension')) {
+      const data = date === '2026' ? [[1, '上櫃股票', '9999', '假股甲', '115/01/01', '8:00', '-', '-']] : []
+      json = { date, stat: 'ok', tables: [{ date, totalCount: data.length, fields: ['編號', '有價證券類別', '有價證券代號', '有價證券名稱', '暫停交易日期', '暫停交易時間', '恢復交易日期', '恢復交易時間'], data }] }
+    } else if (key.includes('twse_')) {
+      const isExit = date === '20270108'
+      json = closed
+        ? { date, stat: '很抱歉，沒有符合條件的資料!' }
+        : { date, stat: 'OK', tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '開盤價', '收盤價'], data: [['9998', '假股甲', '100', isExit ? '106' : '99']] }] }
+    } else if (key.includes('tpex_')) {
+      const isExit = date === '20270108'
+      json = { date, stat: 'ok', tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '開盤', '收盤'], data: closed ? [] : [['9997', '假股乙', '200', isExit ? '224' : '193']] }] }
+    } else {
+      assert.fail(`unexpected jp130 fetcher key: ${key}`)
+    }
+    const raw = JSON.stringify(json)
+    const raw_sha256 = digest(raw)
+    const target = path.join(root, 'data/raw', `${raw_sha256}.json`)
+    if (!fs.existsSync(target)) fs.writeFileSync(target, raw, { flag: 'wx' })
+    return { json, raw_sha256 }
+  }
+}
+
+function jp130ReviewFixture(t, { withFifthWeek = false } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp130-review-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const srcPodcast = path.resolve(import.meta.dirname, '..')
+  const write = (rel, body) => {
+    const abs = path.join(root, rel)
+    fs.mkdirSync(path.dirname(abs), { recursive: true })
+    const raw = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body, null, 2) + '\n')
+    fs.writeFileSync(abs, raw)
+    return { path: rel, sha256: digest(raw), bytes: raw.length }
+  }
+  const policyFiles = [
+    'data/strategy-evaluation/research-mainline-shadow-policy-v1.json',
+    'data/strategy-evaluation/research-mainline-shadow-policy-v2.json',
+    'data/strategy-evaluation/research-mainline-shadow-policy-v3.json',
+    'data/strategy-evaluation/research-mainline-shadow-policy-v4.json',
+    'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
+    'data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json',
+    'data/strategy-evaluation/research-mainline-shadow-v4-amendment-authority-2026-12-24.json',
+  ]
+  for (const rel of policyFiles) write(rel, fs.readFileSync(path.join(srcPodcast, rel)))
+  const v4Rel = 'data/strategy-evaluation/research-mainline-shadow-policy-v4.json'
+  const v4Raw = fs.readFileSync(path.join(root, v4Rel))
+  const v4Policy = JSON.parse(v4Raw.toString('utf8'))
+  const policyRef = { path: v4Rel, version: v4Policy.policy_version, sha256: digest(v4Raw) }
+
+  // 4 weekly missed cohorts ending with ep86 (2027-01-01) so 1-4 is a complete review block.
+  const weeks = [
+    ['ep83', '2026-12-11', 1],
+    ['ep84', '2026-12-18', 2],
+    ['ep85', '2026-12-25', 3],
+    ['ep86', '2027-01-01', 4],
+    ...(withFifthWeek ? [['ep87', '2027-01-08', 5]] : []),
+  ]
+  const episodes = {
+    ep87: { episode: 87, air_date: '2027-01-08', weekday: 'fri', slot_type: 'fri', status: 'planned', exception: null },
+  }
+  const entries = []
+  for (const [ep, airDate, seq] of weeks) {
+    episodes[ep] = { episode: Number(ep.slice(2)), air_date: airDate, weekday: 'fri', slot_type: 'fri', status: 'published', exception: null }
+    const settledAt = new Date(Date.parse(`${airDate}T23:59:59+08:00`) + 3600_000).toISOString()
+    const ref = write(`${ep}/research-mainline-shadow-settlement.json`, {
+      contract_version: 'research-mainline-shadow-settlement-v1',
+      strategy_id: v4Policy.strategy_id,
+      episode: ep, cohort_kind: 'WEEKLY', sequence: seq, settled_at: settledAt,
+      issuance_ref: null, price_evidence_ref: null, status: 'MISSED_ISSUANCE',
+      window: null, results: [], reason: 'fixture missed', source_refs: [],
+    })
+    entries.push({
+      episode: ep, cohort_kind: 'WEEKLY', sequence: seq, selection_date: airDate,
+      issuance_ref: null, settlement_ref: { path: ref.path, sha256: ref.sha256 },
+    })
+  }
+  write('episode-registry.json', { schema_version: 1, active_episode: withFifthWeek ? 'ep87' : 'ep86', episodes })
+  write(indexRel, {
+    contract_version: 'research-mainline-shadow-index-v1',
+    strategy_id: v4Policy.strategy_id,
+    active_policy_ref: policyRef,
+    entries,
+    reviews: [],
+  })
+
+  const cal2027 = write('ep86/research-mainline-trading-calendar-2027-01-01.json', {
+    stat: 'ok', queryYear: 2027, date: '20270101', title: '116 年市場開休市日期',
+    fields: ['日期', '名稱', '說明'], data: [['2027-01-01', '中華民國開國紀念日', '放假一日']], total: 1,
+  })
+  const revRef = write('data/drive-received/ep86/r2/candidate-review.md', [
+    '# ep86 r2 假收稿',
+    '推測日期：2027-01-06',
+    '候選：9998 假股甲 假候選理由；9997 假股乙（同一條供應鏈）假未入選理由',
+    '入選理由：假入選理由',
+    '本期：2026Q3 假數字；去年同期：2025Q3 假數字',
+    '下週催化：下週假法說會',
+    '同業比較：優於 9997 假股乙',
+    '失效條件：跌破季線',
+  ].join('\n') + '\n')
+  const scrRef = write('data/drive-received/ep86/r2/broadcast-script.md', '假逐字稿 ep86 r2\n')
+  const recRef = write('data/drive-received/ep86/r2/receipt.json', {
+    episode: 'ep86', revision: 2, complete: true, at: '2027-01-01T13:37:00+08:00',
+    files: [
+      { name: 'candidate-review.md', sha256: revRef.sha256, bytes: revRef.bytes },
+      { name: 'broadcast-script.md', sha256: scrRef.sha256, bytes: scrRef.bytes },
+    ],
+  })
+  const cardRef = write('data/evidence/ep86/broadcast-card.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x11]))
+  const audioRef = write('data/evidence/ep86/published-audio.json', { episode: 'ep86', published_at: '2027-01-01T20:00:00+08:00', duration_sec: 1000 })
+  const missingFour = ['discovery_source', 'deep_dived', 'catalyst_date', 'catalyst_source_url']
+  const issRef = write('ep86-missing-issuance.json', {
+    contract_version: 'research-mainline-shadow-issuance-v4',
+    strategy_id: v4Policy.strategy_id,
+    episode: 'ep86', cohort_kind: 'WEEKLY', sequence: 4, status: 'FROZEN',
+    selection_date: '2027-01-01', issued_at: '2027-01-01T13:37:00+08:00', evidence_as_of: '2027-01-01',
+    policy_ref: policyRef,
+    selection_provenance: {
+      picker_channel: '寫稿對話', picker_model: 'claude-test-model', owner_approved_at: '2027-01-01 14:22',
+      revision: 2, received_at: '2027-01-01T13:37:00+08:00', issued_at_inferred: true, verifier_tool_sha256: null,
+    },
+    candidate_pool: [
+      { stock_id: '9998', name: '假股甲', market: 'TWSE', discovery_source: '沒有', deep_dived: '沒有', prior_week_return_pct: -1, decision_reason: '假候選理由' },
+      { stock_id: '9997', name: '假股乙', market: 'TPEx', discovery_source: '同一條供應鏈', deep_dived: true, prior_week_return_pct: -3.5, decision_reason: '假未入選理由' },
+    ],
+    execution: {
+      entry_date: '2027-01-04', entry_timing: 'FIRST_TRADING_DAY_OPEN', exit_date: '2027-01-08',
+      skipped_closed_dates: [], friday_close_entry_allowed: false,
+    },
+    calls: [{
+      kind: 'STOCK', stock_id: '9998', name: '假股甲', market: 'TWSE', editorial_label: 'AMBUSH',
+      prior_close_date: '2026-12-24', prior_close: 100, current_close_date: '2026-12-31', current_close: 99,
+      prior_week_return_pct: -1, price_lane: 'QUIET', selection_reason: '假入選理由',
+      current_period_metrics: '2026Q3 假數字', prior_period_metrics: '2025Q3 假數字',
+      next_week_catalyst: '下週假法說會', catalyst_date: '沒有', catalyst_source_url: '沒有',
+      peer_comparison: '優於 9997 假股乙', invalidation: '跌破季線',
+    }],
+    source_refs: [
+      { role: 'CANDIDATE_REVIEW', path: revRef.path, sha256: revRef.sha256 },
+      { role: 'BROADCAST_SCRIPT', path: scrRef.path, sha256: scrRef.sha256 },
+      { role: 'DELIVERY_RECEIPT', path: recRef.path, sha256: recRef.sha256 },
+      { role: 'CALENDAR', path: cal2027.path, sha256: cal2027.sha256 },
+    ],
+  })
+  const pinRef = write('data/research-mainline-backfill-pin.json', { episode: 'ep86', issuance_sha256: issRef.sha256 })
+  const makeRuling = (rel = 'ep86-ruling.json', date = '2027-01-02', relay = 'jp130-review-relay') => write(rel, {
+    ruling: { date, source_type: 'OWNER_OPTION_RULING_RELAYED', owner_words_verbatim: false, summary: '假測試裁決', relay_evidence: relay },
+    issuance_produced_at: '2027-01-01T13:37:00+08:00',
+    issued_at_simulated: true,
+    missing_fields_allowed: missingFour,
+    received_original_path: revRef.path,
+    broadcast_card_path: cardRef.path,
+    published_audio_metadata_path: audioRef.path,
+  })
+  const rulingRef = makeRuling()
+
+  const buildReview = (reviewedAt, settlementRefs, metrics) => {
+    const dir = 'data/strategy-evaluation'
+    const date = reviewedAt.slice(0, 10)
+    const suffix = `0001-0004-${date}`
+    const ev = (role, body, ext = 'md') => {
+      const ref = write(`${dir}/reviews/research-mainline-${role}-${suffix}.${ext}`, body)
+      return { path: ref.path, sha256: ref.sha256 }
+    }
+    const range = { start_sequence: 1, end_sequence: 4 }
+    const sig = { correctness: 10, coverage: 10, regression_safety: 10, decision: 'LGTM', statement: 'fixture' }
+    const signoff = { contract_version: RESEARCH_MAINLINE_SIGNOFF_CONTRACT, strategy_id: v4Policy.strategy_id, range, reviewers: { codex: sig, claude: sig } }
+    const review = {
+      contract_version: RESEARCH_MAINLINE_REVIEW_CONTRACT,
+      strategy_id: v4Policy.strategy_id,
+      reviewed_at: reviewedAt,
+      range: { ...range, settled_weekly_count: 4 },
+      policy_ref: policyRef,
+      settlement_refs: settlementRefs,
+      review_evidence_refs: {
+        codex_memo: ev('codex', 'codex jp130'),
+        claude_memo: ev('claude', 'claude jp130'),
+        mutual_review: ev('mutual', 'mutual jp130'),
+        signoff: ev('signoff', signoff, 'json'),
+      },
+      metrics,
+      decision: { action: 'KEEP', rationale: 'fixture', next_policy_ref: null, effective_from: null, retroactive: false },
+    }
+    const reviewRef = write(`${dir}/research-mainline-review-${suffix}.json`, review)
+    const indexBytes = fs.readFileSync(path.join(root, indexRel))
+    return { podcastDir: root, reviewPath: reviewRef.path, indexSha256: digest(indexBytes), write: true }
+  }
+
+  return { root, write, issRef, pinRef, rulingRef, makeRuling, buildReview }
+}
+
+test('JP-130 更正後新簽四週回顧、第五週重驗與 --all 總檢查皆通過', async t => {
+  const realDateNow = Date.now
+  Date.now = () => Date.parse('2027-01-09T02:00:00+08:00')
+  t.after(() => { Date.now = realDateNow })
+  const fx = jp130ReviewFixture(t, { withFifthWeek: true })
+  const corrected = await recordMainlineCorrectionAsync(
+    ['--episode', 'ep86', '--status', 'CLOSED_POSITIONS', '--issuance', path.join(fx.root, fx.issRef.path), '--ruling-file', path.join(fx.root, fx.rulingRef.path), '--write'],
+    fx.root,
+    { now: new Date('2027-01-08T14:30:00+08:00'), fetcher: jp130SimulationFetcher(fx.root) },
+  )
+  assert.equal(corrected.status, 'CLOSED_POSITIONS')
+  const index = JSON.parse(fs.readFileSync(path.join(fx.root, indexRel), 'utf8'))
+  const refs = [index.entries[0].settlement_ref, index.entries[1].settlement_ref, index.entries[2].settlement_ref, corrected.settlement_ref]
+  const opts = fx.buildReview('2027-01-08T15:00:00+08:00', refs, {
+    cohorts_closed_positions: 1, cohorts_closed_cash: 0, cohorts_missed_issuance: 3,
+    cohorts_void_calendar: 0, cohorts_void_source: 0, stock_calls: 1,
+    large_hits: 0, hits: 0, ties: 1, misses: 0, win_rate_pct: 0,
+    win_rate_basis: 'all_stock_calls_in_denominator_including_ties', summary: 'jp130 post-correction review',
+  })
+  const registered = recordResearchMainlineReview(opts)
+  assert.equal(registered.review_comparisons[0].signed.ties, 1)
+  assert.equal(checkResearchMainlineStrategyState(fx.root, 'ep86').target_terminal_status, 'CLOSED_POSITIONS')
+
+  // 29: build matching raw-manifest and run --all
+  fx.write('data/strategy-evaluation/research-mainline-raw-manifest.json', deriveResearchMainlineRawManifest(fx.root))
+  let out = ''
+  const stream = { write: text => { out += text } }
+  assert.equal(checkStrategy(['--all'], { podcastDir: fx.root, stdout: stream, stderr: stream }), 0, out)
+  assert.match(out, /PASS research-mainline strategy mode=all/)
+
+  // R6/R7: tampering (valid 64-hex diff), wrong episode, or removing pin file after write fails --all check
+  const pinAbs = path.join(fx.root, fx.pinRef.path)
+  const pinOrig = fs.readFileSync(pinAbs)
+  const pinObj = JSON.parse(pinOrig.toString('utf8'))
+  const flippedSha = `${pinObj.issuance_sha256[0] === '0' ? '1' : '0'}${pinObj.issuance_sha256.slice(1)}`
+  assert.equal(flippedSha.length, 64)
+  for (const [label, mutate] of [
+    ['tampered-64hex', () => fs.writeFileSync(pinAbs, JSON.stringify({ ...pinObj, issuance_sha256: flippedSha }) + '\n')],
+    ['wrong-episode', () => fs.writeFileSync(pinAbs, JSON.stringify({ ...pinObj, episode: 'ep87' }) + '\n')],
+    ['deleted', () => fs.rmSync(pinAbs)],
+  ]) {
+    mutate()
+    let errOut = ''
+    const errStream = { write: text => { errOut += text } }
+    assert.notEqual(checkStrategy(['--all'], { podcastDir: fx.root, stdout: errStream, stderr: errStream }), 0, `pin ${label} must fail --all`)
+    assert.match(errOut, /這不是核過的那一份 EP86 發行檔/, `pin ${label} message mismatch`)
+    fs.writeFileSync(pinAbs, pinOrig)
+  }
+  out = ''
+  assert.equal(checkStrategy(['--all'], { podcastDir: fx.root, stdout: stream, stderr: stream }), 0, out)
+})
+
+test('JP-130 先簽回顧再補登 EP86 與二次更正：保留原簽署成績並算出更正後成績', async t => {
+  const realDateNow = Date.now
+  Date.now = () => Date.parse('2027-01-08T16:00:00+08:00')
+  t.after(() => { Date.now = realDateNow })
+  const fx = jp130ReviewFixture(t, { withFifthWeek: false })
+  const index = JSON.parse(fs.readFileSync(path.join(fx.root, indexRel), 'utf8'))
+  const origRefs = index.entries.map(e => e.settlement_ref)
+  const opts = fx.buildReview('2027-01-08T14:10:00+08:00', origRefs, {
+    cohorts_closed_positions: 0, cohorts_closed_cash: 0, cohorts_missed_issuance: 4,
+    cohorts_void_calendar: 0, cohorts_void_source: 0, stock_calls: 0,
+    large_hits: 0, hits: 0, ties: 0, misses: 0, win_rate_pct: null,
+    win_rate_basis: 'all_stock_calls_in_denominator_including_ties', summary: 'jp130 pre-correction review',
+  })
+  recordResearchMainlineReview(opts)
+  const fetcher = jp130SimulationFetcher(fx.root)
+  const first = await recordMainlineCorrectionAsync(
+    ['--episode', 'ep86', '--status', 'CLOSED_POSITIONS', '--issuance', path.join(fx.root, fx.issRef.path), '--ruling-file', path.join(fx.root, fx.rulingRef.path), '--write'],
+    fx.root,
+    { now: new Date('2027-01-08T14:30:00+08:00'), fetcher },
+  )
+  assert.equal(first.backfill_kind, '事後補登')
+  const ruling2 = fx.makeRuling('ep86-ruling-2.json', '2027-01-08', 'jp130-review-relay-2')
+  const second = await recordMainlineCorrectionAsync(
+    ['--episode', 'ep86', '--status', 'CLOSED_POSITIONS', '--issuance', path.join(fx.root, fx.issRef.path), '--ruling-file', path.join(fx.root, ruling2.path), '--supersede', '1', '--write'],
+    fx.root,
+    { now: new Date('2027-01-08T15:00:00+08:00'), fetcher },
+  )
+  assert.equal(second.backfill_kind, '事後補登')
+  const checked = checkResearchMainlineStrategyState(fx.root, 'ep86')
+  assert.equal(checked.review_comparisons[0].signed.cohorts_missed_issuance, 4)
+  assert.equal(checked.review_comparisons[0].corrected.cohorts_missed_issuance, 3)
+  assert.equal(checked.review_comparisons[0].corrected.cohorts_closed_positions, 1)
+  assert.equal(checked.review_comparisons[0].corrected.ties, 1)
 })

@@ -4,6 +4,8 @@ import path from 'node:path'
 import { existsOrSymlink, isRegularFileFollow, isValidIsoDate, logLine, logStamp } from './runtime.mjs'
 import { collectPostclose, runOrBlock } from './retry-collect.mjs'
 import { blockRetry, blockRun } from './witness-alert.mjs'
+import { scorecardDataFiles } from '../episode-artifacts.mjs'
+import { isNoTradingWeekEpisode, NO_TRADING_WEEK_COPY } from '../scorecard-window.mjs'
 
 /**
  * @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext
@@ -78,7 +80,7 @@ export async function recheckWedMarketPack(ctx, runner, { isRetry = false } = {}
       ['tools/check-market-pack.mjs', '--pack', `${ctx.activeEpisode}/${packFile}`, '--profile', 'recording'],
       deps,
     )
-    const check = wedRecordingFallbackOk(path.join(ctx.podcastDir, ctx.activeEpisode, packFile), ctx.today)
+    const check = wedRecordingFallbackOk(path.join(ctx.podcastDir, ctx.activeEpisode, packFile), ctx.marketAsOf || ctx.today)
     if (!check.ok) {
       const message = `recording market pack 不是今天的法人 fallback：${check.message}`
       if (isRetry) {
@@ -167,7 +169,7 @@ export async function collectWedMarketPack(ctx) {
     ['tools/check-market-pack.mjs', '--pack', `${ctx.activeEpisode}/recording-market-pack.draft.json`, '--profile', 'recording'],
     deps,
   )
-  const check = wedRecordingFallbackOk(path.join(ctx.podcastDir, ctx.activeEpisode, 'recording-market-pack.draft.json'), ctx.today)
+  const check = wedRecordingFallbackOk(path.join(ctx.podcastDir, ctx.activeEpisode, 'recording-market-pack.draft.json'), ctx.marketAsOf || ctx.today)
   if (!check.ok) {
     await blockRun(ctx, 'market-pack-draft-check', 2, `recording market pack 不是今天的法人 fallback，不升格：${check.message}`, deps)
   }
@@ -203,7 +205,7 @@ export async function wednesdayMarketAndSector(ctx, { marketOnly = false } = {})
     logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP collect/promote sector-board：canonical 已存在，不重抓、不覆寫已交接的 bytes；下面仍重驗`)
   } else {
     const collectArgs = [
-      'tools/collect-sector-board.mjs', '--episode', ctx.activeEpisode, '--baseline', ctx.lastFri, '--end', ctx.today,
+      'tools/collect-sector-board.mjs', '--episode', ctx.activeEpisode, '--baseline', ctx.lastFri, '--end', ctx.marketAsOf || ctx.today,
       ...(marketPackFile === 'recording-market-pack.json' ? ['--market-pack', `${ctx.activeEpisode}/${marketPackFile}`] : []),
     ]
     await runOrBlock(ctx, 'sector-board-collect', '族群榜收集失敗', collectArgs, deps)
@@ -230,14 +232,21 @@ export async function wednesdayMarketAndSector(ctx, { marketOnly = false } = {})
 export async function wednesdayScorecard(ctx) {
   const deps = independentDeps()
   const epDir = path.join(ctx.podcastDir, ctx.activeEpisode)
-  let scorecardJson = ''
-  try {
-    const matches = fs.readdirSync(epDir)
-      .filter((name) => /^weekly-scorecard-.*-data\.json$/u.test(name))
-      .sort()
-    scorecardJson = matches[0] ?? ''
-  } catch {
-    scorecardJson = ''
+  const scorecardJson = scorecardDataFiles(epDir)[0]?.name ?? ''
+  if (!scorecardJson && isNoTradingWeekEpisode(ctx.podcastDir, ctx.activeEpisode)) {
+    logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP weekly-scorecard：${ctx.activeEpisode} ${NO_TRADING_WEEK_COPY}`)
+    return
+  }
+  if (!scorecardJson && isNoTradingWeekEpisode(ctx.podcastDir, ctx.activeEpisode, { allowWindowFallback: true })) {
+    await runOrBlock(
+      ctx,
+      'weekly-scorecard-no-trading-receipt',
+      '每週對帳單無交易週收據補寫失敗',
+      ['tools/run-weekly-scorecard.mjs', '--episode', ctx.activeEpisode, '--prepare'],
+      deps,
+    )
+    logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP weekly-scorecard verify：${ctx.activeEpisode} ${NO_TRADING_WEEK_COPY}（已補寫無交易週收據）`)
+    return
   }
   if (scorecardJson) {
     logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP collect-weekly-scorecard：已有 ${scorecardJson}，只重驗不重建`)
@@ -249,6 +258,11 @@ export async function wednesdayScorecard(ctx) {
       ['tools/collect-weekly-scorecard.mjs', '--episode', ctx.activeEpisode],
       deps,
     )
+    const afterMatches = scorecardDataFiles(epDir)
+    if (!afterMatches.length && isNoTradingWeekEpisode(ctx.podcastDir, ctx.activeEpisode, { allowWindowFallback: true })) {
+      logLine(ctx, `${logStamp(new Date(), ctx.env)} SKIP weekly-scorecard verify：${ctx.activeEpisode} ${NO_TRADING_WEEK_COPY}`)
+      return
+    }
   }
   await runOrBlock(
     ctx,

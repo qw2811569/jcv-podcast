@@ -131,6 +131,12 @@ function createCase(name, {
     path.join(isolatedTools, 'lib', 'production-receipt.mjs'),
     readFileSync(path.join(toolsDir, 'lib', 'production-receipt.mjs'), 'utf8'),
   )
+  for (const name of ['sha256.mjs', 'calendar-date.mjs', 'episode-artifacts.mjs', 'market-closure.mjs', 'emergency-closures.mjs', 'emergency-closures.json', 'scorecard-window.mjs']) {
+    writeFileSync(
+      path.join(isolatedTools, 'lib', name),
+      readFileSync(path.join(toolsDir, 'lib', name), 'utf8'),
+    )
+  }
   writeFileSync(
     path.join(isolatedTools, 'episode-types.json'),
     readFileSync(path.join(toolsDir, 'episode-types.json'), 'utf8'),

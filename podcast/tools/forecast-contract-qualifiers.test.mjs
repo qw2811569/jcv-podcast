@@ -54,6 +54,8 @@ function makeFixture() {
     'postclose-step-result.mjs',
     'input-tolerance.mjs',
     'market-closure.mjs',
+    'emergency-closures.mjs',
+    'emergency-closures.json',
     'forecast-role-stock-codes.mjs',
     'forecast-role-rendered-text.mjs',
     'card-font-integrity.mjs',

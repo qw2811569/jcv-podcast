@@ -487,12 +487,25 @@ test('JP-59 EP82 新凍結明記日曆版本並依休市表截止 12/24', t => {
   const snapshot = read(f.snapshot)
   assert.equal(snapshot.window.end, '2026-12-24')
   assert.equal(snapshot.recording_close_window.end, '2026-12-24')
-  assert.equal(snapshot.window_calendar_version, 'market-closure-v2')
+  assert.equal(snapshot.window_calendar_version, 'market-closure-v3')
   const verified = f.run('verify', ['--source', 'owner-ruled-card'])
   assert.equal(verified.status, 0, verified.stderr)
   snapshot.window.end = '2026-12-25'
   fs.writeFileSync(f.snapshot, JSON.stringify(snapshot))
   assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+})
+
+test('emergency-closures v3 升級後，已發行的 market-closure-v2 快照仍可重驗', t => {
+  const f = ep82Contract(t)
+  const snapshot = read(f.snapshot)
+  snapshot.window_calendar_version = 'market-closure-v2'
+  const encode = value => JSON.stringify(value, null, 2) + '\n'
+  fs.writeFileSync(f.snapshot, encode(snapshot))
+  const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+  history.owner_ruled_cards[0].snapshot_sha256 = sha(encode(snapshot))
+  f.json('tools/biaotai-history.json', history)
+  const verified = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.equal(verified.status, 0, verified.stderr)
 })
 
 test('JP-59 同集 R075 與主線發行各自驗證，舊週仍檢查 hybrid', t => {

@@ -37,6 +37,7 @@ import { appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.
 import { appendSpoolEntry, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, hasIndependentMainline, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { isNoTradingWeekReceipt, nominalTuesdayFor, readWeeklyScorecardDelivery } from './lib/scorecard-window.mjs'
 import { rule } from './lib/shared-rules.mjs'
 const SECTOR_BOARD_SCHEMA = rule('versions.sector_board')
 const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
@@ -900,7 +901,17 @@ function displayCommand(command) {
   return [file, ...command.args].map(shellWord).join(' ')
 }
 
+function isNoTradingWeekScorecard(podcastDir, episodeArg, contract) {
+  if (contract?.slotType !== 'wed') return false
+  const airDate = contract?.registry?.air_date
+  return isNoTradingWeekReceipt(
+    readWeeklyScorecardDelivery(path.join(podcastDir, episodeArg)),
+    { episode: episodeArg, nominalTuesday: airDate ? nominalTuesdayFor(airDate) : null },
+  )
+}
+
 export function weeklyScorecardNeedsRender(podcastDir, episodeArg, contract) {
+  if (isNoTradingWeekScorecard(podcastDir, episodeArg, contract)) return false
   const episode = parseEpisodeArg(episodeArg)
   const episodeDir = path.join(podcastDir, `ep${episode}`)
   if (!fs.existsSync(episodeDir)) return true
@@ -940,15 +951,18 @@ export function weeklyScorecardNeedsRender(podcastDir, episodeArg, contract) {
 
 const RUN_LANES = new Set(['recording', 'release', 'all'])
 
-function selectedProducerArtifacts(contract, lane) {
+function selectedProducerArtifacts(contract, lane, { skipWeeklyScorecard = false } = {}) {
   if (!RUN_LANES.has(lane)) throw new Error(`--lane 只能是 recording、release 或 all，收到 ${lane}`)
-  return lane === 'all'
+  const base = lane === 'all'
     ? contract.type.producer_artifacts
     : contract.type.producer_artifacts.filter((artifact) => artifact.lane === lane)
+  return skipWeeklyScorecard ? base.filter((artifact) => artifact.id !== 'weeklyScorecard') : base
 }
 
-function laneDataStatus(contract, state, failures, lane) {
-  const artifacts = contract.type.producer_artifacts.filter((artifact) => artifact.lane === lane)
+function laneDataStatus(contract, state, failures, lane, { skipWeeklyScorecard = false } = {}) {
+  const artifacts = contract.type.producer_artifacts.filter(
+    (artifact) => artifact.lane === lane && !(skipWeeklyScorecard && artifact.id === 'weeklyScorecard'),
+  )
   if (artifacts.every((artifact) => state[artifact.id] === 'canonical')) return 'READY'
   if (failures.some((failure) => failure.lane === lane)) return 'BLOCKED'
   return 'INCOMPLETE'
@@ -1041,7 +1055,8 @@ export function runSlotShell(options) {
     // 僅此處補跑重驗接受逐字相同樣板，交付與圖卡 gate 仍只收已填日期檔名。
     assertManifestMatchesContract(manifest, contract, { allowUnresolvedTemplate: true })
   }
-  const selectedArtifacts = selectedProducerArtifacts(contract, lane)
+  const skipWeeklyScorecard = isNoTradingWeekScorecard(podcastDir, episodeArg, contract)
+  const selectedArtifacts = selectedProducerArtifacts(contract, lane, { skipWeeklyScorecard })
   const requiredArtifactIds = selectedArtifacts.map((artifact) => artifact.id)
   const artifactLaneById = Object.fromEntries(
     contract.type.producer_artifacts.map((artifact) => [artifact.id, artifact.lane]),
@@ -1072,8 +1087,8 @@ export function runSlotShell(options) {
       gateResults,
       failures,
       requiredArtifactIds,
-      recording_data_status: laneDataStatus(contract, state, failures, 'recording'),
-      release_data_status: laneDataStatus(contract, state, failures, 'release'),
+      recording_data_status: laneDataStatus(contract, state, failures, 'recording', { skipWeeklyScorecard }),
+      release_data_status: laneDataStatus(contract, state, failures, 'release', { skipWeeklyScorecard }),
       manifestCreated: false,
       manifestPlan,
     }
@@ -1241,7 +1256,7 @@ export function runSlotShell(options) {
         })
       }
     }
-    return {
+    const nextState = {
       ...state,
       ...readArtifactState(podcastDir, episodeArg, gateResults, {
         week: options?.week,
@@ -1249,6 +1264,19 @@ export function runSlotShell(options) {
         baseline: options?.baseline,
       }),
     }
+    if (step === 'collect-weekly-scorecard' && nextState.weeklyScorecard === 'absent') {
+      const umbrellaGate = GATE_BY_STEP[step]
+      gateResults[umbrellaGate] = 'fail'
+      failures.push({
+        step,
+        lane: artifactLaneById[ARTIFACT_ID_BY_STEP[step]],
+        gate: 'weekly-scorecard-missing-artifact',
+        command: 'collect-weekly-scorecard.mjs',
+        exitCode: 0,
+        error: `${episodeArg} collect-weekly-scorecard 結束但未產出 canonical/draft 檔案（若為無交易週，須先由 run-weekly-scorecard.mjs --prepare 寫入 NO_TRADING_WEEK 收據）`,
+      })
+    }
+    return nextState
   }
 
   // registration 是 release gate。就算它紅，也只讓 biaotai 那條線停下；
@@ -1277,8 +1305,8 @@ export function runSlotShell(options) {
     mainlineErrors,
     requiredArtifactIds,
     allDataReady,
-    recording_data_status: laneDataStatus(contract, state, failures, 'recording'),
-    release_data_status: laneDataStatus(contract, state, failures, 'release'),
+    recording_data_status: laneDataStatus(contract, state, failures, 'recording', { skipWeeklyScorecard }),
+    release_data_status: laneDataStatus(contract, state, failures, 'release', { skipWeeklyScorecard }),
     manifestCreated,
     manifestPlan,
   }

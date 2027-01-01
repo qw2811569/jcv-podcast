@@ -287,7 +287,7 @@ export function isWeekendCacheKey(cacheKey) {
 
 /** 官方 GET。回傳 { json, fromCache }；forceRefresh 仍會把新版寫回 cache 並凍結 raw。 */
 // `now` 只影響「這個 key 是不是今天」的判斷，預設真實時間；測試注入固定日期，免得週末跑測試變成另一條規則。
-export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, forceRefresh = false, now = new Date(), logNoDataStat = true } = {}) {
+export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, forceRefresh = false, now = new Date(), logNoDataStat = true, recordPostcloseFailure = true } = {}) {
   fs.mkdirSync(HTTP_CACHE, { recursive: true })
   const cached = path.join(HTTP_CACHE, `${cacheKey}.json`)
   if (!forceRefresh && fs.existsSync(cached)) {
@@ -367,7 +367,7 @@ export async function fetchOfficial(url, cacheKey, { maxAgeMs = 6 * 3600_000, fo
   }
   if (!fetched) {
     const kind = postcloseTransportKind(lastError)
-    if (process.env.JCV_POSTCLOSE_ATTEMPT && kind) {
+    if (recordPostcloseFailure && process.env.JCV_POSTCLOSE_ATTEMPT && kind) {
       recordPostcloseStepResult({ failures: [{ emitter: 'POSTCLOSE_FAILURE', code: kind }] })
       console.error(`POSTCLOSE_FAILURE ${kind}`)
     }

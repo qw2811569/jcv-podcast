@@ -113,12 +113,28 @@ export function writePrecloseReceipt(ctx, { collectRc, checkRc, disposition }) {
   }
 }
 
+export const DEFAULT_DESKTOP_ALERT_MESSAGE = '盤後流程需要檢查，請看本輪執行紀錄'
+export const EMERGENCY_CLOSURE_HINT = '；今天可能臨時停市，確認公告後登記 lib/emergency-closures.json'
+
+/** @param {boolean} [bothMarketsNoData] */
+export function desktopAlertMessage(bothMarketsNoData = false) {
+  return `${DEFAULT_DESKTOP_ALERT_MESSAGE}${bothMarketsNoData ? EMERGENCY_CLOSURE_HINT : ''}`
+}
+
+/**
+ * @param {PostCloseContext} ctx
+ * @param {string} phase
+ */
+function shouldAppendEmergencyClosureHint(ctx, phase) {
+  return Boolean(ctx.bothMarketsNoData && (phase === 'market-pack-collect' || phase === 'editorial-intake-postclose-collect'))
+}
+
 /**
  * @param {PostCloseContext} ctx
  * @param {string} message
  * @param {string} [desktopMessage]
  */
-export async function emitAlert(ctx, message, desktopMessage = '盤後流程需要檢查，請看本輪執行紀錄') {
+export async function emitAlert(ctx, message, desktopMessage = DEFAULT_DESKTOP_ALERT_MESSAGE) {
   logLine(ctx, `${logStamp(new Date(), ctx.env)} ALERT ${message}`)
   if (ctx.env.PODCAST_DISABLE_DESKTOP_ALERT !== '1') {
     await runQuiet('/usr/bin/logger', ['-t', 'jiucai-podcast-postclose', message], { ctx, env: ctx.env }).catch((error) => { if (error instanceof PostCloseExit) throw error })
@@ -197,12 +213,18 @@ export async function missingAlert(ctx, phase, kind, extraStockIds = '') {
   ) {
     body = `${body}、${ctx.activeEpisode}/cowork/brief.research.json`
   }
+  const baseBody = body
+  if (shouldAppendEmergencyClosureHint(ctx, phase)) {
+    body = `${body}${EMERGENCY_CLOSURE_HINT}`
+  }
   ctx.missingBody = body
   logLine(ctx, `POSTCLOSE_MISSING ${body}`)
   if (ctx.env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return
+  const alertArgs = ['tools/send-ops-alert.mjs', '--postclose-missing', body]
+  if (body !== baseBody) alertArgs.push('--dedup-body', baseBody)
   const res = await runQuiet(
     ctx.targetNodeBin,
-    ['tools/send-ops-alert.mjs', '--postclose-missing', body],
+    alertArgs,
     { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: false },
   )
   if (res.stderr) logLine(ctx, res.stderr.replace(/\n$/u, ''))
@@ -291,7 +313,7 @@ export async function blockRun(ctx, phase, exitCode, message, {
   await missingAlert(ctx, phase, kind)
   if (ctx.missingBody) finalMessage = `${finalMessage}；${ctx.missingBody}`
   writeWitness(ctx, { status, phase, exitCode, message: finalMessage, alert: true })
-  await emitAlert(ctx, finalMessage)
+  await emitAlert(ctx, finalMessage, desktopAlertMessage(shouldAppendEmergencyClosureHint(ctx, phase)))
   throw new PostCloseExit(exitCode)
 }
 
@@ -307,7 +329,7 @@ export async function blockRetry(ctx, phase, exitCode, message) {
     `${logStamp(new Date(), ctx.env)} RETRY_BLOCKED episode=${ctx.activeEpisode} mode=${ctx.rawFirstMode} phase=${phase} exit=${exitCode} witness_preserved=true ${message}`,
   )
   await missingAlert(ctx, phase, `EXIT_${exitCode}`)
-  await emitAlert(ctx, message)
+  await emitAlert(ctx, message, desktopAlertMessage(shouldAppendEmergencyClosureHint(ctx, phase)))
   throw new PostCloseExit(exitCode)
 }
 

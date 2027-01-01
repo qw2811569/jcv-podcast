@@ -646,7 +646,7 @@ test('collect-market-pack：BFI82U／TPEx insti／FMTQIK／highlight／dailyQuot
     fs.mkdirSync(dataDir, { recursive: true })
     fs.mkdirSync(cacheDir, { recursive: true })
     fs.copyFileSync(path.join(TOOLS, 'collect-market-pack.mjs'), path.join(toolsDir, 'collect-market-pack.mjs'))
-    for (const name of fs.readdirSync(path.join(TOOLS, 'lib')).filter((x) => x.endsWith('.mjs') && !x.endsWith('.test.mjs'))) {
+    for (const name of fs.readdirSync(path.join(TOOLS, 'lib')).filter((x) => /\.(?:mjs|json)$/u.test(x) && !x.endsWith('.test.mjs'))) {
       fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
     }
     fs.copyFileSync(path.join(podcastDir, 'data/ordinary-share-rule.json'), path.join(dataDir, 'ordinary-share-rule.json'))

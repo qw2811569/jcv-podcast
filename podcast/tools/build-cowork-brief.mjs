@@ -10,6 +10,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { industryMapEnabled, resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
+import { isNoTradingWeekReceipt, NO_TRADING_WEEK_COPY, nominalTuesdayFor, readWeeklyScorecardDelivery } from './lib/scorecard-window.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { readContained, validatePacket } from './lib/shared-research.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
@@ -437,7 +438,7 @@ function exactlyOne(values, label) {
   return values[0]
 }
 
-function resolveWeeklyScorecard(podcastDir, episodeArg) {
+function resolveWeeklyScorecard(podcastDir, episodeArg, airDate = null) {
   const directory = path.join(path.resolve(podcastDir), episodeArg)
   let names
   try {
@@ -448,7 +449,16 @@ function resolveWeeklyScorecard(podcastDir, episodeArg) {
   const matches = names
     .filter((name) => /^weekly-scorecard-\d{4}-\d{2}-\d{2}-data\.json$/.test(name))
     .sort()
-  return `${episodeArg}/${exactlyOne(matches, 'weekly_scorecard canonical data')}`
+  if (matches.length === 0) {
+    const receipt = readWeeklyScorecardDelivery(directory)
+    if (isNoTradingWeekReceipt(receipt, {
+      episode: episodeArg,
+      nominalTuesday: airDate ? nominalTuesdayFor(airDate) : null,
+    })) {
+      return { path: `${episodeArg}/weekly-scorecard-delivery.json`, noTradingWeek: true }
+    }
+  }
+  return { path: `${episodeArg}/${exactlyOne(matches, 'weekly_scorecard canonical data')}`, noTradingWeek: false }
 }
 
 export const W04_Q4_RECHECK_DUE = '2026-09-29(Tue)'
@@ -1693,12 +1703,13 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
   const episodeArg = contract.episodeArg
   if (contract.slotType === 'wed') {
     const industry = resolveIndustryInputs(podcastDir, episodeArg, contract.registry.air_date, makeReceipt)
+    const weeklyScorecard = resolveWeeklyScorecard(podcastDir, episodeArg, contract.registry.air_date)
     return {
       pathPairs: [
         ...(marketProjection?.status === 'READY'
           ? marketProjection.sources.map(source => [source.role, source.path])
           : [['market_pack', `${episodeArg}/market-pack.json`], ['sector_board', `${episodeArg}/sector-board.json`]]),
-        ['weekly_scorecard', resolveWeeklyScorecard(podcastDir, episodeArg)],
+        ['weekly_scorecard', weeklyScorecard.path],
         ['tracking_universe_snapshot', resolveTrackingUniverseSnapshot(podcastDir, trackingUniverseAuthority)],
         ...(hasCourseTransferUpdate(contract) ? [['course_transfer_update', COURSE_TRANSFER_UPDATE_PATH]] : []),
       ],
@@ -1714,6 +1725,7 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
         ...industryRelayReceipts(podcastDir, contract, makeReceipt),
       ],
       industry,
+      noTradingScorecard: weeklyScorecard.noTradingWeek,
     }
   }
   if (contract.slotType === 'fri' && partialResearch) {
@@ -2047,6 +2059,7 @@ export function makeBriefPayload(
   flowEstimateWarnings = [],
   holdingsPending = false,
   researchDocumentsGapOnly = false,
+  noTradingScorecard = false,
 ) {
   const episodeArg = contract.episodeArg
   const partialGaps = PARTIAL_RESEARCH_GAPS ?? []
@@ -2126,6 +2139,7 @@ export function makeBriefPayload(
       source_policy: uniqueInOrder([
         ...(witnessSummary?.status === 'PARTIAL_RESEARCH_ONLY' ? partialResearchGuardrails(witnessSummary, partialGaps) : []),
         ...(researchDocumentsGapOnly ? [RESEARCH_DOCUMENTS_GAP_ONLY_POLICY] : []),
+        ...(noTradingScorecard ? [`${NO_TRADING_WEEK_COPY}；weekly_scorecard 改綁當集 weekly-scorecard-delivery.json（status=NO_TRADING_WEEK），不得補造全 0 對帳單。`] : []),
         '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
@@ -2442,6 +2456,7 @@ export function buildCoworkBrief({
     intake?.flowEstimateWarnings ?? [],
     holdingsDeferred,
     researchDocumentsGapOnly,
+    Boolean(slotInputs.noTradingScorecard),
   )
 }
 

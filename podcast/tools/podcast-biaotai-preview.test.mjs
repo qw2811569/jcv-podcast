@@ -30,7 +30,7 @@ const tempRoot = (t) => {
   return root
 }
 
-test('上週五休市就往前一天找基期；成功即停，成功後才標完成', (t) => {
+test('上週五休市就直接用休市表算基期，只呼叫一次；成功後才標完成', (t) => {
   const root = tempRoot(t)
   const calls = []
   const spawn = (_cmd, args) => {
@@ -42,11 +42,35 @@ test('上週五休市就往前一天找基期；成功即停，成功後才標�
   const result = runBiaotaiPreview(root, { episodeArg: 'ep60', slotType: 'fri', airDate: '2026-10-02' }, { spawn })
   assert.equal(result.status, 'PREVIEW_WRITTEN')
   assert.ok(readCompletePreview(root, 'ep60'), '成功要留完成標記')
-  assert.deepEqual(calls, ['2026-09-25', '2026-09-24'])
+  assert.deepEqual(calls, ['2026-09-24'])
   assert.equal(result.price_start, '2026-09-24')
 })
 
-test('資料還沒齊：三個基期都失敗回 PREVIEW_NOT_READY，帶最後一行原因；失敗的 generation 都清掉', (t) => {
+test('JP-128 P4：2027-02-12 基期直接用 2027-02-01，只試一次；一般週五第一次失敗就等下一輪', (t) => {
+  const root = tempRoot(t)
+  const febCalls = []
+  const febResult = runBiaotaiPreview(root, { episodeArg: 'ep98', slotType: 'fri', airDate: '2027-02-12' }, {
+    spawn: (_cmd, args) => {
+      febCalls.push(args[args.indexOf('--price-start') + 1])
+      writeOutputs(args)
+      return { status: 0, stdout: '', stderr: '' }
+    },
+  })
+  assert.equal(febResult.status, 'PREVIEW_WRITTEN')
+  assert.deepEqual(febCalls, ['2027-02-01'])
+
+  const normalCalls = []
+  const normalResult = runBiaotaiPreview(root, { episodeArg: 'ep80', slotType: 'fri', airDate: '2026-12-18' }, {
+    spawn: (_cmd, args) => {
+      normalCalls.push(args[args.indexOf('--price-start') + 1])
+      return { status: 2, stdout: '', stderr: 'ABORT: 資料還沒齊' }
+    },
+  })
+  assert.equal(normalResult.status, 'PREVIEW_NOT_READY')
+  assert.deepEqual(normalCalls, ['2026-12-11'])
+})
+
+test('資料還沒齊：基期失敗立即回 PREVIEW_NOT_READY，帶最後一行原因；失敗的 generation 都清掉', (t) => {
   const root = tempRoot(t)
   const spawn = () => ({ status: 2, stdout: '', stderr: 'ABORT: 2026-10-02(Fri) 法人資料未完整涵蓋上市與上櫃' })
   const result = runBiaotaiPreview(root, { episodeArg: 'ep60', slotType: 'fri', airDate: '2026-10-02' }, { spawn })
@@ -60,14 +84,13 @@ test('不寫正式歷史：一定帶 --no-history-write 與 --no-policy-ledger-w
   const seen = []
   const spawn = (_cmd, args) => { seen.push(args); return { status: 2 } }
   runBiaotaiPreview(root, { episodeArg: 'ep61', slotType: 'fri', airDate: '2026-10-09' }, { spawn })
-  assert.equal(seen.length, 3)
+  assert.equal(seen.length, 1)
   for (const args of seen) {
     assert.ok(args.includes('--no-history-write'))
     assert.ok(args.includes('--no-policy-ledger-write'))
     assert.match(args[args.indexOf('--output-dir') + 1], new RegExp(`^${root}/ep61/biaotai-preview/generations/g\\d{13}-\\d+-[0-9a-f]{8}$`, 'u'))
     assert.equal(args[args.indexOf('--week-start') + 1], '2026-10-05')
   }
-  assert.equal(new Set(seen.map((args) => args[args.indexOf('--output-dir') + 1])).size, 3, '三次嘗試三個不同目錄')
   assert.equal(runBiaotaiPreview(root, { episodeArg: 'ep61', slotType: 'wed', airDate: '2026-10-07' }, { spawn }).status, 'NOT_FRIDAY')
 })
 

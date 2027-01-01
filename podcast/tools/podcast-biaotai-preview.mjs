@@ -9,6 +9,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { addCalendarDays } from './lib/calendar-date.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { fileURLToPath } from 'node:url'
 
@@ -20,11 +21,6 @@ const PODCAST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const SELECTION_POLICY = 'data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json'
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null } }
 const taipeiDate = (now) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(now)
-const shift = (iso, days) => {
-  const d = new Date(`${iso}T12:00:00+08:00`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
-}
 
 export const previewDir = (podcastDir, episodeArg) => path.join(podcastDir, episodeArg, 'biaotai-preview')
 
@@ -35,34 +31,34 @@ export function fridayTarget(podcastDir, now) {
   return hit ? { episodeArg: hit[0], slotType: 'fri', airDate: today } : null
 }
 
-// 週報酬基期＝上週最後交易日：先試上週五，遇休市（例 2026-09-25 中秋）往前一天再試。
+// 週報酬基期＝上週最後交易日：用休市表直接算出來，只試那一天；失敗就等下一輪，不猜更早一天。
 // 每次嘗試寫自己的 generation：失敗只丟掉自己那份，上一份完整版與它的標記都不動（Codex R11 H2）。
 export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}) {
   if (target.slotType !== 'fri') return { status: 'NOT_FRIDAY' }
-  let last = null
   const closure = confirmedDualMarketClosure(target.airDate)
-  for (const back of [7, 8, 9]) {
-    const generation = newPreviewGeneration(podcastDir, target.episodeArg)
-    let published = false
-    try {
-      const run = spawn('python3', [path.join(podcastDir, 'tools/scan_biaotai.py'),
-        '--episode', target.episodeArg, '--week-start', shift(target.airDate, -4), '--week-end', target.airDate,
-        '--price-start', shift(target.airDate, -back),
-        '--selection-policy', path.join(podcastDir, SELECTION_POLICY),
-        '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write',
-        // 播出日本身休市（例 2026-10-09 國慶補假）：照 run-slot 傳已驗的最後交易日，時段日期仍是週五。
-        ...(closure ? ['--verified-closure-last-session', closure.last_complete_session] : [])],
-      // launchd／systemd 的 PATH 可能沒有 node；scanner 驗 R075 owner-ruled-card 要用啟動本程式的同一支 Node（比照 run-slot）。
-      { cwd: podcastDir, encoding: 'utf8', timeout: 15 * 60_000, env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
-      last = run
-      if (run.status === 0) {
-        published = publishPreviewGeneration(podcastDir, target.episodeArg, generation.id)
-        if (!published) return { status: 'PREVIEW_NOT_READY', reason: 'scanner 回成功但早版 JSON／markdown 不齊，不發布' }
-        return { status: 'PREVIEW_WRITTEN', price_start: shift(target.airDate, -back), dir: path.relative(podcastDir, generation.dir) }
-      }
-    } finally {
-      if (!published) discardPreviewGeneration(podcastDir, target.episodeArg, generation.id)
+  const scheduledBaseline = addCalendarDays(target.airDate, -7)
+  const priceStart = confirmedDualMarketClosure(scheduledBaseline)?.last_complete_session ?? scheduledBaseline
+  const generation = newPreviewGeneration(podcastDir, target.episodeArg)
+  let published = false
+  let last = null
+  try {
+    const run = spawn('python3', [path.join(podcastDir, 'tools/scan_biaotai.py'),
+      '--episode', target.episodeArg, '--week-start', addCalendarDays(target.airDate, -4), '--week-end', target.airDate,
+      '--price-start', priceStart,
+      '--selection-policy', path.join(podcastDir, SELECTION_POLICY),
+      '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write',
+      // 播出日本身休市（例 2026-10-09 國慶補假）：照 run-slot 傳已驗的最後交易日，時段日期仍是週五。
+      ...(closure ? ['--verified-closure-last-session', closure.last_complete_session] : [])],
+    // launchd／systemd 的 PATH 可能沒有 node；scanner 驗 R075 owner-ruled-card 要用啟動本程式的同一支 Node（比照 run-slot）。
+    { cwd: podcastDir, encoding: 'utf8', timeout: 15 * 60_000, env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
+    last = run
+    if (run.status === 0) {
+      published = publishPreviewGeneration(podcastDir, target.episodeArg, generation.id)
+      if (!published) return { status: 'PREVIEW_NOT_READY', reason: 'scanner 回成功但早版 JSON／markdown 不齊，不發布' }
+      return { status: 'PREVIEW_WRITTEN', price_start: priceStart, dir: path.relative(podcastDir, generation.dir) }
     }
+  } finally {
+    if (!published) discardPreviewGeneration(podcastDir, target.episodeArg, generation.id)
   }
   const tail = String(last?.stdout ?? '').concat(String(last?.stderr ?? '')).trim().split('\n').slice(-1)[0] ?? ''
   return { status: 'PREVIEW_NOT_READY', reason: tail.slice(0, 200) }

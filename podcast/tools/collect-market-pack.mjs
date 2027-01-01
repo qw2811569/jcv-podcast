@@ -32,6 +32,7 @@ import {
   freezeRaw,
   colIndex,
   num,
+  rocSlash,
   rocToIso,
   ymd,
   isTpexNotPublishedResponse,
@@ -321,6 +322,7 @@ const vwapLegWitness = ({
   return { witness, raw_sha256: freezeRaw(witness) }
 }
 
+let bothMarketsNoData = false
 async function collectTwse(iso) {
   const { json, raw_sha256: miRawSha256 } = await fetchSessionOfficial(
     `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${ymd(iso)}&type=ALL&response=json`,
@@ -333,6 +335,20 @@ async function collectTwse(iso) {
     if (iso === postcloseDate && isTwseNotPublishedResponse(json, iso)) {
       pairingFailure = `TWSE_NOT_PUBLISHED ${iso}`
       errors.push(`${iso} TWSE MI_INDEX 尚未發布`)
+      try {
+        const roc = rocSlash(iso)
+        const { json: hl } = await fetchSessionOfficial(
+          `https://www.tpex.org.tw/www/zh-tw/afterTrading/highlight?date=${roc}&response=json`,
+          `tpex_hl_${ymd(iso)}`,
+          iso,
+          { logNoDataStat: false, recordPostcloseFailure: false },
+        )
+        if (!hl?.tables?.[0]?.data?.length && isTpexNotPublishedResponse(hl, iso)) {
+          bothMarketsNoData = true
+        }
+      } catch {
+        // 偵測上櫃回應失敗時不推定雙市場無資料
+      }
       return null
     }
     console.error(`[collect-market-pack] ${iso} TWSE MI_INDEX 未認得（stat=${JSON.stringify(json?.stat ?? null)} date=${JSON.stringify(json?.date ?? null)}）`)
@@ -831,12 +847,20 @@ if (recording && rows.length) {
 if (errors.length) {
   // 交給 trigger 依本輪日期分類。混合錯誤不可被其他「尚未發布」字樣蓋掉。
   if (errors.length > 1 && transportFailures !== errors.length) {
-    recordPostcloseStepResult({ failures: [{ emitter: 'MARKET_PACK_FAILURE', code: 'MULTIPLE' }] })
+    recordPostcloseStepResult({
+      failures: [{ emitter: 'MARKET_PACK_FAILURE', code: 'MULTIPLE' }],
+      ...(bothMarketsNoData ? { both_markets_no_data: true } : {}),
+    })
     console.error('MARKET_PACK_FAILURE MULTIPLE')
   } else if (pairingFailure) {
     const [code, date] = pairingFailure.split(' ')
-    recordPostcloseStepResult({ failures: [{ emitter: 'MARKET_PACK_FAILURE', code, ...(date ? { date } : {}) }] })
+    recordPostcloseStepResult({
+      failures: [{ emitter: 'MARKET_PACK_FAILURE', code, ...(date ? { date } : {}) }],
+      ...(bothMarketsNoData ? { both_markets_no_data: true } : {}),
+    })
     console.error(`MARKET_PACK_FAILURE ${pairingFailure}`)
+  } else if (bothMarketsNoData) {
+    recordPostcloseStepResult({ both_markets_no_data: true })
   }
   console.error(`❌ 收集未完成（${errors.length} 項）：`)
   for (const e of errors) console.error(`   ${e}`)

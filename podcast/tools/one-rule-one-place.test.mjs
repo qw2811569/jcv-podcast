@@ -705,7 +705,6 @@ const PINNED_DATE_ARITHMETIC_ALLOWLIST = Object.freeze({
   'podcast/tools/lib/review-projection.mjs': { reason: '未合併：閉包操作 today (taipeiDate)，非 ISO 字串簽章', counts: { setDate: 1 } },
   'podcast/tools/lib/strategy-evaluation-loop.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位＋迴圈', counts: { setDate: 2 } },
   'podcast/tools/lib/wednesday-market-projection.mjs': { reason: '未合併：L179 依賴非法日期進位不丟錯', counts: { setDate: 1 } },
-  'podcast/tools/podcast-biaotai-preview.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/podcast-recording-preflight.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/prepare-friday-release.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/prepare-research-mainline-calendar.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位', counts: { setDate: 1 } },

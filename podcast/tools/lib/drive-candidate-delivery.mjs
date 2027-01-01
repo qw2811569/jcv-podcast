@@ -7,6 +7,8 @@ import { withProductionLock } from './production-lock.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
 import { diagnoseDriveCandidate } from './drive-candidate-diagnostics.mjs'
 import { emitRoundSkipAlert } from './input-tolerance.mjs'
+import { isValidIsoDate } from './calendar-date.mjs'
+const taipeiToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(now)
 
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
 const fail = reason => { throw Error('CANDIDATE_'+reason) }
@@ -37,7 +39,7 @@ function durable(file, value) {
 // The caller pins the host/execution root. This module never authenticates or
 // transfers between hosts; tests inject only external identity and diagnostics.
 export async function deliverDriveCandidate({ receipt, receiptPath, selection, episode, revision,
-  podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate, notify = null }) {
+  podcastDir, candidateRoot, readIdentity, today = null, save = async () => {}, diagnose = diagnoseDriveCandidate, notify = null }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
   const selected = selection?.revisions?.filter(r => r.revision === revision)
@@ -78,6 +80,28 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   if (!originals.has(names[0]) || !originals.has(names[1])) fail('READABLE_PAIR_REQUIRED')
   const signature = sha(JSON.stringify([episode, revision, sources]))
   const identity = await readIdentity()
+  const recordingState = classifyRecordingState({ ...identity, episode })
+  if (recordingState.state === 'PUBLISHED') {
+    const entry = identity?.entry, effectiveToday = today ?? taipeiToday(), statePath = safe(path.join(target, 'delivery-state.json'))
+    if (identity?.episode !== episode || !isValidIsoDate(effectiveToday) || entry?.air_date !== effectiveToday
+      || entry?.episode !== Number(episode.slice(2)) || !fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
+    const replayed = await withProductionLock(root, async () => {
+      if (!isDeepStrictEqual(await readIdentity(), identity)) fail('IDENTITY_OR_RECORDING_CHANGED')
+      if (!bytes(receiptPath).equals(receiptRaw)) fail('RECEIPT_DRIFT')
+      for (const row of receipt.files) if (!bytes(row.path).equals(originals.get(row.name))) fail('SOURCE_DRIFT')
+      if (!fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
+      const prior = JSON.parse(bytes(statePath).toString('utf8'))
+      if (prior?.notion || fs.existsSync(safe(path.join(candidateRoot, episode, 'notion-delivery-state.json')))) fail('LEGACY_NOTION_STATE_PRESENT')
+      if (prior?.status !== 'DELIVERED' || prior.episode !== episode || prior.revision !== revision
+        || prior.signature !== signature || Boolean(prior.complete) !== (originals.size === 3 && receipt.complete === true)) fail('ACK_SOURCE_MISMATCH')
+      for (const [name, raw] of originals) {
+        const file = safe(path.join(target, name))
+        if (!fs.existsSync(file) || !bytes(file).equals(raw)) fail('CANDIDATE_BYTES_DRIFT')
+      }
+      return { ...prior, status: 'PUBLISHED_ALREADY_DELIVERED' }
+    })
+    return replayed.busy ? { status: 'BUSY' } : replayed.value
+  }
   const verifyIdentity = current => {
     if (current?.episode !== episode || classifyRecordingState({ ...current, episode }).state !== 'NOT_RECORDED'
       || !isDeepStrictEqual(current, identity)) fail('IDENTITY_OR_RECORDING_CHANGED')

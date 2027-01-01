@@ -35,15 +35,17 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, env = process.env, now = new Date(), transport = null, lockRun = spawnSync, once = false }) {
+export async function sendOpsAlert({ podcastDir, title, body, dedupBody = null, env = process.env, now = new Date(), transport = null, lockRun = spawnSync, once = false }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
   const config = readTelegramChannelConfig(podcastDir)
   if (config.state === 'invalid') return { action: 'config_invalid', reason: config.reason }
   if (config.state !== 'enabled') return { action: 'no_channel' }
-  // 重跑補齊部分財報時，缺件代號會變，同日同集仍是同一事件。
-  const event = once && body.includes('cowork-prepare（MOPS_SYSTEMIC_UNAVAILABLE）')
-    ? body.split('；單季損益缺 ')[0] : body
+  // 重跑補齊部分財報時，缺件代號會變，同日同集仍是同一事件；
+  // 呼叫端附加臨時停市提示時以 dedupBody 傳入未加提示的原文計算去重鍵。
+  const keySource = dedupBody ?? body
+  const event = once && keySource.includes('cowork-prepare（MOPS_SYSTEMIC_UNAVAILABLE）')
+    ? keySource.split('；單季損益缺 ')[0] : keySource
   const key = crypto.createHash('sha256').update(`${title}\n${event}`).digest('hex').slice(0, 16)
   const dir = path.join(podcastDir, OPS_STATE_REL)
   fs.mkdirSync(dir, { recursive: true })
@@ -146,9 +148,16 @@ if (invokedDirectly) {
     if (title === '--friday-mainline-drift') {
       console.log(await fridayMainlineDrift(body, process.argv[4]))
     } else {
+      let dedupBody = null
+      const extra = process.argv.slice(4)
+      if (extra.length === 2 && extra[0] === '--dedup-body' && extra[1]) {
+        dedupBody = extra[1]
+      } else if (extra.length > 0) {
+        throw Error('INVALID_ARGS')
+      }
       const once = title === '--postclose-missing'
       const result = await sendOpsAlert({ podcastDir: path.resolve(path.dirname(THIS_FILE), '..'),
-        title: once ? '韭菜之聲｜盤後缺件' : title, body, once })
+        title: once ? '韭菜之聲｜盤後缺件' : title, body, dedupBody, once })
       console.log(once ? result.action : JSON.stringify(result))
       if (result.action === 'send_failed') console.error(`OPS_ALERT_SEND_FAILED ${result.error}`)
       if (result.action === 'config_invalid') console.error(`OPS_ALERT_CONFIG_INVALID ${result.reason}`)

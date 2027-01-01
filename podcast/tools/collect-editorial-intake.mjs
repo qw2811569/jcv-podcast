@@ -20,6 +20,8 @@ import {
   lateStartRecordingSessionCandidates,
   parseMopsConferenceHtml,
   parseTrackingUniverse,
+  postcloseConferenceWindowStart,
+  resolveLateStartMarketBaseline,
   sha256Bytes,
 } from './lib/editorial-intake.mjs'
 
@@ -593,17 +595,18 @@ async function collectPostclose({ podcastDir, contract, week, baseline }) {
   ])
   const boardSnapshot = path.join(stage, 'sector-board.postclose.json')
   fs.renameSync(boardDraft, boardSnapshot)
+  const conferenceWeekStart = postcloseConferenceWindowStart(preclose, week)
   const mops = await collectMopsSnapshots({
     stageDir: stage,
     podcastDir,
-    weekStart: week,
+    weekStart: conferenceWeekStart,
     airDate: contract.registry.air_date,
   })
 
   const stageMopsReceipts = mops.receipts
   const finalPack = path.join(finalSources, path.basename(packSnapshot))
   const finalBoard = path.join(finalSources, path.basename(boardSnapshot))
-  const currentEvents = mops.events.filter((event) => eventIntersects(event, week, contract.registry.air_date))
+  const currentEvents = mops.events.filter((event) => eventIntersects(event, conferenceWeekStart, contract.registry.air_date))
   const payload = buildPostcloseDelta({
     preclose,
     precloseReceipt: receipt(podcastDir, preclosePath),
@@ -670,11 +673,12 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
   // 只請求 air_date 之前的本週日曆日；collector 會排除休市日，
   // 所以 previous session 來自真實 completed sessions，不是對 air_date 減一天。
   const recordingSessions = lateStartRecordingSessionCandidates(week, airDate)
+  const recordingBaseline = resolveLateStartMarketBaseline(recordingSessions, airDate, baseline)
   runNode(podcastDir, [
     'tools/collect-market-pack.mjs',
     '--episode', contract.episodeArg,
     '--sessions', recordingSessions.join(','),
-    '--baseline', baseline,
+    '--baseline', recordingBaseline,
     '--recording',
     '--out', stage,
   ])

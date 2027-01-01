@@ -315,10 +315,16 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
   }
 
   const corrections = loadMainlineCorrections(podcastDir, index, preview)
-  for (const { row, issuance, settlement, calendar, priceEvidence } of corrections) {
+  /** @type {Map<string, { allowCrossPolicyCorrection: boolean, missingFieldsAllowed: string[] | null }>} */
+  const correctionOptionsByIssuancePath = new Map()
+  for (const { row, issuance, settlement, calendar, priceEvidence, missingFieldsAllowed } of corrections) {
     issuancesByPath.set(row.issuance_ref.path, issuance)
     calendarsByIssuancePath.set(row.issuance_ref.path, calendar)
     settlementsByPath.set(row.settlement_ref.path, settlement)
+    correctionOptionsByIssuancePath.set(row.issuance_ref.path, {
+      allowCrossPolicyCorrection: true,
+      missingFieldsAllowed: missingFieldsAllowed ?? null,
+    })
     if (priceEvidence) priceEvidenceBySettlementPath.set(row.settlement_ref.path, priceEvidence)
   }
   const effectiveEntries = effectiveMainlineEntries(index)
@@ -336,6 +342,7 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
       issuancesByPath,
       policiesByPath,
       calendarsByIssuancePath,
+      correctionOptionsByIssuancePath,
     })
     if (
       review.range.start_sequence !== row.start_sequence
@@ -375,6 +382,7 @@ export function checkProposedMainlineIndex(podcastDir, episodeInput, candidateIn
     reviewsByPath,
     policiesByPath,
     calendarsByIssuancePath,
+    correctionOptionsByIssuancePath,
   })
 
   const corrected = corrections.some(({ row }) => row.episode === episode)

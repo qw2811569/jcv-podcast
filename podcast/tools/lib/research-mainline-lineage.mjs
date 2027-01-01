@@ -16,10 +16,12 @@ import {
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+  RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE,
   RESEARCH_MAINLINE_POLICY_PATH_PATTERN,
   ResearchMainlineStrategyError,
   normalizeResearchMainlineEpisode,
   parseResearchMainlineTradingCalendar,
+  validateMissingFieldsCorrectionRowEligibility,
   validateResearchMainlineAmendmentAuthority,
   validateResearchMainlinePolicy,
 } from './research-mainline-strategy.mjs'
@@ -27,6 +29,7 @@ import { loadResearchMainlinePriceEvidenceResolver } from './research-mainline-p
 
 const MAX_LINEAGE_DEPTH = 32
 const SHA256 = /^[a-f0-9]{64}$/u
+export const RESEARCH_MAINLINE_BACKFILL_PIN_REL = 'data/research-mainline-backfill-pin.json'
 
 function taipeiDate(iso) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -105,6 +108,98 @@ export function verifyDeliveryReceiptMatchesIssuance({ receiptRaw, issuance }) {
   return receipt
 }
 
+/** @typedef {{ path: string, sha256: string }} ArtifactRef */
+/** @typedef {{ received_original_ref: ArtifactRef, broadcast_card_ref: ArtifactRef, published_audio_metadata_ref: ArtifactRef }} BackfillEvidenceRefs */
+
+/**
+ * Resolve and read a regular file strictly inside `podcastDir`.
+ * @param {string} podcastDir
+ * @param {unknown} rel
+ * @param {string} label
+ * @param {{ requireNormalized?: boolean }} [options]
+ * @returns {{ realPath: string, raw: Buffer }}
+ */
+function resolveContainedFile(podcastDir, rel, label, { requireNormalized = false } = {}) {
+  const bad = typeof rel !== 'string' || !rel.trim() || path.isAbsolute(rel) || rel.includes('\\') || rel.split('/').includes('..')
+    || (requireNormalized && (rel !== path.posix.normalize(rel) || rel.startsWith('./') || rel.endsWith('/')))
+  if (bad) return fail(`${label} 必須是${requireNormalized ? '正規化的 ' : ''}podcast-relative POSIX path`)
+  const root = path.resolve(podcastDir)
+  const target = path.resolve(root, rel)
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) fail(`${label} 找不到檔案：${rel}`)
+  const realRoot = fs.realpathSync(root)
+  const realPath = fs.realpathSync(target)
+  const physical = path.relative(realRoot, realPath)
+  if (physical === '..' || physical.startsWith(`..${path.sep}`) || path.isAbsolute(physical)) fail(`${label} symlink 逃出 podcast root：${rel}`)
+  return { realPath, raw: fs.readFileSync(target) }
+}
+
+/**
+ * Verify one file entry inside a Drive delivery `receipt.json` (unique filename, bytes, SHA-256).
+ * @param {{ root: string, roundRel: string, receipt: any, name: string, readFile: (root: string, rel: string) => Buffer | null | undefined }} options
+ */
+export function verifyDriveReceiptFile({ root, roundRel, receipt, name, readFile }) {
+  const matches = (receipt.files ?? []).filter((item) => item?.name === name)
+  if (matches.length !== 1) return { ok: false, reason: 'MISSING_OR_DUPLICATE', count: matches.length }
+  const row = matches[0]
+  const fileRel = `${roundRel}/${name}`
+  let raw
+  try { raw = readFile(root, fileRel) } catch (error) { return { ok: false, reason: 'READ_ERROR', error } }
+  if (!raw || raw.length !== row.bytes || sha256(raw) !== row.sha256) return { ok: false, reason: 'MISMATCH' }
+  return { ok: true, raw, ref: { path: fileRel, sha256: row.sha256, bytes: row.bytes } }
+}
+
+/** @param {string} podcastDir @param {unknown} relPath @param {string} label @returns {{ ref: ArtifactRef, realPath: string, raw: Buffer }} */
+export function readContainedEvidenceRef(podcastDir, relPath, label) {
+  const { realPath, raw } = resolveContainedFile(podcastDir, relPath, label, { requireNormalized: true })
+  if (raw.length === 0) fail(`事後補登證據檔案是空的：${label} (${String(relPath)})`)
+  return { ref: { path: /** @type {string} */ (relPath), sha256: sha256(raw) }, realPath, raw }
+}
+
+/** @param {{ podcastDir: string, issuance: any, issuanceSha256: string, evidenceRefs: BackfillEvidenceRefs }} options */
+export function verifyBackfillEvidenceMatchesIssuance({ podcastDir, issuance, issuanceSha256, evidenceRefs }) {
+  const pinErr = '這不是核過的那一份 EP86 發行檔'
+  let pin
+  try { pin = JSON.parse(resolveContainedFile(podcastDir, RESEARCH_MAINLINE_BACKFILL_PIN_REL, 'backfill pin', { requireNormalized: true }).raw.toString('utf8')) } catch { fail(pinErr) }
+  if (!SHA256.test(String(issuanceSha256 ?? '')) || pin?.episode !== RESEARCH_MAINLINE_MISSING_FIELDS_ALLOWED_EPISODE || !SHA256.test(String(pin?.issuance_sha256 ?? '')) || pin.issuance_sha256 !== issuanceSha256) fail(pinErr)
+  /** @type {Array<[string, ArtifactRef | null | undefined]>} */
+  const entries = [
+    ['received_original_ref', evidenceRefs?.received_original_ref],
+    ['broadcast_card_ref', evidenceRefs?.broadcast_card_ref],
+    ['published_audio_metadata_ref', evidenceRefs?.published_audio_metadata_ref],
+  ]
+  /** @type {Set<string>} */
+  const seenRealPaths = new Set()
+  for (const [label, ref] of entries) {
+    if (!ref || typeof ref !== 'object' || typeof ref.path !== 'string' || !SHA256.test(String(ref.sha256 ?? ''))) return fail(`事後補登缺證據引用 ${label}`)
+    const loaded = readContainedEvidenceRef(podcastDir, ref.path, label)
+    if (seenRealPaths.has(loaded.realPath)) fail(`事後補登證據檔案重複：${label}=${ref.path}`)
+    seenRealPaths.add(loaded.realPath)
+    if (loaded.ref.sha256 !== ref.sha256) fail(`事後補登證據 SHA 不符：${label} (${ref.path})`)
+  }
+  const expectedOriginalName = { CANDIDATE_REVIEW: 'candidate-review.md', BROADCAST_SCRIPT: 'broadcast-script.md' }
+  const origRef = evidenceRefs.received_original_ref
+  const baseName = path.posix.basename(origRef.path)
+  const sourceRefs = Array.isArray(issuance?.source_refs) ? issuance.source_refs : []
+  const matchingSource = sourceRefs.find((ref) => Object.hasOwn(expectedOriginalName, ref?.role) && ref.path === origRef.path && ref.sha256 === origRef.sha256)
+  if (!matchingSource) fail(`received_original_ref 必須與 issuance.source_refs 的 CANDIDATE_REVIEW 或 BROADCAST_SCRIPT 完全一致：${origRef.path}`)
+  if (baseName !== expectedOriginalName[matchingSource.role]) fail(`received_original_ref 角色 ${matchingSource.role} 的檔名必須是 ${expectedOriginalName[matchingSource.role]}，實際為 ${baseName}`)
+  const receiptRef = sourceRefs.find((ref) => ref?.role === 'DELIVERY_RECEIPT')
+  if (!receiptRef) return fail('事後補登缺 DELIVERY_RECEIPT source_ref')
+  const roundRel = path.posix.dirname(receiptRef.path)
+  if (path.posix.dirname(origRef.path) !== roundRel) fail(`received_original_ref 必須與 DELIVERY_RECEIPT 同目錄：${origRef.path}`)
+  const receiptRaw = readContained(podcastDir, receiptRef.path, 'DELIVERY_RECEIPT')
+  if (sha256(receiptRaw) !== receiptRef.sha256) fail('事後補登 DELIVERY_RECEIPT SHA 不符')
+  let receipt
+  try { receipt = JSON.parse(receiptRaw.toString('utf8')) } catch (error) { fail(`事後補登 DELIVERY_RECEIPT 不是合法 JSON：${error.message}`) }
+  if (!Array.isArray(receipt?.files)) fail('事後補登 DELIVERY_RECEIPT 缺 files 陣列')
+  const checked = verifyDriveReceiptFile({ root: podcastDir, roundRel, receipt, name: baseName, readFile: (dir, rel) => readContained(dir, rel, 'received_original_ref') })
+  if (!checked.ok) {
+    if (checked.reason === 'MISSING_OR_DUPLICATE') fail(`received_original_ref 在收稿收據 files 中必須恰好有一筆：${baseName}（實際 ${checked.count} 筆）`)
+    fail(`received_original_ref 大小或 SHA 與收稿收據 files[${baseName}] 不符`)
+  }
+}
+
+/** @param {string} message @returns {never} */
 function fail(message) {
   throw new ResearchMainlineStrategyError(message)
 }
@@ -112,18 +207,7 @@ function fail(message) {
 const episodeNo = (value) => Number(normalizeResearchMainlineEpisode(value).slice(2))
 
 function readContained(podcastDir, rel, label) {
-  if (typeof rel !== 'string' || !rel.trim() || path.isAbsolute(rel) || rel.includes('\\') || rel.split('/').includes('..')) {
-    fail(`${label} 必須是 podcast-relative POSIX path`)
-  }
-  const root = path.resolve(podcastDir)
-  const target = path.resolve(root, rel)
-  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) fail(`${label} 找不到檔案：${rel}`)
-  const realRoot = fs.realpathSync(root)
-  const physical = path.relative(realRoot, fs.realpathSync(target))
-  if (physical === '..' || physical.startsWith(`..${path.sep}`) || path.isAbsolute(physical)) {
-    fail(`${label} symlink 逃出 podcast root：${rel}`)
-  }
-  return fs.readFileSync(target)
+  return resolveContainedFile(podcastDir, rel, label).raw
 }
 
 function readPinned(podcastDir, ref, label) {
@@ -274,6 +358,7 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
         fail('更正集另有未登記的 canonical issuance')
       }
     }
+    const missingFieldsAllowed = validateMissingFieldsCorrectionRowEligibility(row, 'owner_corrections')
     const issuance = load(row.issuance_ref)
     const effective = assertResearchMainlinePolicyRefIsEffective(lineage, {
       episode: row.episode, selection_date: original.selection_date, policyRef: issuance.policy_ref, label: '更正名單',
@@ -283,7 +368,20 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
       policy: effective.policy,
       calendar,
       allowCrossPolicyCorrection: true,
+      missingFieldsAllowed,
     })
+    if (missingFieldsAllowed !== null) {
+      verifyBackfillEvidenceMatchesIssuance({
+        podcastDir: root,
+        issuance,
+        issuanceSha256: row.issuance_ref.sha256,
+        evidenceRefs: {
+          received_original_ref: row.received_original_ref,
+          broadcast_card_ref: row.broadcast_card_ref,
+          published_audio_metadata_ref: row.published_audio_metadata_ref,
+        },
+      })
+    }
     if (issuance.episode !== row.episode || issuance.sequence !== row.sequence
       || issuance.cohort_kind !== 'WEEKLY' || issuance.selection_date !== original.selection_date
       || (effective.authority && Date.parse(issuance.issued_at) <= Date.parse(effective.authority.recorded_at))) {
@@ -371,10 +469,11 @@ export function loadMainlineCorrections(podcastDir, index, preview = null) {
       calendar,
       priceEvidence,
       allowCrossPolicyCorrection: true,
+      missingFieldsAllowed,
     })
     if (Date.parse(row.recorded_at) < Date.parse(settlement.window.exit_date + 'T14:00:00+08:00')) {
       fail('owner_corrections 尚未到結算時間')
     }
-    return { row, issuance, settlement, calendar, priceEvidence }
+    return { row, issuance, settlement, calendar, priceEvidence, missingFieldsAllowed }
   })
 }

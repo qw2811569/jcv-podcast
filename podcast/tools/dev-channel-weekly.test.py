@@ -204,11 +204,30 @@ class WeeklyFixtures(unittest.TestCase):
             root = Path(folder)
             profile = root / 'calendar.json'
             profile.write_text(json.dumps(dict(year=2027, canonical_sha256='a' * 64,
-                non_trading_dates=['2027-03-01'])))
-            transport = FixtureTransport({})
-            result = w.collect(root, '2027-03-01', transport, profile)
-            self.assertEqual(transport.calls, [])
-            self.assertEqual(result['error'], 'NO_TRADING_DAYS')
+                non_trading_dates=['2027-02-08', '2027-02-09', '2027-03-01', '2027-04-05', '2027-04-06'])))
+            for through in ('2027-02-08', '2027-03-01', '2027-04-06'):
+                with self.subTest(through=through):
+                    transport = FixtureTransport({})
+                    fixed_now = m.dt.datetime.fromisoformat(f'{through}T18:30:00+08:00')
+                    result = w.collect(root, through, transport, profile, now=fixed_now)
+                    self.assertEqual(transport.calls, [])
+                    self.assertEqual(result['status'], 'NO_TRADING_DAYS')
+                    self.assertIsNone(result['error'])
+                    self.assertEqual(result['note'], '本週還沒開盤')
+            fake_now = m.dt.datetime.fromisoformat('2027-03-01T18:30:00+08:00')
+            class Clock(m.dt.datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return fake_now
+            with patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', '2027-03-01', '--calendar-file', str(profile)]), \
+                    patch.object(w.socket, 'gethostname', return_value='jcv-code-dev'), \
+                    patch.object(w.dt, 'datetime', Clock), \
+                    patch('sys.stdout', new_callable=io.StringIO) as out:
+                self.assertEqual(w.main(), 0)
+                payload = json.loads(out.getvalue())
+                self.assertEqual(payload['status'], 'NO_TRADING_DAYS')
+                self.assertIsNone(payload['error'])
+                self.assertEqual(payload['note'], '本週還沒開盤')
 
     def test_calendar_and_same_week_validation(self):
         with self.assertRaisesRegex(ValueError,'MONDAY_START'):m.week_dates('2026-11-03','2026-10-30')
@@ -410,7 +429,7 @@ class WeeklyFixtures(unittest.TestCase):
             sha=git('rev-parse','HEAD').decode().strip()
             workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
             value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],18)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],20)
             pin = root/'pins'/sha
             manifest = json.loads((pin/'source-manifest.json').read_bytes())
             self.assertEqual(manifest['release_commit'], sha)

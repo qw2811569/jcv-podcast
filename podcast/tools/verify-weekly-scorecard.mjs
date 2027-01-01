@@ -7,7 +7,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import {
-  addCalendarDays,
   cardDateLabel,
   dateLabel,
   episodeContext,
@@ -16,6 +15,7 @@ import {
   podcastDir,
   weeklyScorecardOutputDirectory,
 } from './lib/episode-artifacts.mjs'
+import { nextScorecardEnd } from './lib/scorecard-window.mjs'
 import {
   assertNoInternalTrackingStatusCopy,
   assertWeeklyEventPublicDisplay,
@@ -665,7 +665,7 @@ if (!dataOnly && episode.number >= 51) {
   if (!/<div class="card"[^>]*data-role="weekly_scorecard"/.test(html)) {
     throw new Error('HTML 根卡缺 data-role="weekly_scorecard"')
   }
-  const expectedCheckpoint = `下一次對帳：${cardDateLabel(addCalendarDays(data.window.end, 7))} 收盤後`
+  const expectedCheckpoint = `下一次對帳：${cardDateLabel(nextScorecardEnd(data.window.nominal_tuesday ?? data.window.end, data.window.end, undefined, { root: podcastDir }))} 收盤後`
   if (!decodeHtmlText(html).includes(expectedCheckpoint)) {
     throw new Error(`HTML 缺下一次對帳 checkpoint：${expectedCheckpoint}`)
   }

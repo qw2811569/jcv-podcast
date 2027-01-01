@@ -145,15 +145,18 @@ export async function runFridayIntake(ctx, { onResumeRawFirst, onPrepareCowork }
     ['tools/check-editorial-intake.mjs', 'auto', '--phase', 'preclose'],
     { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
   )
-  const resolvedTodayRes = await runQuiet(
-    ctx.targetNodeBin,
-    ['tools/resolve-market-baseline.mjs', ctx.today],
-    { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: false },
-  )
-  if (resolvedTodayRes.stderr) logLine(ctx, resolvedTodayRes.stderr.replace(/\n$/u, ''))
-  const resolvedToday = resolvedTodayRes.stdout.replace(/\r?\n$/u, '')
-  if (resolvedTodayRes.rc !== 0 || !resolvedToday) {
-    await blockRun(ctx, 'date-window', 2, `無法由休市表解析週五交易日：${ctx.today}`)
+  let resolvedToday = ctx.marketAsOf
+  if (!resolvedToday) {
+    const resolvedTodayRes = await runQuiet(
+      ctx.targetNodeBin,
+      ['tools/resolve-market-baseline.mjs', ctx.today],
+      { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: false },
+    )
+    if (resolvedTodayRes.stderr) logLine(ctx, resolvedTodayRes.stderr.replace(/\n$/u, ''))
+    resolvedToday = resolvedTodayRes.stdout.replace(/\r?\n$/u, '')
+    if (resolvedTodayRes.rc !== 0 || !resolvedToday) {
+      await blockRun(ctx, 'date-window', 2, `無法由休市表解析週五交易日：${ctx.today}`)
+    }
   }
   const closureLastComplete = resolvedToday !== ctx.today ? resolvedToday : ''
 

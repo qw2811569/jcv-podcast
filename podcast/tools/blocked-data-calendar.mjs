@@ -27,8 +27,11 @@ if (mode === 'calendar-profile') {
     const archived = mode === 'archived-calendar' ? readArchivedHolidaySchedule(Number(arg.slice(0, 4))) : null
     if (mode === 'archived-calendar' && !archived) throw Error(`缺 ${arg.slice(0, 4)} 年封存的 TWSE 休市表原件，不得外推`)
     const calendar = parseResearchMainlineTradingCalendar(archived ? archived.bytes : fs.readFileSync(file))
-    console.log(JSON.stringify({ is_trading_day: !confirmedDualMarketClosure(arg) && isResearchMainlineTradingDay(calendar, arg),
-      closure: confirmedDualMarketClosure(arg), calendar_sha256: calendar.sha256, date: arg }))
+    // 先由官方年度表判年度是否涵蓋（未涵蓋回 OTHER_YEAR_EXIT 讓外層補抓同年原件），再查雙市場臨時停市表。
+    const tradingDay = isResearchMainlineTradingDay(calendar, arg)
+    const closure = confirmedDualMarketClosure(arg)
+    console.log(JSON.stringify({ is_trading_day: !closure && tradingDay,
+      closure, calendar_sha256: calendar.sha256, date: arg }))
   } catch (error) {
     if (!OTHER_YEAR.has(error.code)) throw error
     console.error(error.message)

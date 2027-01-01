@@ -31,15 +31,17 @@ import {
   expectedResearchMainlinePolicyEntry,
   loadMainlineCorrections,
   loadResearchMainlinePolicyLineage,
+  verifyDriveReceiptFile,
 } from './research-mainline-lineage.mjs'
 import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainline-inspect.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
+import { fitLines, organizeAmbushErrors } from './ambush-format-errors.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
-export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
 export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.py'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
@@ -158,6 +160,22 @@ export function resolveWriterCloseDates({ selectionDate, calendar, priorYearCale
     current_close_date: currentCloseDate,
     prior_close_label: formatMdCloseLabel(priorCloseDate),
     current_close_label: formatMdCloseLabel(currentCloseDate),
+  }
+}
+
+/**
+ * @param {unknown} pickerChannel
+ * @param {unknown} pickerModel
+ */
+export function validateWriterPickerAttribution(pickerChannel, pickerModel) {
+  const channel = String(pickerChannel ?? '').trim()
+  const model = String(pickerModel ?? '').trim()
+  if (RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(channel) && model) return null
+  const rawGot = !channel && !model ? '（空白）' : !model ? channel : `${channel}，${model}`
+  return {
+    code: 'FORMAT', field: '誰選的', got: rawGot, expected: '寫稿對話，模型名 或 排程任務，模型名',
+    written: rawGot, official: '寫稿對話，模型名 或 排程任務，模型名',
+    message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
   }
 }
 
@@ -285,42 +303,17 @@ export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
   const files = {}
   const refs = {}
   for (const name of ROUND_NAMES) {
-    const entries = (receipt.files ?? []).filter(f => f?.name === name)
-    if (entries.length !== 1) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 缺或重複 ${name}${fallbackNote}`,
-      }
+    const checked = verifyDriveReceiptFile({ root, roundRel, receipt, name, readFile: readRegular })
+    if (!checked.ok) {
+      const message = checked.reason === 'MISSING_OR_DUPLICATE'
+        ? `${roundLabel} 缺或重複 ${name}${fallbackNote}`
+        : checked.reason === 'READ_ERROR'
+          ? `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${checked.error.message}`
+          : `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`
+      return { ok: false, status: 'ROUND_INCOMPLETE', code: 'ROUND_INCOMPLETE', revision: target.revision, latest_revision: latestRevision, message }
     }
-    const row = entries[0]
-    const fileRel = `${roundRel}/${name}`
-    let raw
-    try { raw = readRegular(root, fileRel) } catch (error) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${error.message}`,
-      }
-    }
-    if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`,
-      }
-    }
-    files[name] = raw
-    refs[name] = { path: fileRel, sha256: row.sha256, bytes: row.bytes }
+    files[name] = checked.raw
+    refs[name] = checked.ref
   }
   return {
     ok: true,
@@ -1278,26 +1271,14 @@ export function runAmbushPicksChecker({
       unverified,
     }
   }
-  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(parsed.picker_channel) || !parsed.picker_model) {
-    const rawGot = !parsed.picker_channel && !parsed.picker_model
-      ? '（空白）'
-      : !parsed.picker_model
-        ? parsed.picker_channel
-        : `${parsed.picker_channel}，${parsed.picker_model}`
+  const pickerError = validateWriterPickerAttribution(parsed.picker_channel, parsed.picker_model)
+  if (pickerError) {
     return {
       ok: false,
       status: 'VERIFY_FAILED',
       code: 'VERIFY_FAILED',
       tool_ref: toolRef,
-      errors: [{
-        code: 'FORMAT',
-        field: '誰選的',
-        got: rawGot,
-        expected: '寫稿對話，模型名 或 排程任務，模型名',
-        written: rawGot,
-        official: '寫稿對話，模型名 或 排程任務，模型名',
-        message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
-      }],
+      errors: [pickerError],
       unverified,
       record: payload.record,
     }
@@ -2105,18 +2086,6 @@ export function commitWriterPicksIssuance({
 
 // ---------------------------------------------------------------- writer-readable result file
 
-function isMissingAmbushSectionResult(result) {
-  if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
-  return result.errors.some(err => {
-    if (String(err?.code ?? '') !== 'FORMAT') return false
-    const field = String(err.field ?? '')
-    const got = String(err.got ?? err.written ?? '')
-    if (field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(got)) return true
-    const text = `${field} ${got} ${err.expected ?? err.official ?? ''}`
-    return /偷偷埋伏/u.test(text) && /沒|缺|找不|無|missing/iu.test(text)
-  })
-}
-
 export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
@@ -2124,6 +2093,7 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   const modeLabel = result.early_manual_issue
     ? '人工提早入帳（21:05 前）'
     : (result.mode === 'issue' ? '發行入帳（21:05 後）' : '核對（不發行）')
+  const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
   let outcomeLabel = '沒過'
   let ledgerLabel = '未入帳'
   if (result.status === 'ISSUED') {
@@ -2142,9 +2112,16 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     outcomeLabel = '核對過了，但「本人說好」還是「還沒」'
     ledgerLabel = '未入帳（已到 21:05 後發行時段，因「本人說好」仍是「還沒」，程式不會自動入帳；請本人確認後補上「本人說好：YYYY-MM-DD HH:MM」並重交新一輪）'
-  } else if (isMissingAmbushSectionResult(result)) {
-    outcomeLabel = '沒交「偷偷埋伏」這一段'
-    ledgerLabel = '未入帳（這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+  } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing') {
+    outcomeLabel = '沒過（沒交這一段）'
+    ledgerLabel = '未入帳（沒交「偷偷埋伏」這一段：這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+  } else if (result.status === 'VERIFY_FAILED' && organized?.sectionError === 'duplicate') {
+    outcomeLabel = `沒過（${organized.errors[0].summary}）`
+    ledgerLabel = `未入帳（${organized.errors[0].summary}）`
+  } else if (result.status === 'VERIFY_FAILED' && organized?.errors.length) {
+    const summary = organized.allFormat ? '有交，格式要改' : '有交，核對不合'
+    outcomeLabel = `沒過（${summary}）`
+    ledgerLabel = `未入帳（${summary}，見下面明細）`
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
@@ -2198,15 +2175,11 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     '',
   ]
 
-  if (result.errors?.length) {
+  if (organized?.errors.length) {
     lines.push('## 問題明細', '')
-    for (const err of result.errors) {
-      const code = err.code ?? 'FORMAT'
-      const field = err.field ?? '未知欄位'
-      const got = err.got ?? err.written ?? '—'
-      const expected = err.expected ?? err.official ?? '—'
-      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
-        ? `｜原因：${err.message}`
+    for (const { code, field, got, expected, message } of organized.errors) {
+      const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${message}`
         : ''
       lines.push(`- [${code}] 欄位「${field}」：寫了「${got}」／應該「${expected}」${extraCause}`)
     }
@@ -2265,17 +2238,17 @@ export function writeAmbushResultReport(podcastDir, result, now = new Date()) {
 export function formatWriterPicksAlert(result) {
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundTag = result.revision != null ? ` r${result.revision}` : ''
+  const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
+  /** @type {string[]} */
+  const details = []
+  /** @type {string[]} */
   const lines = []
-  if (result.errors?.length) {
-    for (const err of result.errors) {
-      const code = err.code ?? 'FORMAT'
-      const field = err.field ?? code
-      const got = err.got ?? err.written ?? '—'
-      const expected = err.expected ?? err.official ?? '—'
-      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
-        ? `｜原因：${err.message}`
+  if (organized?.errors.length) {
+    for (const { code, field, got, expected, message } of organized.errors) {
+      const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${message}`
         : ''
-      lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
+      details.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
     }
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
     lines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
@@ -2294,7 +2267,7 @@ export function formatWriterPicksAlert(result) {
       lines.push(`${ep}${roundTag}｜未核對項目｜${item}`)
     }
   }
-  if (!lines.length) return null
+  if (!details.length && !lines.length) return null
   if (result.data_source?.label) {
     lines.push(`${ep}${roundTag}｜核對用料：${result.data_source.label}`)
   }
@@ -2312,12 +2285,18 @@ export function formatWriterPicksAlert(result) {
               ? `韭菜之聲｜${ep} 偷偷埋伏核對過了，提醒補「本人說好」`
               : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
-                : isMissingAmbushSectionResult(result)
+                : result.status === 'VERIFY_FAILED' && organized?.sectionError === 'missing'
                   ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
-                  : SUCCESS_STATUSES.has(result.status)
+                  : result.status === 'VERIFY_FAILED' && organized?.allFormat
+                    ? `韭菜之聲｜${ep} 偷偷埋伏有欄位沒填好`
+                    : SUCCESS_STATUSES.has(result.status)
                     ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
                     : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
-  return { title, body: lines.join('\n') }
+  // Reserve the fixed lines and room for the omission notice before Telegram truncates the text.
+  const fixedChars = [title, ...lines].join('\n').length
+  const { kept, omitted } = fitLines(details, { maxChars: 3900 - fixedChars - 50 })
+  if (omitted) kept.push(`另外還有 ${omitted} 條沒列`)
+  return { title, body: [...kept, ...lines].join('\n') }
 }
 
 // Minor 2: Notify errors must never trigger the outer catch or rewrite a committed result report.

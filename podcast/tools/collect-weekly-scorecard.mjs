@@ -2,9 +2,10 @@
 import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
 // 每週對帳單資料管線
 // - 只用 --episode 決定集目錄與 payload identity
-// - 週起點接前一份已釘住 scorecard artifact 的截止日；期末取兩市最新共同官方收盤，
-//   但不超過週起點 + 7 日。尚未走完整週時明標 partial，重跑同一指令會自然前進。
-// - --week-start / --end 只供歷史 full-window 重跑，且必須通過 continuity 與 +7 日斷言
+// - 週起點與期末由 episode-registry.json 與官方休市表（lib/market-closure.mjs、lib/scorecard-window.mjs）
+//   共同決定：只跳過 status=cancelled 或無交易週（NO_TRADING_WEEK），不做退日抓價、不產 partial。
+// - 無交易週直接 exit 0 且不寫任何檔案；缺官方收盤或前卡不完整一律 fail closed。
+// - --week-start / --end 只供歷史 full-window 重跑，須通過 continuity 與相鄰正常週 7 日斷言
 // - 追蹤池檔數不寫死；已結算退出另列，不混入 active 分母
 
 import fs from 'node:fs'
@@ -17,12 +18,11 @@ import {
   assertIsoDate,
   dateLabel,
   episodeContext,
-  loadScorecardData,
   outputDirectory,
   parseValueArgs,
   podcastDir,
-  scorecardDataFiles,
 } from './lib/episode-artifacts.mjs'
+import { resolveScorecardWindow, SCORECARD_NO_TRADING_WEEK } from './lib/scorecard-window.mjs'
 import {
   assertDisclosureEvidence,
   assertLedgerMatchesCard,
@@ -110,6 +110,14 @@ function taipeiToday() {
   return `${get('year')}-${get('month')}-${get('day')}`
 }
 
+function earlierEpisodeContexts() {
+  return fs.readdirSync(podcastDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^ep[1-9]\d*$/.test(entry.name))
+    .map((entry) => episodeContext(entry.name))
+    .filter((context) => context.number < episode.number)
+    .sort((left, right) => right.number - left.number)
+}
+
 function parseUniverse(markdown) {
   const rows = []
   for (const line of markdown.split(/\r?\n/)) {
@@ -141,43 +149,6 @@ function parseUniverseVersion(markdown) {
   const match = markdown.match(/^universe_version:\s*(\S+)\s*$/m)
   if (!match) throw new Error('tracking-universe 缺 universe_version')
   return match[1]
-}
-
-function earlierEpisodeContexts() {
-  return fs.readdirSync(podcastDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^ep[1-9]\d*$/.test(entry.name))
-    .map((entry) => episodeContext(entry.name))
-    .filter((context) => context.number < episode.number)
-    .sort((left, right) => right.number - left.number)
-}
-
-function priorScorecardSnapshot() {
-  const priorEpisode = earlierEpisodeContexts()
-    .find((context) => scorecardDataFiles(context.dir).length > 0)
-  if (!priorEpisode) return null
-  const snapshot = loadScorecardData(priorEpisode)
-  const expectedEnd = addCalendarDays(snapshot.data.window.week_start, 7)
-  if (snapshot.data.window.end !== expectedEnd) {
-    throw new Error(
-      `${priorEpisode.label} 前一份 scorecard 不是完整 7 日窗：` +
-      `${snapshot.data.window.week_start} → ${snapshot.data.window.end}（預期 ${expectedEnd}）；` +
-      '不得拿 partial snapshot 當下一期起點'
-    )
-  }
-  return { episode: priorEpisode, snapshot }
-}
-
-function bootstrapWeekStart() {
-  const prior = priorScorecardSnapshot()
-  if (prior) return { weekStart: prior.snapshot.data.window.end, prior }
-
-  // EP39 之前只有 CSV/HTML，沒有 JSON。歷史 bootstrap 只准沿用本集已釘住的 JSON，
-  // 不從檔名或集號猜日期。
-  if (scorecardDataFiles(episode.dir).length > 0) {
-    const own = loadScorecardData(episode)
-    return { weekStart: own.data.window.week_start, prior: null }
-  }
-  throw new Error(`${episode.label} 找不到前一份完整 scorecard JSON，也沒有本集釘住視窗`)
 }
 
 // 從上一集的卡爬出它印了什麼 marker。**這不是資料來源**，是交叉見證：
@@ -288,7 +259,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
 //
 // 逾時與重試是 2026-08-19 盤後事故的同一個 semantic class：官方站偶發在 HTTP 200 下
 // 把 body 送到一半就斷（read ECONNRESET），或整條連線卡著不放。原本這裡兩樣都沒有，
-// undici 預設 headers/body 各 300 秒，配上 walk-back 最壞會卡到近一小時。
+// undici 預設 headers/body 各 300 秒，無逾時控管時連線可能卡住。
 // timeout 這個值有量測依據（2026-09-11 curl 實測，--max-time 300）：
 //   TWSE MI_INDEX type=ALL  http=200  size=4,504,385  ttfb=4.73s  total=154.39s
 //   TPEx dailyQuotes        時好時壞（12.45s 拿到 31KB／10s 直接斷線 http=000）
@@ -300,7 +271,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
 //   但它只需要追蹤名單那幾檔的收盤價。換成較窄的 endpoint 才是根治，
 //   那屬於行為改動，不在這輪修 bug 的範圍。
 const OFFICIAL_TIMEOUT_MS = 300_000
-// attempts 維持 3，但要知道它會跟 walk-back 相乘：最多 11 個日曆日 × 2 市場 × 3 次。
+// attempts 維持 3（僅查目標日與期初日，不再做多日退日重抓）。
 // 之所以還沒調，是因為調它需要失敗率的分布資料，不是再換一個沒量過的數字。
 const OFFICIAL_ATTEMPTS = 3
 const OFFICIAL_BACKOFF_MS = [1_000, 3_000]
@@ -429,25 +400,10 @@ async function officialDaily(date) {
     }
     return map
   })()
-  // 失敗的 promise 不留在 cache：否則同一次 run 內這個日期就永遠是那個錯誤，
-  // 連重試的機會都沒有（walk-back 會一路把後面的日期也判成同樣失敗）。
+  // 失敗的 promise 不留在 cache：否則同一次 run 內這個日期就永遠是那個錯誤。
   pending.catch(() => officialCache.delete(date))
   officialCache.set(date, pending)
   return pending
-}
-
-async function latestCommonOfficialDate(notAfter) {
-  const misses = []
-  for (let offset = 0; offset <= 10; offset += 1) {
-    const candidate = addCalendarDays(notAfter, -offset)
-    try {
-      await officialDaily(candidate)
-      return candidate
-    } catch (error) {
-      misses.push(`${dateLabel(candidate)}：${error.message}`)
-    }
-  }
-  throw new Error(`近 11 個日曆日找不到兩市共同官方收盤：\n${misses.join('\n')}`)
 }
 
 function findExactPrice(prices, date, field, code) {
@@ -685,40 +641,79 @@ const universeMarkdown = fs.readFileSync(universePath, 'utf8')
 const universe = parseUniverse(universeMarkdown)
 const universeVersion = parseUniverseVersion(universeMarkdown)
 const disclosureEvents = loadDisclosureLedger()
-const priorCard = previousCardMarkers()
-assertLedgerMatchesPriorCard(disclosureEvents, priorCard)
 const publicDisclosureCorrections = disclosureEvents
   .filter((event) => event.episode === episode.label && String(event.public_correction ?? '').trim())
   .map((event) => ({ event_id: event.event_id, text: event.public_correction }))
 const token = readToken()
 
-const bootstrap = bootstrapWeekStart()
-const expectedWeekStart = bootstrap.weekStart
+let priorCard
+let resolvedWindow
 let weekStartDate
 let endDate
 let latestOfficialDate = null
 
 try {
+  priorCard = previousCardMarkers()
+  assertLedgerMatchesPriorCard(disclosureEvents, priorCard)
+  resolvedWindow = resolveScorecardWindow({
+    root: podcastDir,
+    episodeArg: episode.dirName,
+    allowOwnBootstrap: true,
+  })
   if (cli['week-start']) {
     weekStartDate = assertIsoDate(cli['week-start'], '--week-start')
     endDate = assertIsoDate(cli.end, '--end')
-    if (weekStartDate !== expectedWeekStart) {
+    if (weekStartDate !== resolvedWindow.weekStart) {
       throw new Error(
-        `--week-start ${dateLabel(weekStartDate)} 不等於前一期釘住截止 ${dateLabel(expectedWeekStart)}`
+        `--week-start ${dateLabel(weekStartDate)} 不等於前一期釘住截止 ${dateLabel(resolvedWindow.weekStart)}`
       )
     }
-    const expectedEnd = addCalendarDays(weekStartDate, 7)
-    if (endDate !== expectedEnd) {
-      throw new Error(`歷史手填窗只接受完整 7 日：--end 應為 ${dateLabel(expectedEnd)}，實為 ${dateLabel(endDate)}`)
+    if (endDate !== resolvedWindow.end) {
+      throw new Error(`--end ${dateLabel(endDate)} 不等於依休市表算出的期末 ${dateLabel(resolvedWindow.end)}`)
     }
   } else {
-    weekStartDate = expectedWeekStart
-    latestOfficialDate = await latestCommonOfficialDate(taipeiToday())
-    const fullEnd = addCalendarDays(weekStartDate, 7)
-    endDate = latestOfficialDate < fullEnd ? latestOfficialDate : fullEnd
+    weekStartDate = resolvedWindow.weekStart
+    endDate = resolvedWindow.end
+  }
+  if (resolvedWindow.status === SCORECARD_NO_TRADING_WEEK) {
+    console.log(JSON.stringify({
+      episode: episode.label,
+      status: SCORECARD_NO_TRADING_WEEK,
+      reason: resolvedWindow.reason,
+      window: {
+        nominal_tuesday: resolvedWindow.nominalTuesday,
+        week_start: weekStartDate,
+        end: endDate,
+      },
+    }, null, 2))
+    process.exit(0)
   }
   if (endDate <= weekStartDate) {
     throw new Error(`期末 ${dateLabel(endDate)} 必須晚於週起點 ${dateLabel(weekStartDate)}`)
+  }
+  if (!cli.end) {
+    const today = taipeiToday()
+    const misses = []
+    let endDateError = null
+    for (let offset = 0; offset <= 10; offset += 1) {
+      const candidate = addCalendarDays(today, -offset)
+      if (candidate < endDate) break
+      try {
+        await officialDaily(candidate)
+        latestOfficialDate = candidate
+        break
+      } catch (error) {
+        misses.push(`${dateLabel(candidate)}：${error.message}`)
+        if (candidate === endDate) endDateError = error
+      }
+    }
+    if (latestOfficialDate === null) {
+      if (misses.length === 11) {
+        throw new Error(`近 11 個日曆日找不到兩市共同官方收盤：\n${misses.join('\n')}`)
+      }
+      if (endDateError) throw endDateError
+      throw new Error(`目前日期 ${dateLabel(today)} 早於期末 ${dateLabel(endDate)}，尚未有期末官方收盤`)
+    }
   }
   await officialDaily(endDate)
   await officialDaily(weekStartDate)
@@ -730,8 +725,8 @@ try {
 // marker 要用本期截止日解析，所以排在視窗定案之後。
 const markers = resolveMarkers(disclosureEvents, endDate)
 
-const expectedFullEnd = addCalendarDays(weekStartDate, 7)
-const windowCompleteness = endDate === expectedFullEnd ? 'full' : 'partial'
+const expectedFullEnd = resolvedWindow.end
+const windowCompleteness = 'full'
 const queryStart = [...universe.map((row) => row.added_date), weekStartDate].sort()[0]
 
 // FinMind 會在同時打開十多條連線時偶發 ECONNRESET。對帳單只有單位數追蹤股，
@@ -1007,6 +1002,9 @@ const payload = {
   window: {
     cumulative_basis: '加入日後第一個交易日開盤至期末收盤，除權息還原總報酬',
     weekly_basis: '前一期截止收盤至本期截止收盤，除權息還原總報酬',
+    ...(resolvedWindow.nominalTuesday && resolvedWindow.nominalTuesday !== endDate
+      ? { nominal_tuesday: resolvedWindow.nominalTuesday }
+      : {}),
     week_start: weekStartDate,
     week_start_label: dateLabel(weekStartDate),
     end: endDate,
@@ -1018,10 +1016,10 @@ const payload = {
       : 'previous_pinned_end_to_latest_common_official_close',
     latest_common_official_close: latestOfficialDate,
   },
-  previous_scorecard: bootstrap.prior ? {
-    episode: bootstrap.prior.episode.label,
-    path: path.relative(podcastDir, bootstrap.prior.snapshot.path),
-    pinned_end: bootstrap.prior.snapshot.data.window.end,
+  previous_scorecard: resolvedWindow.previous ? {
+    episode: resolvedWindow.previous.episodeArg.toUpperCase(),
+    path: path.relative(podcastDir, resolvedWindow.previous.file),
+    pinned_end: resolvedWindow.previous.end,
   } : null,
   generated_at_asia_taipei: generatedAt,
   sources: [

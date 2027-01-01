@@ -323,10 +323,69 @@ test('JP-59 跨年日曆不依賴圖卡宣告，壞宣告仍由圖卡端拒絕',
   assert.throws(() => readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep90' }), /BINDING_INVALID/)
 })
 
-test('JP-60 休市表改內容未換 window calendar version 必須拒絕', async () => {
+test('JP-60 休市表改內容未換 window calendar version 必須拒絕', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp60-closure-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  for (const name of ['calendar-date.mjs', 'emergency-closures.mjs', 'emergency-closures.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(dir, name))
+  }
   const source = fs.readFileSync(path.join(import.meta.dirname, 'market-closure.mjs'), 'utf8')
   const changed = source.replace("last_complete_session: '2026-12-31'", "last_complete_session: '2026-12-30'")
   assert.notEqual(changed, source)
-  await assert.rejects(import('data:text/javascript;base64,' + Buffer.from(changed).toString('base64')),
-    /WINDOW_CALENDAR_VERSION_MISMATCH/)
+  const target = path.join(dir, 'market-closure.mjs')
+  fs.writeFileSync(target, changed)
+  await assert.rejects(import(`${target}?jp60=${Date.now()}`), /WINDOW_CALENDAR_VERSION_MISMATCH/)
+})
+
+test('JP-128 P5：超過休市表涵蓋年度（2028）直接停止並指出缺哪一年；2025 舊日維持 null', async () => {
+  const { confirmedDualMarketClosure } = await import('./market-closure.mjs')
+  assert.throws(() => confirmedDualMarketClosure('2028-01-03'), /2028/u)
+  assert.equal(confirmedDualMarketClosure('2025-10-10'), null)
+  assert.equal(confirmedDualMarketClosure('2027-02-10')?.last_complete_session, '2027-02-01')
+})
+
+test('JP-128 連續休市：臨時停市（06-08）接年度休市（06-09）時 last_complete_session 連退到 06-07', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp128-chain-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  for (const name of ['market-closure.mjs', 'calendar-date.mjs', 'emergency-closures.mjs']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(dir, name))
+  }
+  const emergency = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'emergency-closures.json'), 'utf8'))
+  emergency.closures['2027-06-08'] = {
+    last_complete_session: '2027-06-07',
+    reason: '測試颱風',
+    announcement_url: null,
+    evidence: '測試連續休市',
+    market_data_only: false,
+  }
+  fs.writeFileSync(path.join(dir, 'emergency-closures.json'), `${JSON.stringify(emergency, null, 2)}\n`)
+  const mod = await import(`${path.join(dir, 'market-closure.mjs')}?chain=${Date.now()}`)
+  assert.equal(mod.confirmedDualMarketClosure('2027-06-08')?.last_complete_session, '2027-06-07')
+  assert.equal(mod.confirmedDualMarketClosure('2027-06-09')?.last_complete_session, '2027-06-07')
+  assert.equal(mod.lastTradingSessionOnOrBefore('2027-06-09'), '2027-06-07')
+})
+
+test('JP-128 v2 固定不變：改動現行表任何一列（含 10/23 與新增 12-24），v3 看得到但 v2 不變且不拋錯', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp128-v2-pin-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  for (const name of ['market-closure.mjs', 'calendar-date.mjs', 'emergency-closures.mjs']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(dir, name))
+  }
+  const emergency = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'emergency-closures.json'), 'utf8'))
+  emergency.closures['2026-10-23'].reason = '測試改動 10/23 原因'
+  emergency.closures['2026-12-24'] = {
+    last_complete_session: '2026-12-23',
+    reason: '測試新增臨時停市',
+    announcement_url: null,
+    evidence: '測試 v2 隔離',
+    market_data_only: false,
+  }
+  fs.writeFileSync(path.join(dir, 'emergency-closures.json'), `${JSON.stringify(emergency, null, 2)}\n`)
+  const mod = await import(`${path.join(dir, 'market-closure.mjs')}?v2pin=${Date.now()}`)
+  assert.equal(mod.confirmedDualMarketClosure('2026-10-23')?.reason, '測試改動 10/23 原因')
+  assert.equal(mod.confirmedDualMarketClosure('2026-12-24')?.last_complete_session, '2026-12-23')
+  const v2 = mod.closureForWindowCalendarVersion('market-closure-v2')
+  assert.equal(v2('2026-12-24'), null)
+  assert.equal(v2('2026-10-23')?.last_complete_session, '2026-10-22')
+  assert.equal(v2('2026-10-23')?.reason, '薔琵颱風')
 })

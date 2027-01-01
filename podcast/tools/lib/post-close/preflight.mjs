@@ -9,6 +9,7 @@ import {
   assertParentAlive,
   computeWeekWindow,
   isExecutable,
+  isValidIsoDate,
   logLine,
   logStamp,
   runQuiet,
@@ -93,11 +94,28 @@ export async function logTransportAndFingerprints(ctx) {
 export async function resolveDateWindow(ctx) {
   const todayDefault = zonedParts(new Date(), resolveEffectiveTimeZone(ctx.env)).isoDate
   ctx.today = ctx.env.PODCAST_TEST_TODAY || todayDefault
+  if (!isValidIsoDate(ctx.today)) {
+    await blockRun(ctx, 'date-window', 2, `日期窗計算失敗：TODAY=${ctx.today}`)
+    return
+  }
+  const todayRes = await runQuiet(
+    ctx.targetNodeBin,
+    ['tools/resolve-market-baseline.mjs', ctx.today],
+    { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: false },
+  )
+  if (todayRes.stderr) logLine(ctx, todayRes.stderr.replace(/\n$/u, ''))
+  const marketAsOf = todayRes.stdout.replace(/\r?\n$/u, '')
+  if (todayRes.rc !== 0 || !marketAsOf) {
+    await blockRun(ctx, 'date-window', 2, `無法由雙市場休市表解析當日最後交易日：TODAY=${ctx.today}`)
+    return
+  }
+  ctx.marketAsOf = marketAsOf
+
   let window
   try {
-    window = computeWeekWindow(ctx.today)
+    window = computeWeekWindow(ctx.marketAsOf)
   } catch {
-    await blockRun(ctx, 'date-window', 2, `日期窗計算失敗：TODAY=${ctx.today}`)
+    await blockRun(ctx, 'date-window', 2, `日期窗計算失敗：MARKET_AS_OF=${ctx.marketAsOf}`)
     return
   }
   ctx.monday = window.monday
