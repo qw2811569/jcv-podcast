@@ -416,23 +416,49 @@ function loadTpexLedger(calendar, ledgerPath) {
       const date = event?.date
       if (!isIsoDate(date)) throw new Error(`TPEx ledger ${stockId}[${index}] 日期不合法`)
       if (date < winStart || date > winEnd) continue
-      const cash = number(event.cash)
-      const stockRatio = number(event.stock_ratio)
-      const subRatio = number(event.sub_ratio)
-      const subPrice = number(event.sub_price)
-      if ([cash, stockRatio, subRatio, subPrice].some((value) => value == null || value < 0)) {
-        if (isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
-        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 公司行動數值缺漏或為負`)
+      try {
+        const validated = validateCorporateActionNumbers(
+          {
+            cash_dividend: event.cash,
+            stock_dividend_ratio: event.stock_ratio,
+            subscription_ratio: event.sub_ratio,
+            subscription_price: event.sub_price,
+          },
+          {
+            table: 'TPEx ledger',
+            fieldNames: {
+              cash_dividend: 'cash',
+              stock_dividend_ratio: 'stock_ratio',
+              subscription_ratio: 'sub_ratio',
+              subscription_price: 'sub_price',
+            },
+            rawValues: {
+              cash_dividend: event.cash,
+              stock_dividend_ratio: event.stock_ratio,
+              subscription_ratio: event.sub_ratio,
+              subscription_price: event.sub_price,
+            },
+          },
+        )
+        if (!windows.some((window) => date >= window.from && date <= window.to)) {
+          throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 不在任何 declared window`)
+        }
+        addCalendarEvent(calendar, stockId, {
+          date,
+          cash: validated.cash_dividend,
+          ratio: null,
+          stockRatio: validated.stock_dividend_ratio,
+          subRatio: validated.subscription_ratio,
+          subPrice: validated.subscription_price,
+        })
+        rowCount += 1
+      } catch (error) {
+        if (error instanceof StrictNumberParseError && isDeclaredActionIncomplete(stockId)) {
+          skippedIncompleteStocks.add(stockId)
+          continue
+        }
+        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} ${error.message}`)
       }
-      if (subRatio > 0 && subPrice <= 0) {
-        if (isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
-        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 有現增比例但認購價非正數`)
-      }
-      if (!windows.some((window) => date >= window.from && date <= window.to)) {
-        throw new Error(`TPEx ledger ${stockId} ${weekdayDate(date)} 不在任何 declared window`)
-      }
-      addCalendarEvent(calendar, stockId, { date, cash, ratio: null, stockRatio, subRatio, subPrice })
-      rowCount += 1
     }
   }
   return { ledgerPath, rowCount, coveredFrom: ledger.covered_from, coveredTo: ledger.covered_to, windows }

@@ -19,16 +19,16 @@ import { fileURLToPath } from 'node:url'
 
 const EMPTY_MEANS_ZERO_PATH = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
 
-/** @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>> | null} */
-let cachedEmptyMeansZeroFields = null
+/** @type {{ fields: Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>, patterns: Readonly<{ plain: RegExp, with_unit: RegExp }> } | null} */
+let cachedOfficialNumberRules = null
 
 /**
- * 懶載入共用白名單 JSON（讀一次記住）：只用純數字函式（不碰空白＝0 白名單）的呼叫端
- * 不得因缺少這份 JSON 而無法 import；真正查白名單的那一刻缺檔或格式錯照舊停。
- * @returns {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
+ * 懶載入共用白名單與數字格式 JSON（讀一次記住）：只用純數字函式（不碰空白＝0 白名單或字串數字格式）的呼叫端
+ * 不得因缺少這份 JSON 而無法 import；真正查白名單或解析字串數字的那一刻缺檔或格式錯照舊停。
+ * @returns {{ fields: Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>, patterns: Readonly<{ plain: RegExp, with_unit: RegExp }> }}
  */
-export function getOfficialEmptyMeansZeroFields() {
-  if (cachedEmptyMeansZeroFields !== null) return cachedEmptyMeansZeroFields
+function loadOfficialNumberRules() {
+  if (cachedOfficialNumberRules !== null) return cachedOfficialNumberRules
   const parsed = JSON.parse(fs.readFileSync(EMPTY_MEANS_ZERO_PATH, 'utf8'))
   if (parsed?.schema_version !== 1 || !parsed.fields || typeof parsed.fields !== 'object' || Array.isArray(parsed.fields)) {
     throw new Error(`空白代表 0 白名單格式不合法：${EMPTY_MEANS_ZERO_PATH}`)
@@ -36,6 +36,24 @@ export function getOfficialEmptyMeansZeroFields() {
   const entries = Object.entries(parsed.fields)
   if (entries.length === 0) {
     throw new Error(`空白代表 0 白名單不得為空：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  const rawPatterns = parsed.number_patterns
+  if (
+    !rawPatterns || typeof rawPatterns !== 'object' || Array.isArray(rawPatterns)
+    || typeof rawPatterns.plain !== 'string' || !rawPatterns.plain.trim()
+    || typeof rawPatterns.with_unit !== 'string' || !rawPatterns.with_unit.trim()
+  ) {
+    throw new Error(`數字格式規則 number_patterns 不合法：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  /** @type {RegExp} */
+  let plain
+  /** @type {RegExp} */
+  let withUnit
+  try {
+    plain = new RegExp(rawPatterns.plain, 'u')
+    withUnit = new RegExp(rawPatterns.with_unit, 'u')
+  } catch (err) {
+    throw new Error(`數字格式規則 number_patterns 無法編譯（${EMPTY_MEANS_ZERO_PATH}）：${err instanceof Error ? err.message : String(err)}`)
   }
   /** @type {Record<string, Readonly<EmptyMeansZeroSpec>>} */
   const frozen = {}
@@ -54,8 +72,27 @@ export function getOfficialEmptyMeansZeroFields() {
       reason: spec.reason,
     })
   }
-  cachedEmptyMeansZeroFields = Object.freeze(frozen)
-  return cachedEmptyMeansZeroFields
+  cachedOfficialNumberRules = Object.freeze({
+    fields: Object.freeze(frozen),
+    patterns: Object.freeze({ plain, with_unit: withUnit }),
+  })
+  return cachedOfficialNumberRules
+}
+
+/**
+ * 懶載入共用白名單 fields。
+ * @returns {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
+ */
+export function getOfficialEmptyMeansZeroFields() {
+  return loadOfficialNumberRules().fields
+}
+
+/**
+ * 懶載入共用數字格式正本（plain／with_unit，皆來自 JSON）。
+ * @returns {Readonly<{ plain: RegExp, with_unit: RegExp }>}
+ */
+export function getOfficialNumberPatterns() {
+  return loadOfficialNumberRules().patterns
 }
 
 /** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。
@@ -109,9 +146,6 @@ export class StrictNumberParseError extends Error {
  * @typedef {{ cash_dividend: number, stock_dividend_ratio: number, subscription_ratio: number, subscription_price: number }} CorporateActionNumbers
  */
 
-const STRICT_PLAIN_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u
-const STRICT_UNIT_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$/u
-
 /**
  * 嚴格解析官方表或結構化財經數值，明確區分三種情況：
  *   1. 真的是 0 或合法數字 → 回傳數值。
@@ -154,7 +188,8 @@ export function parseOfficialNumber(
       const spec = Object.hasOwn(whitelist, specKey) ? whitelist[specKey] : undefined
       return spec?.allowBlankString ? 0 : throwUnreadable()
     }
-    const pattern = allowUnitSuffix ? STRICT_UNIT_NUMBER_RE : STRICT_PLAIN_NUMBER_RE
+    const patterns = getOfficialNumberPatterns()
+    const pattern = allowUnitSuffix ? patterns.with_unit : patterns.plain
     const match = trimmed.match(pattern)
     if (!match) return throwUnreadable()
     const parsed = Number(match[1].replaceAll(',', ''))

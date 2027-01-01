@@ -10,6 +10,7 @@ import { adjustedTotalReturnPct } from './lib/market-fetch.mjs'
 import { adjustedReturn } from './lib/strategy-evaluation.mjs'
 import { calculateReturn } from './collect-weekly-scorecard.mjs'
 import { reconstructRightsValue, resolveOfficialCapitalEvent } from './lib/official-capital-events.mjs'
+import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SCANNER_PY = path.join(HERE, 'scan_biaotai.py')
@@ -86,6 +87,12 @@ test('四份含息報酬公式：無事件、純除息、純除權、除權息�
       start: 120,
       end: 105,
       events: [{ date: '2026-08-19', cash_dividend: 3.2, stock_dividend_ratio: 0.15, subscription_ratio: 0, subscription_price: 0 }],
+    },
+    {
+      name: '無現增（認購率 0、認購價 0）',
+      start: 100,
+      end: 103,
+      events: [{ date: '2026-08-18', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_price: 0 }],
     },
     {
       name: '同窗多事件依日期序',
@@ -206,6 +213,7 @@ test('現金增資（認購價≠前收盤，認購率含員工＋公開承銷�
 test('該停的都要停：認購率 > 0 且認購價為 0、負數、null、空字串、--、註3，三份全部拒絕', () => {
   const badEvents = [
     { name: '認購率>0 認購價=0', event: { date: '2026-08-18', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: 0 } },
+    { name: '認購率空白', event: { date: '2026-08-18', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: '', subscription_price: 0 } },
     { name: '認購價為負', event: { date: '2026-08-18', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: -10 } },
     { name: '現金股利為負', event: { date: '2026-08-18', cash_dividend: -1, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_price: 0 } },
     { name: '認購價為 null', event: { date: '2026-08-18', cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: null } },
@@ -219,6 +227,72 @@ test('該停的都要停：認購率 > 0 且認購價為 0、負數、null、空
     assert.equal(pyRes.ok, false, `${tc.name}: scan_biaotai.py 必須停止，不可算出 ${pyRes.value}`)
     assert.throws(() => adjustedTotalReturnPct(100, 95, [tc.event]), `${tc.name}: market-fetch.mjs 必須停止`)
     assert.throws(() => adjustedReturn(100, 95, [tc.event]), `${tc.name}: strategy-evaluation.mjs 必須停止`)
+  }
+})
+
+test('JP-120 R7：JS 與 Python 認購率／認購價驗證與全形數字解析對同一組案例結果一致', () => {
+  const cases = [
+    { name: '認購率 0.1 認購價 0', ok: false, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: 0 } },
+    { name: '認購率 0 認購價 0', ok: true, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0, subscription_price: 0 } },
+    { name: '認購率空白', ok: false, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: '', subscription_price: 0 } },
+    { name: '認購率 0.1 認購價 65', ok: true, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: 65 } },
+    { name: '認購率 0.1 認購價 -1', ok: false, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: 0.1, subscription_price: -1 } },
+    { name: '認購率全形字串', ok: false, event: { cash_dividend: 0, stock_dividend_ratio: 0, subscription_ratio: '０.１', subscription_price: 65 } },
+  ]
+  const pyScript = [
+    'import importlib.util, json, sys',
+    `spec = importlib.util.spec_from_file_location("scan_biaotai", ${JSON.stringify(SCANNER_PY)})`,
+    'mod = importlib.util.module_from_spec(spec)',
+    'spec.loader.exec_module(mod)',
+    'payload = json.load(sys.stdin)',
+    'val_results = []',
+    'for ev in payload["events"]:',
+    '    try:',
+    '        c, s, sr, sp = mod._validate_corporate_action_event(ev, table="corporate_action_event", strict_numeric_type=True, allow_missing_keys=False)',
+    '        val_results.append({"ok": True, "values": [c, s, sr, sp]})',
+    '    except Exception as exc:',
+    '        val_results.append({"ok": False, "error": str(exc)})',
+    'num_results = []',
+    'for item in payload["numbers"]:',
+    '    try:',
+    '        v = mod._parse_official_number(item["value"], table="T", field="F", allow_unit_suffix=item["unit"])',
+    '        num_results.append({"ok": True, "value": v})',
+    '    except Exception as exc:',
+    '        num_results.append({"ok": False, "error": str(exc)})',
+    'print(json.dumps({"val": val_results, "num": num_results}, ensure_ascii=False))',
+  ].join('\n')
+  const numbers = [
+    { name: '全形小數', value: '１２.５', unit: false },
+    { name: '全形帶單位', value: '１２.５ 元／股', unit: true },
+  ]
+  const res = runPythonScanner(pyScript, { events: cases.map((c) => c.event), numbers })
+  assert.equal(res.status, 0, `${res.stdout}\n${res.stderr}`)
+  const pyOut = JSON.parse(res.stdout)
+
+  for (let i = 0; i < cases.length; i += 1) {
+    const tc = cases[i]
+    let jsOk = true
+    let jsValues = null
+    try {
+      const out = validateCorporateActionNumbers(tc.event, { table: 'corporate_action_event' })
+      jsValues = [out.cash_dividend, out.stock_dividend_ratio, out.subscription_ratio, out.subscription_price]
+    } catch {
+      jsOk = false
+    }
+    assert.equal(jsOk, tc.ok, `${tc.name} JS ok`)
+    assert.equal(pyOut.val[i].ok, tc.ok, `${tc.name} Python ok`)
+    if (tc.ok) {
+      assert.deepEqual(jsValues, pyOut.val[i].values, `${tc.name} JS 與 Python 結果須相等`)
+    }
+  }
+
+  for (let i = 0; i < numbers.length; i += 1) {
+    const nc = numbers[i]
+    assert.throws(
+      () => parseOfficialNumber(nc.value, { table: 'T', field: 'F', allowUnitSuffix: nc.unit }),
+      `${nc.name}: JS 必須拒絕全形數字`,
+    )
+    assert.equal(pyOut.num[i].ok, false, `${nc.name}: Python 必須拒絕全形數字（得到 ${pyOut.num[i].value}）`)
   }
 })
 

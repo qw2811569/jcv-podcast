@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
   getOfficialEmptyMeansZeroFields,
+  getOfficialNumberPatterns,
   parseOfficialNumber,
   parseTwseSignedPoints,
 } from './strict-number.mjs'
@@ -52,11 +53,34 @@ test('parseOfficialNumber：白名單欄位留空／undefined 回 0，且每筆�
   )
 })
 
-test('getOfficialEmptyMeansZeroFields：與共用 JSON 完全一致', () => {
+test('getOfficialEmptyMeansZeroFields 與 getOfficialNumberPatterns：與共用 JSON 完全一致且不含 \\d', () => {
   const sharedPath = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
   const shared = JSON.parse(fs.readFileSync(sharedPath, 'utf8'))
   assert.equal(shared.schema_version, 1)
   assert.deepEqual(getOfficialEmptyMeansZeroFields(), shared.fields)
+  assert.ok(shared.number_patterns && typeof shared.number_patterns === 'object')
+  assert.equal(typeof shared.number_patterns.plain, 'string')
+  assert.equal(typeof shared.number_patterns.with_unit, 'string')
+  assert.ok(!shared.number_patterns.plain.includes('\\d'), 'plain regex 須用 [0-9] 不用 \\d')
+  assert.ok(!shared.number_patterns.with_unit.includes('\\d'), 'with_unit regex 須用 [0-9] 不用 \\d')
+  const patterns = getOfficialNumberPatterns()
+  assert.equal(patterns.plain.source, shared.number_patterns.plain)
+  assert.equal(patterns.with_unit.source, shared.number_patterns.with_unit)
+})
+
+test('parseOfficialNumber：全形數字一律拒絕', () => {
+  assert.throws(
+    () => parseOfficialNumber('１２.５', { table: 'TWSE T86', field: '外資' }),
+    /TWSE T86.*外資/,
+  )
+  assert.throws(
+    () => parseOfficialNumber('１２.５ 元／股', { table: 'TWSE TWT49UDetail', field: '每股認購金額', allowUnitSuffix: true }),
+    /TWSE TWT49UDetail.*每股認購金額/,
+  )
+  assert.throws(
+    () => parseOfficialNumber('１,２３４', { table: 'TWSE FMTQIK', field: '成交金額' }),
+    /TWSE FMTQIK.*成交金額/,
+  )
 })
 
 test('parseOfficialNumber：白名單欄位碰到 null／--／註4／尚未公告 仍必須報錯', () => {
@@ -137,7 +161,7 @@ test('parseTwseSignedPoints：認得合法 HTML／符號，認不得一律報錯
   }
 })
 
-test('JP-120 懶載入：缺共用白名單 JSON 時，純數字函式照常能用，用到白名單才停並寫出檔名', (t) => {
+test('JP-120 懶載入：缺共用白名單與數字規則 JSON 時，純數字函式照常能用，解析字串或查白名單才停並寫出檔名；缺 number_patterns 也必停', (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'strict-number-lazy-'))
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
   const libDir = path.join(tmp, 'tools', 'lib')
@@ -151,11 +175,29 @@ test('JP-120 懶載入：缺共用白名單 JSON 時，純數字函式照常能�
     assert.equal(mod.strictFinite(12.5), 12.5)
     assert.equal(mod.strictPositive(3), 3)
     assert.equal(mod.parseTwseSignedPoints(5, '+'), 5)
-    assert.equal(mod.parseOfficialNumber('12.5', { table: 'T', field: 'F' }), 12.5)
+    assert.equal(mod.parseOfficialNumber(12.5, { table: 'T', field: 'F' }), 12.5)
+    assert.throws(() => mod.parseOfficialNumber('12.5', { table: 'T', field: 'F' }), /official-empty-means-zero-fields\\.json/)
     assert.throws(() => mod.parseOfficialNumber('', { table: 'TPEx tpex_exright_prepost', field: 'StockDividendRatio' }), /official-empty-means-zero-fields\\.json/)
     assert.throws(() => mod.parseOfficialNumber(undefined, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }), /official-empty-means-zero-fields\\.json/)
+    assert.throws(() => mod.getOfficialNumberPatterns(), /official-empty-means-zero-fields\\.json/)
     assert.throws(() => mod.getOfficialEmptyMeansZeroFields(), /official-empty-means-zero-fields\\.json/)
   `
   const res = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' })
   assert.equal(res.status, 0, `${res.stdout}${res.stderr}`)
+
+  // 缺 number_patterns 時必須停
+  const dataDir = path.join(tmp, 'data')
+  fs.mkdirSync(dataDir, { recursive: true })
+  const sharedPath = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
+  const broken = JSON.parse(fs.readFileSync(sharedPath, 'utf8'))
+  delete broken.number_patterns
+  fs.writeFileSync(path.join(dataDir, 'official-empty-means-zero-fields.json'), JSON.stringify(broken))
+  const scriptBroken = `
+    import assert from 'node:assert/strict'
+    const mod = await import(${JSON.stringify(pathToFileURL(dst).href)})
+    assert.throws(() => mod.getOfficialNumberPatterns(), /number_patterns/)
+    assert.throws(() => mod.parseOfficialNumber('12.5', { table: 'T', field: 'F' }), /number_patterns/)
+  `
+  const resBroken = spawnSync(process.execPath, ['--input-type=module', '-e', scriptBroken], { encoding: 'utf8' })
+  assert.equal(resBroken.status, 0, `${resBroken.stdout}${resBroken.stderr}`)
 })

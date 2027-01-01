@@ -1434,21 +1434,17 @@ def return_window_events(
 
 
 _MISSING = object()
-STRICT_PLAIN_NUMBER_RE = re.compile(r"^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$")
-STRICT_UNIT_NUMBER_RE = re.compile(
-    r"^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$"
-)
 _EMPTY_MEANS_ZERO_PATH = (
     Path(__file__).resolve().parent.parent / "data" / "official-empty-means-zero-fields.json"
 )
-_OFFICIAL_EMPTY_MEANS_ZERO_CACHE: dict[str, dict[str, Any]] | None = None
+_OFFICIAL_NUMBER_RULES_CACHE: tuple[dict[str, dict[str, Any]], dict[str, re.Pattern[str]]] | None = None
 
 
-def get_official_empty_means_zero_fields() -> dict[str, dict[str, Any]]:
-    """Lazy-load and cache the shared empty-means-zero whitelist JSON."""
-    global _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
-    if _OFFICIAL_EMPTY_MEANS_ZERO_CACHE is not None:
-        return _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
+def _load_official_number_rules() -> tuple[dict[str, dict[str, Any]], dict[str, re.Pattern[str]]]:
+    """Lazy-load and cache shared empty-means-zero whitelist and number regexes."""
+    global _OFFICIAL_NUMBER_RULES_CACHE
+    if _OFFICIAL_NUMBER_RULES_CACHE is not None:
+        return _OFFICIAL_NUMBER_RULES_CACHE
     try:
         empty_doc = json.loads(_EMPTY_MEANS_ZERO_PATH.read_text(encoding="utf-8"))
         if (
@@ -1458,12 +1454,35 @@ def get_official_empty_means_zero_fields() -> dict[str, dict[str, Any]]:
             or not empty_doc["fields"]
         ):
             raise ValueError("schema_version 必須為 1 且 fields 必須是非空物件")
-        _OFFICIAL_EMPTY_MEANS_ZERO_CACHE = empty_doc["fields"]
-    except (OSError, ValueError, json.JSONDecodeError) as empty_err:
+        raw_patterns = empty_doc.get("number_patterns")
+        if (
+            not isinstance(raw_patterns, dict)
+            or not isinstance(raw_patterns.get("plain"), str)
+            or not raw_patterns["plain"].strip()
+            or not isinstance(raw_patterns.get("with_unit"), str)
+            or not raw_patterns["with_unit"].strip()
+        ):
+            raise ValueError("number_patterns 必須包含非空的 plain 與 with_unit")
+        patterns = {
+            "plain": re.compile(raw_patterns["plain"]),
+            "with_unit": re.compile(raw_patterns["with_unit"]),
+        }
+        _OFFICIAL_NUMBER_RULES_CACHE = (empty_doc["fields"], patterns)
+    except (OSError, ValueError, TypeError, re.error, json.JSONDecodeError) as empty_err:
         raise SystemExit(
-            f"找不到或無法解析空白代表 0 白名單 {_EMPTY_MEANS_ZERO_PATH}；不得用預設值繼續"
+            f"找不到或無法解析空白代表 0 與數字規則檔 {_EMPTY_MEANS_ZERO_PATH}；不得用預設值繼續"
         ) from empty_err
-    return _OFFICIAL_EMPTY_MEANS_ZERO_CACHE
+    return _OFFICIAL_NUMBER_RULES_CACHE
+
+
+def get_official_empty_means_zero_fields() -> dict[str, dict[str, Any]]:
+    """Lazy-load and cache the shared empty-means-zero whitelist JSON."""
+    return _load_official_number_rules()[0]
+
+
+def get_official_number_patterns() -> dict[str, re.Pattern[str]]:
+    """Lazy-load and cache the shared official number regex patterns."""
+    return _load_official_number_rules()[1]
 
 
 def _parse_official_number(
@@ -1495,11 +1514,12 @@ def _parse_official_number(
             if spec and spec.get("allowBlankString"):
                 return 0.0
             raise DataAbort(f"{prefix}解析不出官方數字" if label else prefix)
-        pattern = STRICT_UNIT_NUMBER_RE if allow_unit_suffix else STRICT_PLAIN_NUMBER_RE
+        patterns = get_official_number_patterns()
+        pattern = patterns["with_unit"] if allow_unit_suffix else patterns["plain"]
         match = pattern.fullmatch(trimmed)
         if not match:
             raise DataAbort(f"{prefix}解析不出官方數字" if label else prefix)
-        num_text = match.group(1) if allow_unit_suffix else match.group(0)
+        num_text = match.group(1)
         parsed = float(num_text.replace(",", ""))
     else:
         raise DataAbort(f"{prefix}解析不出官方數字" if label else prefix)
@@ -1546,6 +1566,8 @@ def _validate_corporate_action_event(
     event: dict[str, Any], *, table: str, strict_numeric_type: bool = True,
     allow_missing_keys: bool = True,
     keys: tuple[str, str, str, str] = ("cash_dividend", "stock_dividend_ratio", "subscription_ratio", "subscription_price"),
+    field_names: dict[str, str] | None = None,
+    raw_values: dict[str, Any] | None = None,
 ) -> tuple[float, float, float, float]:
     internal_fields = ("cash_dividend", "stock_dividend_ratio", "subscription_ratio", "subscription_price")
     vals: list[float] = []
@@ -1556,13 +1578,16 @@ def _validate_corporate_action_event(
         try:
             vals.append(_parse_official_number(raw, table=parse_table, field=parse_field, strict_numeric_type=strict_numeric_type))
         except DataAbort as exc:
-            err = DataAbort(f"表「{table}」欄「{key}」：{exc}")
-            err.field = key  # type: ignore[attr-defined]
+            out_field = (field_names or {}).get(internal, key)
+            err = DataAbort(f"表「{table}」欄「{out_field}」：{exc}")
+            err.field = out_field  # type: ignore[attr-defined]
             raise err from exc
     cash, stock_ratio, sub_ratio, sub_price = vals
     if sub_ratio > 0 and not (sub_price > 0):
-        err = DataAbort(f"表「{table}」欄「{keys[3]}」認購率 > 0 但認購價無效：{event.get(keys[3])!r}")
-        err.field = keys[3]  # type: ignore[attr-defined]
+        out_field = (field_names or {}).get("subscription_price", keys[3])
+        shown = raw_values["subscription_price"] if (raw_values and "subscription_price" in raw_values) else event.get(keys[3])
+        err = DataAbort(f"表「{table}」欄「{out_field}」認購率 > 0 但認購價無效：{shown!r}")
+        err.field = out_field  # type: ignore[attr-defined]
         raise err
     return cash, stock_ratio, sub_ratio, sub_price
 
@@ -2008,6 +2033,7 @@ class OfficialFetcher:
         )
         cache_hit = cache_is_fresh and not bypass_cache and (not self.refresh or frozen_as_of_cache)
         transport = "cache" if cache_hit else "urllib"
+        cache_validation_error: DataAbort | None = None
         if cache_hit:
             try:
                 with cache_path.open(encoding="utf-8") as handle:
@@ -2022,11 +2048,12 @@ class OfficialFetcher:
             if cache_hit and validator:
                 try:
                     validator(body)
-                except DataAbort:
+                except DataAbort as val_err:
                     # Exact-date company snapshots and flow callers opt in to
                     # re-fetching invalid legacy cache. Validate before replace.
                     if not (frozen_as_of_cache or refetch_invalid_cache):
                         raise
+                    cache_validation_error = val_err
                     cache_hit = False
                     transport = "urllib"
         if not cache_hit:
@@ -2072,7 +2099,8 @@ class OfficialFetcher:
                 except Exception as exc:  # urllib has several disjoint error classes
                     last_error = exc
                     if attempt == 4:
-                        raise DataAbort(f"{source} 抓取／驗證失敗：{exc}") from exc
+                        extra = f"；快取驗證：{cache_validation_error}" if cache_validation_error is not None else ""
+                        raise DataAbort(f"{source} 抓取／驗證失敗：{exc}{extra}") from exc
                     time.sleep(attempt * 1.5)
             else:  # pragma: no cover - defensive; loop either breaks or raises
                 raise DataAbort(f"{source} 抓取失敗：{last_error}")
@@ -2172,12 +2200,16 @@ def validate_exact_date(body: dict[str, Any], expected: date, source: str) -> No
         )
 
 
+OFFICIAL_NO_TRADE_CLOSE_MARKERS = frozenset({"", "--", "---"})
+
+
 def _parse_price_rows(
     rows: list[Any],
     *,
     fields: Any,
     table: str,
     close_idx: int,
+    close_field: str,
     high_idx: int,
     shares_idx: int,
     turnover_idx: int,
@@ -2211,10 +2243,30 @@ def _parse_price_rows(
                 "unreadable_cells": [width_err],
             }
             continue
-        close = number(row[close_idx])
-        if close is None:
+        raw_close = row[close_idx] if close_idx < len(row) else _MISSING
+        if isinstance(raw_close, str) and raw_close.strip() in OFFICIAL_NO_TRADE_CLOSE_MARKERS:
             continue
         row_errors: list[dict[str, Any]] = []
+        close: float | None = None
+        try:
+            parsed_close = _parse_official_number(
+                raw_close, table=table, field=close_field, allow_negative=False
+            )
+            if not (parsed_close > 0):
+                raise DataAbort(f"表「{table}」欄「{close_field}」收盤價必須為正數：{raw_close!r}")
+            close = parsed_close
+        except DataAbort as exc:
+            entry = {
+                "file": source_file or table,
+                "date": day_iso,
+                "stock_id": stock_id,
+                "field": close_field,
+                "raw_value": "<missing>" if raw_close is _MISSING else raw_close,
+                "reason": str(exc),
+            }
+            row_errors.append(entry)
+            if unreadable is not None:
+                unreadable.append(entry)
         parsed: dict[str, float | None] = {}
         for out_key, col_idx, field_name in (
             ("shares", shares_idx, shares_field),
@@ -2266,6 +2318,7 @@ def parse_twse_prices(
         fields=(table or {}).get("fields"),
         table="TWSE MI_INDEX",
         close_idx=8,
+        close_field="收盤價",
         high_idx=6,
         shares_idx=2,
         turnover_idx=4,
@@ -2291,6 +2344,7 @@ def parse_tpex_prices(
         fields=(table or {}).get("fields"),
         table="TPEx dailyQuotes",
         close_idx=2,
+        close_field="收盤",
         high_idx=5,
         shares_idx=8,
         turnover_idx=9,
@@ -2504,6 +2558,16 @@ def fetch_price_day(
     return {"上市": twse_rows, "上櫃": tpex_rows}
 
 
+def _format_unreadable_summary(cells: list[dict[str, Any]], limit: int = 5) -> str:
+    if not cells:
+        return ""
+    sample = "；".join(
+        f"檔名={c.get('file')} 代號={c.get('stock_id')} 欄位={c.get('field')} 原值={c.get('raw_value')!r}"
+        for c in cells[:limit]
+    )
+    return f"（讀不懂共 {len(cells)} 格，前 {min(len(cells), limit)} 格：{sample}）"
+
+
 def fetch_flow_day(
     fetcher: OfficialFetcher,
     day: date,
@@ -2522,40 +2586,48 @@ def fetch_flow_day(
         f"?date={urllib.parse.quote(slash(day))}&type=Daily&response=json"
     )
     def validate_flow(
-        body: dict[str, Any], label: str,
+        body: dict[str, Any], label: str, cache_name: str,
         parser: Callable[..., dict[str, Any]],
     ) -> None:
         if not isinstance(body, dict):
             raise DataAbort(f"{date_label(day)} {label} 法人回應不是 JSON object；不得寫入 cache")
         validate_exact_date(body, day, label)
+        check_unreadable: list[dict[str, Any]] = []
         try:
-            rows = parser(body)
+            rows = parser(body, unreadable=check_unreadable, source_file=cache_name, day_iso=day.isoformat())
         except (TypeError, ValueError, KeyError, IndexError, AttributeError) as exc:
             raise DataAbort(f"{date_label(day)} {label} 法人資料結構不符；不得寫入 cache") from exc
         if not rows or not any(r.get("flow_verified", True) for r in rows.values()):
-            raise DataAbort(f"{date_label(day)} {label} 法人資料尚未完整；不得寫入 cache")
+            detail = _format_unreadable_summary(check_unreadable)
+            raise DataAbort(f"{date_label(day)} {label} 法人資料尚未完整；不得寫入 cache{detail}")
 
     twse = fetcher.json(
         "TWSE T86", twse_url, twse_cache,
-        validator=lambda body: validate_flow(body, "TWSE T86", parse_twse_flows),
+        validator=lambda body: validate_flow(body, "TWSE T86", twse_cache, parse_twse_flows),
         refetch_invalid_cache=True,
     )
     tpex = fetcher.json(
         "TPEx insti/dailyTrade", tpex_url, tpex_cache,
-        validator=lambda body: validate_flow(body, "TPEx insti/dailyTrade", parse_tpex_flows),
+        validator=lambda body: validate_flow(body, "TPEx insti/dailyTrade", tpex_cache, parse_tpex_flows),
         refetch_invalid_cache=True,
     )
     validate_exact_date(twse, day, "TWSE T86")
     validate_exact_date(tpex, day, "TPEx insti/dailyTrade")
-    twse_rows = parse_twse_flows(twse, unreadable=unreadable, source_file=twse_cache, day_iso=day.isoformat())
-    tpex_rows = parse_tpex_flows(tpex, unreadable=unreadable, source_file=tpex_cache, day_iso=day.isoformat())
+    twse_bad: list[dict[str, Any]] = []
+    tpex_bad: list[dict[str, Any]] = []
+    twse_rows = parse_twse_flows(twse, unreadable=twse_bad, source_file=twse_cache, day_iso=day.isoformat())
+    tpex_rows = parse_tpex_flows(tpex, unreadable=tpex_bad, source_file=tpex_cache, day_iso=day.isoformat())
+    if unreadable is not None:
+        unreadable.extend(twse_bad)
+        unreadable.extend(tpex_bad)
     if (
         not twse_rows
         or not tpex_rows
         or not any(r.get("flow_verified", True) for r in twse_rows.values())
         or not any(r.get("flow_verified", True) for r in tpex_rows.values())
     ):
-        raise DataAbort(f"{date_label(day)} 法人資料未完整涵蓋上市與上櫃")
+        detail = _format_unreadable_summary(twse_bad + tpex_bad)
+        raise DataAbort(f"{date_label(day)} 法人資料未完整涵蓋上市與上櫃{detail}")
     return {"上市": twse_rows, "上櫃": tpex_rows}
 
 
@@ -3412,7 +3484,6 @@ def _build_company_maps(
 
 TPEX_EXDAILYQ_FIELDS = ("除權息日期", "代號", "現金股利", "每仟股無償配股", "現金增資股數", "現金增資認購價", "原股東認購股數", "按持股比例仟股認購")
 TPEX_SECURITY_ID_RE = re.compile(r"^(?=.{2,12}$)(?=.*\d)[0-9A-Z]+$")
-STRICT_DECIMAL_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 
 
 def _tpex_exdailyq_url(action_start: date, week_end: date) -> str:
@@ -3540,17 +3611,32 @@ def parse_tpex_exdailyq_actions(
                     continue
                 raise DataAbort(f"{label} {code}:{event_day} 有現金增資股數但原股東認購股數為 0")
             sub_ratio = (per_k_sub / 1000.0) * sub_shares / orig_shares if sub_shares > 0 else 0.0
-            if sub_ratio > 0 and sub_price <= 0:
+            try:
+                cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
+                    {
+                        "cash_dividend": cash,
+                        "stock_dividend_ratio": stock_ratio,
+                        "subscription_ratio": sub_ratio,
+                        "subscription_price": sub_price,
+                    },
+                    table=label,
+                    strict_numeric_type=True,
+                    allow_missing_keys=False,
+                    field_names={"subscription_price": "現金增資認購價"},
+                    raw_values={"subscription_price": row[at["現金增資認購價"]]},
+                )
+            except DataAbort as val_exc:
                 if isolate_bad_rows and common:
                     unreadable.append({
                         "file": source_file or label, "date": event_day.isoformat(),
-                        "stock_id": code, "field": "現金增資認購價", "raw_value": row[at["現金增資認購價"]],
-                        "reason": f"{label} {code}:{event_day} 有現增比例但認購價非正數",
+                        "stock_id": code, "field": getattr(val_exc, "field", "現金增資認購價"),
+                        "raw_value": row[at["現金增資認購價"]],
+                        "reason": str(val_exc),
                     })
                     bad_stocks.add(code)
                     bad_row_count += 1
                     continue
-                raise DataAbort(f"{label} {code}:{event_day} 有現增比例但認購價非正數")
+                raise DataAbort(f"{label} {code}:{event_day} {val_exc}") from val_exc
             if common and cash == 0 and stock_ratio == 0 and sub_ratio == 0:
                 if isolate_bad_rows:
                     unreadable.append({
@@ -3752,13 +3838,27 @@ def fetch_corporate_actions(
             if not detail_ok:
                 continue
             cash, stock_ratio, subscription_ratio, subscription_price = parsed_detail
-            if subscription_ratio > 0 and not (subscription_price > 0):
+            try:
+                cash, stock_ratio, subscription_ratio, subscription_price = _validate_corporate_action_event(
+                    {
+                        "cash_dividend": cash,
+                        "stock_dividend_ratio": stock_ratio,
+                        "subscription_ratio": subscription_ratio,
+                        "subscription_price": subscription_price,
+                    },
+                    table="TWSE TWT49UDetail",
+                    strict_numeric_type=True,
+                    allow_missing_keys=False,
+                    field_names={"subscription_price": "每股認購金額"},
+                    raw_values={"subscription_price": detail_map.get("每股認購金額", _MISSING)},
+                )
+            except DataAbort as val_exc:
                 _record_bad_cell(
                     unreadable_cells, unverified_action_stocks,
                     file=detail_cache, day_iso=action_day.isoformat(),
-                    stock_id=stock_id, field="每股認購金額",
+                    stock_id=stock_id, field=getattr(val_exc, "field", "每股認購金額"),
                     raw_value=detail_map.get("每股認購金額", _MISSING),
-                    reason="認購率 > 0 但每股認購金額無效",
+                    reason=str(val_exc),
                 )
                 continue
         else:
@@ -3811,13 +3911,27 @@ def fetch_corporate_actions(
             if not row_ok:
                 continue
             cash, stock_ratio, sub_ratio, sub_price = vals
-            if sub_ratio > 0 and not (sub_price > 0):
+            try:
+                cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
+                    {
+                        "cash_dividend": cash,
+                        "stock_dividend_ratio": stock_ratio,
+                        "subscription_ratio": sub_ratio,
+                        "subscription_price": sub_price,
+                    },
+                    table="TPEx tpex_exright_prepost",
+                    strict_numeric_type=True,
+                    allow_missing_keys=False,
+                    field_names={"subscription_price": "SubscriptionPricePerShare"},
+                    raw_values={"subscription_price": row.get("SubscriptionPricePerShare", _MISSING)},
+                )
+            except DataAbort as val_exc:
                 _record_bad_cell(
                     prepost_unreadable, prepost_bad_stocks,
                     file="tpex_prepost.json", day_iso=event_day.isoformat(),
-                    stock_id=stock_id, field="SubscriptionPricePerShare",
+                    stock_id=stock_id, field=getattr(val_exc, "field", "SubscriptionPricePerShare"),
                     raw_value=row.get("SubscriptionPricePerShare", _MISSING),
-                    reason="認購率 > 0 但認購價無效",
+                    reason=str(val_exc),
                 )
                 continue
             events[stock_id].append({
@@ -7006,7 +7120,7 @@ def main() -> int:
             + "。餵不完整的窗會產出自稱「本週」但其實只有部分天數的法人累計。"
         )
     unreadable_cells: list[dict[str, Any]] = []
-    for day in trading_days:
+    for day in sorted(price_history):
         for market in ("上市", "上櫃"):
             for p_row in price_history[day][market].values():
                 for cell in p_row.get("unreadable_cells") or ():
@@ -7137,7 +7251,12 @@ def main() -> int:
             else:
                 foreign_lots = trust_lots = total_buy_lots = None
                 recent2_foreign = recent2_trust = None
-            volume_verified = bool(week_price_rows) and all(
+            price_window_verified = all(
+                price_history[day][market][stock_id].get("price_verified", True)
+                for day in price_history
+                if stock_id in price_history[day][market]
+            )
+            volume_verified = bool(week_price_rows) and price_window_verified and all(
                 row.get("price_verified", True)
                 and row.get("shares") is not None
                 and row.get("turnover") is not None

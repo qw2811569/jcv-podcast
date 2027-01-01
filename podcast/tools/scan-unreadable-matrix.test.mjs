@@ -25,10 +25,17 @@ const taxonomyRaw = fs.readFileSync(taxonomyPath, 'utf8')
 
 const RUNNER_PY = `
 import json, os, shutil, sys, tempfile, urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 import importlib.util
+
+class _FakeDateTime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        fixed = datetime(2026, 8, 21, 18, 0, 0, tzinfo=ZoneInfo("Asia/Taipei"))
+        return fixed.astimezone(tz) if tz is not None else fixed.replace(tzinfo=None)
 
 repo_root = Path(sys.argv[1])
 out_root = Path(sys.argv[2])
@@ -55,7 +62,7 @@ bad_ymd = SCAN.compact(bad_day)
 roc_bad_slash = f"{bad_day.year - 1911}/{bad_day.month:02d}/{bad_day.day:02d}"
 roc_bad_cn = f"{bad_day.year - 1911}年{bad_day.month:02d}月{bad_day.day:02d}日"
 roc_bad_compact = f"{bad_day.year - 1911}{bad_day.month:02d}{bad_day.day:02d}"
-bad_val = "--" if bad_kind == "dash" else ""
+bad_val = "--" if bad_kind == "dash" else ("註3" if bad_kind == "note" else "")
 
 case_dir = out_root / mode
 cache = case_dir / "cache"
@@ -110,8 +117,16 @@ for i, d in enumerate(days):
     r9998 = ["9998", "假股乙", p, "0.10", p, hi, p, p, "5000000", "500000000"]
     if d == bad_day and bad_table == "mi_index":
         r9999 = r9999[:-1] if bad_kind == "short" else (r9999[:4] + [bad_val] + r9999[5:])
+    if d == bad_day and bad_table == "mi_index_close":
+        r9999 = r9999[:8] + [bad_val] + r9999[9:]
+    if d == days[5] and bad_table == "mi_index_close_early":
+        r9999 = r9999[:8] + [bad_val] + r9999[9:]
     if d == bad_day and bad_table == "daily_quotes":
         r9998 = r9998[:-1] if bad_kind == "short" else (r9998[:8] + [bad_val] + r9998[9:])
+    if d == bad_day and bad_table == "daily_quotes_close":
+        r9998 = r9998[:2] + [bad_val] + r9998[3:]
+    if d == days[5] and bad_table == "daily_quotes_close_early":
+        r9998 = r9998[:2] + [bad_val] + r9998[3:]
     write_json(f"mi_{cd}.json", {"stat": "OK", "date": cd, "tables": [{"title": "每日收盤行情(全部(不含權證、牛熊證、可展延牛熊證))", "fields": mi_fields, "data": [r9999, r9997]}]})
     write_json(f"tpexq_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "上櫃股票行情", "fields": tpexq_fields, "data": [r9998]}]})
     if d >= week_start:
@@ -205,7 +220,7 @@ orig_fetch_actions = SCAN.fetch_corporate_actions
 def isolated_fetch_actions(fetcher, a_start, w_end, *, ledger_path=None):
     return orig_fetch_actions(fetcher, a_start, w_end, ledger_path=empty_ledger_path)
 
-with patch.object(SCAN.OfficialFetcher, "json", offline_json), patch.object(SCAN, "fetch_corporate_actions", isolated_fetch_actions), patch.object(urllib.request, "urlopen", block_net), patch.object(SCAN.time, "sleep"), patch.object(sys, "argv", argv):
+with patch.object(SCAN, "datetime", _FakeDateTime), patch.object(SCAN.OfficialFetcher, "json", offline_json), patch.object(SCAN, "fetch_corporate_actions", isolated_fetch_actions), patch.object(urllib.request, "urlopen", block_net), patch.object(SCAN.time, "sleep"), patch.object(sys, "argv", argv):
     rc = SCAN.main()
 assert rc == 0, f"scan exited {rc}"
 print(str(ep_dir / "biaotai-scan.json"))
@@ -221,7 +236,11 @@ const TWT49U_MASTER_CASES = ['權', '息', '權息'].flatMap((rowKind) => [
 
 const CASES = [
   { id: 'mi_index', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  { id: 'mi_index_close', badStock: '9999', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
+  { id: 'mi_index_close_early', badStock: '9999', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
   { id: 'daily_quotes', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
+  { id: 'daily_quotes_close', badStock: '9998', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
+  { id: 'daily_quotes_close_early', badStock: '9998', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
   { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   ...TWT49U_MASTER_CASES,
@@ -308,6 +327,7 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
     assert.equal(baseCheck.ma20.status, 0, baseCheck.ma20.stdout + baseCheck.ma20.stderr)
     assert.equal(baseCheck.cap.status, 0, baseCheck.cap.stdout + baseCheck.cap.stderr)
     assert.equal(baseCheck.scanDoc.metadata.unreadable_cells_count, 0)
+    assert.equal(baseCheck.scanDoc.metadata.generated_at_asia_taipei, '2026-08-21T18:00:00+08:00')
     const baseById = Object.fromEntries(baseCheck.scanDoc.evidence.map((r) => [r.stock_id, r]))
 
     for (const c of CASES) {
@@ -339,6 +359,11 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
         } else {
           assert.notEqual(byId[c.badStock].status.label, '資料不全', `${mode} ${c.badStock} must not be excluded`)
           assert.deepEqual(byId[c.badStock].metrics, baseById[c.badStock].metrics, `${mode} ${c.badStock} metrics match baseline`)
+        }
+        if (c.expectNullAdv) {
+          assert.equal(byId[c.badStock].metrics.avg_daily_volume_lots, null, `${mode} ${c.badStock} avg_daily_volume_lots must be null`)
+          assert.equal(byId[c.badStock].metrics.avg_daily_turnover_ntd, null, `${mode} ${c.badStock} avg_daily_turnover_ntd must be null`)
+          assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, '註3', `${mode} raw_value must be 註3`)
         }
         for (const sid of ['9999', '9998', '9997']) {
           if (sid === c.badStock) continue

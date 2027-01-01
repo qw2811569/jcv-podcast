@@ -637,7 +637,11 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             day = date(2026, 8, 21)
             (cache / "t86_20260821.json").write_text(json.dumps({
                 "stat": "OK", "date": "20260821",
-                "data": [self._twse_flow_row(code="9999", foreign="註3", trust="--")],
+                "data": [
+                    self._twse_flow_row(code="9999", foreign="註1", trust="壞2"),
+                    self._twse_flow_row(code="9998", foreign="壞3", trust="壞4"),
+                    self._twse_flow_row(code="9997", foreign="壞5", trust="SIXTH_OMITTED_MARKER"),
+                ],
             }), encoding="utf-8")
             (cache / "tpexinsti_20260821.json").write_text(json.dumps({
                 "stat": "ok", "date": "20260821",
@@ -645,8 +649,51 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             }), encoding="utf-8")
             fetcher = SCAN.OfficialFetcher(cache)
             with patch.object(SCAN.urllib.request, "urlopen", side_effect=RuntimeError("no network")), patch.object(SCAN.time, "sleep"):
-                with self.assertRaises(SCAN.DataAbort):
+                with self.assertRaises(SCAN.DataAbort) as ctx:
                     SCAN.fetch_flow_day(fetcher, day)
+            msg = str(ctx.exception)
+            self.assertIn("t86_20260821.json", msg)
+            self.assertIn("9999", msg)
+            self.assertIn("9998", msg)
+            self.assertIn("9997", msg)
+            self.assertIn("外陸資買賣超股數(不含外資自營商)", msg)
+            self.assertIn("投信買賣超股數", msg)
+            self.assertIn("註1", msg)
+            self.assertIn("共 6 格", msg)
+            self.assertIn("前 5 格", msg)
+            self.assertNotIn("SIXTH_OMITTED_MARKER", msg)
+
+    def test_parse_price_rows_close_markers_vs_unreadable(self) -> None:
+        twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
+        tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
+        for marker in ("", "--", "---"):
+            u_twse: list[dict] = []
+            r_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "0", "0", "0", "--", "--", "--", marker, "", "0"]]}]}, unreadable=u_twse, source_file="mi.json", day_iso="2026-08-19")
+            self.assertEqual(r_twse, {})
+            self.assertEqual(u_twse, [])
+            u_tpex: list[dict] = []
+            r_tpex = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [["9998", "假股乙", marker, "0", "--", "--", "--", "--", "0", "0"]]}]}, unreadable=u_tpex, source_file="tpexq.json", day_iso="2026-08-19")
+            self.assertEqual(r_tpex, {})
+            self.assertEqual(u_tpex, [])
+        for bad in ("註3", "尚未公告", "１００", "0", "-1", None):
+            with self.subTest(bad=bad):
+                u_twse = []
+                r_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "5000000", "100", "500000000", "100", "101", "99", bad, "+", "1"]]}]}, unreadable=u_twse, source_file="mi.json", day_iso="2026-08-19")
+                self.assertIn("9999", r_twse)
+                self.assertIsNone(r_twse["9999"]["close"])
+                self.assertIs(r_twse["9999"]["price_verified"], False)
+                self.assertEqual(len(u_twse), 1)
+                self.assertEqual(u_twse[0]["field"], "收盤價")
+                self.assertEqual(u_twse[0]["raw_value"], bad)
+
+                u_tpex = []
+                r_tpex = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [["9998", "假股乙", bad, "0", "100", "101", "99", "100", "5000000", "500000000"]]}]}, unreadable=u_tpex, source_file="tpexq.json", day_iso="2026-08-19")
+                self.assertIn("9998", r_tpex)
+                self.assertIsNone(r_tpex["9998"]["close"])
+                self.assertIs(r_tpex["9998"]["price_verified"], False)
+                self.assertEqual(len(u_tpex), 1)
+                self.assertEqual(u_tpex[0]["field"], "收盤")
+                self.assertEqual(u_tpex[0]["raw_value"], bad)
 
     def test_corporate_action_every_column_rejects_bad_values_and_keeps_valid_units(self) -> None:
         detail_fields = [
@@ -950,10 +997,17 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             shutil.copy(repo_root / "podcast/data/sector-taxonomy.json", root / "data/sector-taxonomy.json")
 
             py_ok = subprocess.run(
-                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); assert m.number('12.5') == 12.5; assert m._parse_official_number('12.5', table='T', field='F') == 12.5"],
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); assert m.number('12.5') == 12.5; assert m._parse_official_number(12.5, table='T', field='F') == 12.5"],
                 capture_output=True, text=True,
             )
             self.assertEqual(py_ok.returncode, 0, py_ok.stdout + py_ok.stderr)
+
+            py_str = subprocess.run(
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m._parse_official_number('12.5', table='T', field='F')"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(py_str.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", py_str.stdout + py_str.stderr)
 
             py_res = subprocess.run(
                 ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m._parse_official_number('', table='TPEx tpex_exright_prepost', field='StockDividendRatio')"],
@@ -970,10 +1024,17 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             self.assertIn("official-empty-means-zero-fields.json", py_get.stdout + py_get.stderr)
 
             js_ok = subprocess.run(
-                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); if (m.strictFinite(12.5) !== 12.5 || m.parseOfficialNumber('12.5', {{table:'T',field:'F'}}) !== 12.5) process.exit(2)"],
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); if (m.strictFinite(12.5) !== 12.5 || m.parseOfficialNumber(12.5, {{table:'T',field:'F'}}) !== 12.5) process.exit(2)"],
                 capture_output=True, text=True,
             )
             self.assertEqual(js_ok.returncode, 0, js_ok.stdout + js_ok.stderr)
+
+            js_str = subprocess.run(
+                ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); m.parseOfficialNumber('12.5', {{table:'T',field:'F'}})"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(js_str.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", js_str.stdout + js_str.stderr)
 
             js_res = subprocess.run(
                 ["node", "--input-type=module", "-e", f"const m = await import({(lib / 'strict-number.mjs').as_uri()!r}); m.parseOfficialNumber('', {{table:'TPEx tpex_exright_prepost',field:'StockDividendRatio'}})"],
@@ -988,6 +1049,21 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             )
             self.assertNotEqual(js_obj.returncode, 0)
             self.assertIn("official-empty-means-zero-fields.json", js_obj.stdout + js_obj.stderr)
+
+            # 缺 number_patterns 時 Python 與全形數字皆必停
+            broken = json.loads((repo_root / "podcast/data/official-empty-means-zero-fields.json").read_text(encoding="utf-8"))
+            broken.pop("number_patterns", None)
+            (root / "data/official-empty-means-zero-fields.json").write_text(json.dumps(broken), encoding="utf-8")
+            py_no_pat = subprocess.run(
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.get_official_number_patterns()"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(py_no_pat.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", py_no_pat.stdout + py_no_pat.stderr)
+
+            for fw, unit in (("１２.５", False), ("１２.５ 元／股", True)):
+                with self.assertRaises(SCAN.DataAbort):
+                    SCAN._parse_official_number(fw, table="T", field="F", allow_unit_suffix=unit)
 
     def test_blocker1_short_rows_do_not_shift_into_neighbor_columns(self) -> None:
         # 上市 T86：原外資 -1000、投信 -3000，隔壁格為 +2000、+4000；刪掉外資那格不可變雙買
