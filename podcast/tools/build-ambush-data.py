@@ -354,14 +354,27 @@ def _valid_mops_inc_html(raw):
     return len(re.findall(r'<tr', text)) >= 500 or ('公司代號' in text and '營業收入' in text)
 
 
+def _find_twse_mi_index_table(b):
+    tables = b.get('tables') or []
+    t = next((x for x in tables if isinstance(x, dict) and '每日收盤行情' in (x.get('title') or '')), None)
+    if not t:
+        raise ValueError('上市收盤找不到「每日收盤行情」表')
+    return t
+
+
+def _find_tpex_quotes_table(b):
+    tables = b.get('tables') or []
+    t = next((x for x in tables if isinstance(x, dict) and '上櫃股票行情' in (x.get('title') or '')), None)
+    if not t:
+        raise ValueError('上櫃收盤找不到「上櫃股票行情」表')
+    return t
+
+
 def _parse_twse_mi_index(raw, expected_date):
     b = json.loads(raw.decode('utf-8'))
     if b.get('date') != expected_date.replace('-', ''):
         raise ValueError('上市收盤日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
-    tables = b.get('tables') or []
-    t = next((x for x in tables if '每日收盤行情' in (x.get('title') or '')), None)
-    if not t:
-        raise ValueError('上市收盤找不到「每日收盤行情」表')
+    t = _find_twse_mi_index_table(b)
     fields = t['fields']
     idx = {k: fields.index(k) for k in ('證券代號', '證券名稱', '收盤價')}
     out = {}
@@ -376,10 +389,7 @@ def _parse_tpex_quotes(raw, expected_date):
     b = json.loads(raw.decode('utf-8'))
     if b.get('date') != expected_date.replace('-', ''):
         raise ValueError('上櫃收盤日期不符：回 %r，要 %s' % (b.get('date'), expected_date))
-    tables = b.get('tables') or []
-    t = next((x for x in tables if '上櫃股票行情' in (x.get('title') or '')), None)
-    if not t:
-        raise ValueError('上櫃收盤找不到「上櫃股票行情」表')
+    t = _find_tpex_quotes_table(b)
     fields = [str(f).strip() for f in t['fields']]
     idx = {k: fields.index(k) for k in ('代號', '名稱', '收盤')}
     out = {}

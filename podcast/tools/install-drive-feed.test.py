@@ -24,7 +24,7 @@ FILES = ['podcast/tools/lib/workspace_roots.py', 'podcast/tools/lib/workspace-ro
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'podcast/tools/build-ambush-data.py', 'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json',
     'podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json',
-    'podcast/tools/strategy-brain/jcv_brain.py', 'podcast/tools/weekly-groups.py',
+    'podcast/tools/strategy-brain/jcv_brain.py', 'podcast/tools/weekly_groups_official.py', 'podcast/tools/weekly-groups.py',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
     *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
@@ -307,6 +307,9 @@ sys.exit(m['supervise'](work, started+1))'''
             brain=pinned/'podcast/tools/strategy-brain/jcv_brain.py'
             self.assertEqual(hashlib.sha256(brain.read_bytes()).hexdigest(),'26fc7d5c8db6918fdf1cc1dabce32c72ca9a666144cff13e2766d10898515e32')
             current=base/'current'; current.symlink_to(pinned)
+            wgo_help=subprocess.run([sys.executable,'-I',str(current/'podcast/tools/weekly_groups_official.py'),'--help'],
+                capture_output=True,text=True)
+            self.assertEqual(wgo_help.returncode,0,wgo_help.stderr)
             wg_help=subprocess.run([sys.executable,'-I',str(current/'podcast/tools/weekly-groups.py'),'--help'],
                 capture_output=True,text=True)
             self.assertEqual(wg_help.returncode,0,wg_help.stderr)

@@ -277,6 +277,7 @@
     "tools/wait-drive-session.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/weekly-groups.py": "只讀 --registry 找當週 air_date 且 slot_type=fri 的本週集數，不查找上一個週五；對答案改由交易日曆與 --groups-dir 檔名比對上一週基準日。",
     "tools/weekly-groups.test.py": "離線測試 weekly-groups.py，只建隔離 episode-registry.json fixture 驗本週週五集查找與同週歧義，不查找上一個週五。",
+    "tools/weekly_groups_official.test.py": "離線測試 weekly_groups_official.py，只建隔離 episode-registry fixture 驗 weekly-groups.py list 端到端重試與截止行為，不查找上一個週五。",
     "tools/check-cowork-staged.mjs": "讀本集 registry 日期與主筆權威，驗 staged 成品，不查找前集",
     "tools/lib/drive-session/formal-reader.test.py": "collector 回歸測試：只建 registry／previous_published_episode fixture 並呼叫 collect 驗原件綁定，不自行選上一個週五",
     "tools/run-postrecord-transcript.py": "只以 episode-registry.json 的本集 episode／status 篩選 published，套用 EP70 起點與明列 backfill，再驗本集 RSS；不查找上一個週五或任何前集。",
@@ -679,6 +680,7 @@
     "tools/voice-feedback.mjs",
     "tools/voice-lexicon-attribution.py",
     "tools/voice-lexicon-candidates.py",
+    "tools/weekly_groups_official.py",
     "tools/weekly-market-materials.py",
     "tools/workspace-routing.test.py"
   ],

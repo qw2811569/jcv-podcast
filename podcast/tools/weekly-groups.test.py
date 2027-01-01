@@ -402,16 +402,16 @@ class WeeklyGroupsTest(unittest.TestCase):
 
     def test_launchd_plists_contract(self):
         expected_prog = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py'
-        for path, label, subcmd, hour, minute in (
-            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 17, 45),
-            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15),
+        for path, label, subcmd, hour, minute, alarm in (
+            (LIST_PLIST, 'jcv-podcast-weekly-groups', 'list', 14, 0, 18000),
+            (GRADE_PLIST, 'jcv-podcast-weekly-groups-grade', 'grade', 18, 15, 5400),
         ):
             doc = plistlib.loads(path.read_bytes())
             self.assertEqual(doc['Label'], label)
             self.assertFalse(doc['RunAtLoad'])
             self.assertEqual(doc['Umask'], 0o077)
             pa = doc['ProgramArguments']
-            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', 'alarm 5400; exec @ARGV', '--'])
+            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV', '--'])
             self.assertIn(expected_prog, pa)
             self.assertIn(subcmd, pa)
             self.assertNotIn('open', pa)
@@ -1261,6 +1261,20 @@ class WeeklyGroupsTest(unittest.TestCase):
         self.assertTrue(parsed_l.confirmed_last_day)
         self.assertEqual(parsed_l.groups_dir, sp_groups)
         self.assertEqual(parsed_l.finmind_env_file, sp_env)
+
+    def test_inbox_folder_override_and_validation(self):
+        alt_id = 'fakealtinbox123456'
+        self.drive_state.files[alt_id] = {'id': alt_id, 'name': alt_id, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
+        r_bad = self.run_cli('list', '--day', '2026-12-31', '--now', '2026-12-31T14:00:00+08:00', '--inbox-folder', 'bad!')
+        self.assertEqual(r_bad.returncode, 1)
+        self.assertIn('INVALID_INBOX_FOLDER', r_bad.stdout)
+        self.assertEqual(self.drive_state.uploads, 0)
+
+        r_ok = self.run_cli('list', '--day', '2026-12-31', '--now', '2026-12-31T14:00:00+08:00', '--inbox-folder', alt_id)
+        self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+        self.assertEqual(self.drive_state.children_names(), [])
+        alt_children = sorted(v['name'] for v in self.drive_state.files.values() if alt_id in v.get('parents', []))
+        self.assertEqual(alt_children, ['族群名單-EP86-2026-12-31.json', '族群名單-EP86-2026-12-31.md'])
 
 
 if __name__ == '__main__':

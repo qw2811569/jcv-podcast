@@ -76,6 +76,7 @@
         "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2026.json",
         "podcast/tools/lib/twse-holiday-schedule/holidaySchedule-2027.json",
         "podcast/tools/strategy-brain/jcv_brain.py",
+        "podcast/tools/weekly_groups_official.py",
         "podcast/tools/weekly-groups.py",
         "deploy/systemd-user/jcv-podcast-drive-feed.service",
         "deploy/systemd-user/jcv-podcast-drive-feed.timer",

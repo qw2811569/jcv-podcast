@@ -34,6 +34,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_GROUPS_DIR = Path('/Volumes/JCV-Projects/runtime/strategy-brain/groups')
 DEFAULT_HOLIDAY_DIR = TOOLS_DIR / 'lib' / 'twse-holiday-schedule'
 DEFAULT_BRAIN_SCRIPT = TOOLS_DIR / 'strategy-brain/jcv_brain.py'
+DEFAULT_LIST_SCRIPT = TOOLS_DIR / 'weekly_groups_official.py'
 UPLOADER_SCRIPT = TOOLS_DIR / 'lib/drive_api_uploader.py'
 SEND_OPS_ALERT_SCRIPT = TOOLS_DIR / 'send-ops-alert.mjs'
 FIRST_LIVE_GRADE_DAY = '2027-01-08'
@@ -65,6 +66,7 @@ def _load(key, rel):
 def _ambush(): return _load('wg_ambush', 'build-ambush-data.py')
 def _drive_cycle(): return _load('wg_drive_cycle', 'drive-cycle.py')
 def _formal_reader(): return _load('wg_formal_reader', 'lib/drive-session/formal-reader.py')
+def _uploader(): return _load('wg_uploader', 'lib/drive_api_uploader.py')
 def _sha256(data): return hashlib.sha256(data).hexdigest()
 
 
@@ -434,8 +436,10 @@ def _install_pair(tmp_json, tmp_md, dest_json, dest_md):
     _fsync_dir(dest_json.parent)
 
 
-def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=None, credentials=None, token=''):
-    inbox_id = _drive_cycle().INBOX_FOLDER
+def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=None, credentials=None, inbox_folder=None, token=''):
+    if inbox_folder is not None and not _uploader().ID_RE.fullmatch(inbox_folder):
+        raise SafeError('INVALID_INBOX_FOLDER', '無效的上傳資料夾代碼')
+    inbox_id = inbox_folder or _drive_cycle().INBOX_FOLDER
     receipts_dir = Path(groups_dir) / 'receipts'
     ensure_private_dir(receipts_dir)
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -584,6 +588,7 @@ def cmd_list(args, clock, run_date):
                     raise SafeError('WAITING_REGISTRY', '本週週五集尚未登記', retryable=True)
                 json_path = groups_dir / f'族群名單-{ep}-{base_str}.json'
                 md_path = groups_dir / f'族群名單-{ep}-{base_str}.md'
+                missing_ref = 0
                 if json_path.exists() or json_path.is_symlink():
                     verify_groups_pair(json_path, md_path, ep, base_str)
                     local_state = 'REUSED_LOCAL'
@@ -591,12 +596,21 @@ def cmd_list(args, clock, run_date):
                     if md_path.is_symlink():
                         raise SafeError('LIST_FILE_MISSING', '名單 Markdown 不可為捷徑')
                     tmp_dir = Path(tempfile.mkdtemp(prefix='.tmp-groups-', dir=str(groups_dir)))
+                    missing_ref = 0
                     try:
-                        proc = run_brain(args.brain_script,
-                                         ['groups', '--day', base_str, '--ep', ep, '--out', str(tmp_dir)],
-                                         token, tmp_dir, clock)
+                        child_args = ['groups', '--day', base_str, '--ep', ep, '--out', str(tmp_dir)]
+                        if args.official_base:
+                            child_args += ['--official-base', args.official_base]
+                        if args.finmind_base:
+                            child_args += ['--finmind-base', args.finmind_base]
+                        if clock.now() >= deadline_dt:
+                            child_args.append('--final-round')
+                        proc = run_brain(args.brain_script, child_args, token, tmp_dir, clock)
                         if proc.returncode != 0:
                             raise _classify_brain_error('list', (proc.stdout or '') + '\n' + (proc.stderr or ''))
+                        m_ref = re.search(r'(\d+)\s*檔沒有參考價', (proc.stderr or '') + '\n' + (proc.stdout or ''))
+                        if m_ref:
+                            missing_ref = int(m_ref.group(1))
                         tmp_json = tmp_dir / f'族群名單-{ep}-{base_str}.json'
                         tmp_md = tmp_dir / f'族群名單-{ep}-{base_str}.md'
                         verify_groups_pair(tmp_json, tmp_md, ep, base_str)
@@ -604,10 +618,17 @@ def cmd_list(args, clock, run_date):
                     finally:
                         shutil.rmtree(str(tmp_dir), ignore_errors=True)
                     local_state = 'GENERATED'
+                    if missing_ref > 0:
+                        log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
+                                  result='GENERATED', extra=f'missing_ref={missing_ref}')
                 ops = upload_groups_pair(json_path, md_path, groups_dir, ep, base_str,
-                                         api_base=args.drive_api_base, credentials=args.drive_credentials, token=token)
+                                         api_base=args.drive_api_base, credentials=args.drive_credentials,
+                                         inbox_folder=args.inbox_folder, token=token)
+                extra = f'local={local_state} drive={",".join(ops)}'
+                if missing_ref > 0:
+                    extra += f' missing_ref={missing_ref}'
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt,
-                          result='DONE', extra=f'local={local_state} drive={",".join(ops)}')
+                          result='DONE', extra=extra)
                 return 0
         except SafeError as err:
             if err.retryable and clock.now() < deadline_dt:
@@ -737,12 +758,17 @@ def build_parser():
         p.add_argument('--notification-root', type=Path, default=None)
         p.add_argument('--clock-step-sec', type=float, default=0.0, help=argparse.SUPPRESS)
         p.add_argument('--sim-work-sec', type=float, default=0.0, help=argparse.SUPPRESS)
-        p.add_argument('--brain-script', type=Path, default=DEFAULT_BRAIN_SCRIPT, help=argparse.SUPPRESS)
+        p.add_argument('--brain-script', type=Path,
+                       default=DEFAULT_LIST_SCRIPT if name == 'list' else DEFAULT_BRAIN_SCRIPT,
+                       help=argparse.SUPPRESS)
         p.add_argument('--drive-api-base', default=None, help=argparse.SUPPRESS)
         p.add_argument('--drive-credentials', type=Path, default=None, help=argparse.SUPPRESS)
         p.add_argument('--alert-log', type=Path, default=None, help=argparse.SUPPRESS)
         if name == 'list':
             p.add_argument('--registry', type=Path, required=True)
+            p.add_argument('--official-base', default=None)
+            p.add_argument('--inbox-folder', default=None)
+            p.add_argument('--finmind-base', default=None, help=argparse.SUPPRESS)
         else:
             p.add_argument('--list-day', default=None)
     return parser
