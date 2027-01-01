@@ -318,6 +318,9 @@ test('non-trading weekend and SIGKILL mid-run recovery via thin shell wrapper', 
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'emergency-closures.mjs'), path.join(tools, 'lib', 'emergency-closures.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'emergency-closures.json'), path.join(tools, 'lib', 'emergency-closures.json'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
+  for (const file of ['pinned-python.mjs', 'pinned-python.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', file), path.join(tools, 'lib', file))
+  }
 
   // Weekend non-trading day exits 0 with SKIPPED witness
   const weekend = spawnSync('/bin/bash', [path.join(tools, 'post-close-trigger.sh'), process.execPath], {
@@ -383,6 +386,9 @@ test('missing or corrupt step-result file never falls back to text scraping, log
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
     fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
+    for (const file of ['pinned-python.mjs', 'pinned-python.json']) {
+      fs.copyFileSync(path.join(import.meta.dirname, 'lib', file), path.join(tools, 'lib', file))
+    }
     fs.copyFileSync(path.join(import.meta.dirname, 'resolve-market-baseline.mjs'), path.join(tools, 'resolve-market-baseline.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'market-closure.mjs'), path.join(tools, 'lib', 'market-closure.mjs'))
     fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'episode-artifacts.mjs'), path.join(tools, 'lib', 'episode-artifacts.mjs'))
@@ -478,6 +484,9 @@ function copyTriggerBundle(root) {
   fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(tools, 'post-close-trigger.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
+  for (const file of ['pinned-python.mjs', 'pinned-python.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', file), path.join(tools, 'lib', file))
+  }
   fs.copyFileSync(path.join(import.meta.dirname, 'resolve-market-baseline.mjs'), path.join(tools, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'market-closure.mjs'), path.join(tools, 'lib', 'market-closure.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'scorecard-window.mjs'), path.join(tools, 'lib', 'scorecard-window.mjs'))
@@ -769,7 +778,7 @@ exit 0
     const abs = path.join(vmRepo, rel)
     files.push({ path: rel, sha256: crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex') })
   }
-  for (const name of ['post-close-trigger.sh', 'post-close-trigger.mjs', 'resolve-market-baseline.mjs', 'check-active-episode-date.mjs', 'ensure-production-episode.mjs', 'lib/market-closure.mjs', 'lib/emergency-closures.mjs', 'lib/emergency-closures.json', 'lib/calendar-date.mjs', 'lib/postclose-step-result.mjs', 'lib/cowork-handoff-receipt-store.mjs']) {
+  for (const name of ['post-close-trigger.sh', 'post-close-trigger.mjs', 'resolve-market-baseline.mjs', 'check-active-episode-date.mjs', 'ensure-production-episode.mjs', 'lib/market-closure.mjs', 'lib/emergency-closures.mjs', 'lib/emergency-closures.json', 'lib/calendar-date.mjs', 'lib/postclose-step-result.mjs', 'lib/pinned-python.mjs', 'lib/pinned-python.json', 'lib/cowork-handoff-receipt-store.mjs']) {
     addFile(`podcast/tools/${name}`)
   }
   for (const name of fs.readdirSync(path.join(vmTools, 'lib/post-close'))) {

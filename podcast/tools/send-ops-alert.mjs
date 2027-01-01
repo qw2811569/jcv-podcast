@@ -36,7 +36,9 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, dedupBody = null, env = process.env, now = new Date(), transport = null, lockRun = spawnSync, once = false }) {
+export async function sendOpsAlert({ podcastDir, title, body,
+  dedupBody = /** @type {string | null} */ (null), env = process.env, now = new Date(),
+  transport = /** @type {ReturnType<typeof telegramTransport> | null} */ (null), lockRun = spawnSync, once = false }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
   const config = readTelegramChannelConfig(podcastDir)

@@ -42,9 +42,6 @@ export const SYSTEM_PYTHON_EXCEPTIONS = Object.freeze({
   'podcast/tools/post-close-trigger.sh': {
     reason: 'Node 啟動失敗時的純 shell 緊急停機收據時間戳（外接碟／toolchain 異常仍須寫收據）',
   },
-  'podcast/tools/lib/post-close/runtime.mjs': {
-    reason: '固定系統 /usr/bin/python3 呼叫 Python 3.9 相容的 sync-published-registry.py（不經 PATH／不落 Homebrew）',
-  },
   'podcast/tools/lib/drive-session/bridge-exec.mjs': {
     reason: 'SSH sudo bridge 傳輸層，遠端執行使用系統 /usr/bin/python3',
   },

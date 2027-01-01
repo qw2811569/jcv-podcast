@@ -3,8 +3,9 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { testPythonBin } from './testlib/python-bin.mjs'
 
 import { seasonWeeks, writeSeason } from './testlib/industry-season-fixture.mjs'
 import {
@@ -28,7 +29,7 @@ import { authorContext } from './lib/podcast-author-context.mjs'
 import { selectTranscript } from './lib/transcript-authority.mjs'
 
 // 這支測試本身和所有子程序都用測試環境的 Python，包含 handoff 再啟動的工具。
-process.env.PODCAST_PYTHON_BIN = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
+process.env.PODCAST_PYTHON_BIN = testPythonBin
 
 const TOOL = path.join(import.meta.dirname, 'build-cowork-brief.mjs')
 const STAGED_CHECKER = path.join(import.meta.dirname, 'check-cowork-staged.mjs')

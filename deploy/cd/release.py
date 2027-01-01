@@ -765,9 +765,7 @@ def _verify_backup_entry(backup_dir: Path, entry: object) -> bytes | None:
 
 
 def cmd_preflight(
-    source_dir: Path,
-    runtime_root: Path,
-    *,
+    source_dir: Path, runtime_root: Path, *,
     prev_sha: str = "",
     pin_file_arg: str | None = None,
     maintenance_marker_arg: str | None = None,
@@ -819,7 +817,11 @@ def cmd_preflight(
             raise ReleaseError("LIVE_RUNTIME_DRIFT_DETECTED", err)
         _verify_live_parity(runtime_root, active_dir, pin_file)
 
-    tls_err, tls_retry = runpy.run_path(str(source_dir / "podcast/tools/lib/pinned_python.py"))["check_pinned_python_tls"](source_dir, "formal-root")
+    try:
+        pin = runpy.run_path(str(source_dir / "podcast/tools/lib/pinned_python.py"))
+        tls_err, tls_retry = pin["check_pinned_python_tls"](source_dir, "formal-root")
+    except (ImportError, OSError, SyntaxError) as exc:
+        tls_err, tls_retry = f"憑證檢查沒跑起來：{exc}", False
     if tls_err:
         raise ReleaseError("PINNED_PYTHON_TLS_FAILED", tls_err, retryable_busy=tls_retry)
     return {"ok": True, "phase": "preflight", "python": sys.version.split()[0], "active_sha": active_sha, "manifest_files": len(manifest_map)}

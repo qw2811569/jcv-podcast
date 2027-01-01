@@ -6,13 +6,14 @@ import fs from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { testPythonBin } from './testlib/python-bin.mjs'
 
 import { seasonAirDate, seasonWeeks, writeSeason } from './testlib/industry-season-fixture.mjs'
 
 // 這支測試本身和所有子程序都用測試環境的 Python，包含 RSS 驗證。
-process.env.PODCAST_PYTHON_BIN = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
+process.env.PODCAST_PYTHON_BIN = testPythonBin
 
 const TOOL = path.join(import.meta.dirname, 'prepare-industry-map-week.mjs')
 const RSS_SYNC = path.join(import.meta.dirname, 'sync-published-registry.py')

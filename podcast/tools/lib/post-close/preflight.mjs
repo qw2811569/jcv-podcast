@@ -4,6 +4,7 @@
 // active episode date gate, and retry budget calculation.
 import fs from 'node:fs'
 import path from 'node:path'
+import { resolvePinnedPython } from '../pinned-python.mjs'
 import {
   PostCloseExit,
   assertParentAlive,
@@ -181,7 +182,8 @@ export async function syncPublishedRegistry(ctx) {
   if (ctx.env.PODCAST_FIRSTORY_RSS_FILE) {
     args.push('--rss-file', ctx.env.PODCAST_FIRSTORY_RSS_FILE)
   }
-  const res = await runQuiet(ctx.pythonBin, args, { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: true })
+  const pythonBin = resolvePinnedPython({ podcastDir: ctx.podcastDir, env: ctx.env })
+  const res = await runQuiet(pythonBin, args, { ctx, cwd: ctx.podcastDir, env: ctx.env, mergeOutput: true })
   const output = res.combined.replace(/\n$/u, '')
   logLine(ctx, `${logStamp(new Date(), ctx.env)} PUBLISHED_REGISTRY_SYNC rc=${res.rc} ${output}`)
   if (res.rc !== 0) {

@@ -434,3 +434,22 @@ print(json.dumps(check(RuntimeError(sys.argv[2]))))
 `, [path.join(dir, 'pinned_python.py'), message]), expected)
   }
 })
+
+test('憑證清單不存在、JSON 壞、缺欄位或空陣列時仍送出普通通知', async t => {
+  const read = fs.readFileSync
+  for (const contents of [null, '{', '{}', '{"tls_cert_markers":[]}']) {
+    const podcastDir = makeAlertFixture(t)
+    const mockRead = t.mock.method(fs, 'readFileSync', (file, ...args) => {
+      if (!String(file).endsWith('/lib/pinned-python.json')) return read(file, ...args)
+      if (contents === null) throw Object.assign(new Error('missing'), { code: 'ENOENT' })
+      return contents
+    })
+    try {
+      const { res, calls } = await sendAndCapture(podcastDir, '錄前缺件', '尚未收到稿件')
+      assert.equal(res.action, 'notified')
+      assert.deepEqual(calls, ['憑證檢查沒跑起來\n錄前缺件\n尚未收到稿件'])
+    } finally {
+      mockRead.mock.restore()
+    }
+  }
+})

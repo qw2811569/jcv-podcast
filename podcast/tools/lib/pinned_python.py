@@ -1,6 +1,7 @@
 """Minimal single-source resolver for the locked formal Python executable (Python 3.9+ stdlib only)."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 from pathlib import Path
@@ -227,11 +228,50 @@ def run_tls_checks(
     return probe_tls_hosts(hosts, probe, ctx, timeout, out, markers)
 
 
+def _network_failure(reason: str, markers: tuple[str, ...]) -> bool:
+    if _certificate_error_text(reason, markers):
+        return False
+    kind, _, message = reason.partition(":")
+    if kind == "OSError":
+        # TCP connect can report an unreachable network without a specific subclass.
+        return message.strip() == "no address" or message.strip().startswith(tuple(
+            f"[Errno {code}]" for code in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
+        ))
+    return kind in {
+        "TimeoutError", "timeout", "gaierror", "herror", "ConnectionError", "ConnectionRefusedError",
+        "ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError", "SSLEOFError",
+    }
+
+
+def _retryable_tls_output(stdout: str, stderr: str, hosts: list[str], markers: tuple[str, ...]) -> bool:
+    # Exit 1 also covers an interpreter that never loaded the probe (e.g. missing _ssl).
+    if stderr.strip():
+        return False
+    network_failure = False
+    for line in stdout.splitlines():
+        fields = line.split("｜", 2)
+        if len(fields) != 3 or fields[0] not in hosts:
+            return False
+        _, status, reason = fields
+        if status == "通" and reason == "ok":
+            continue
+        if status != "不通" or not _network_failure(reason, markers):
+            return False
+        network_failure = True
+    return network_failure
+
+
 def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 30.0) -> tuple[str | None, bool]:
     try:
         python_bin = resolve_pinned_python(repo_root=source_dir, notify=False)
     except PinnedPythonError as exc:
         return str(exc), False
+    config = source_dir / PINNED_PYTHON_JSON_REL
+    try:
+        hosts = tls_hosts(config, target)
+        markers = tls_cert_markers(config)
+    except (OSError, ValueError) as error:
+        return f"TLS_CONFIG｜不通｜{error}", False
     script = Path(source_dir) / "podcast/tools/check-pinned-python-tls.py"
     try:
         proc = subprocess.run(
@@ -246,21 +286,19 @@ def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 3
         partial = exc.stdout or ""
         if isinstance(partial, bytes):
             partial = partial.decode("utf-8", errors="replace")
+        stderr = exc.stderr or ""
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", errors="replace")
         completed = {line.split("｜", 1)[0] for line in partial.splitlines() if line.count("｜") >= 2}
-        try:
-            markers = tls_cert_markers(source_dir / PINNED_PYTHON_JSON_REL)
-            hosts = tls_hosts(source_dir / PINNED_PYTHON_JSON_REL, target)
-        except (OSError, ValueError) as error:
-            return f"{partial}TLS_CONFIG｜不通｜{error}", False
         pending = "、".join(host for host in hosts if host not in completed)
-        cert_failed = any(
-            "｜不通｜" in line and _certificate_error_text(line, markers)
-            for line in partial.splitlines()
-        )
-        detail = f"TLS 檢查逾時（>{timeout:.0f}s）\n{partial.rstrip()}\n還沒回來：{pending or '無'}"
-        return detail, not cert_failed
-    if proc.returncode == 0:
+        detail = f"TLS 檢查逾時（>{timeout:.0f}s）\n{partial}{stderr}\n還沒回來：{pending or '無'}"
+        return detail, _retryable_tls_output(partial, stderr, hosts, markers)
+    except OSError as exc:
+        return f"TLS 檢查啟動失敗：{exc}", False
+    lines = proc.stdout.splitlines()
+    bad = [line.strip() for line in lines if "｜不通｜" in line]
+    if proc.returncode == 0 and not bad and any(f"{host}｜通｜ok" in lines for host in hosts):
         return None, False
-    bad = [line.strip() for line in proc.stdout.splitlines() if "｜不通｜" in line]
-    detail = "\n".join(bad) if bad else (proc.stdout + "\n" + proc.stderr).strip()
-    return (detail or f"TLS 檢查失敗（exit={proc.returncode}）"), proc.returncode == 1
+    retry = proc.returncode == 1 and _retryable_tls_output(proc.stdout, proc.stderr, hosts, markers)
+    detail = "\n".join(bad or lines) + "\n" + proc.stderr
+    return (detail.strip() or f"TLS 檢查失敗（exit={proc.returncode}）"), retry

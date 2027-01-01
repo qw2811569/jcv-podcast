@@ -11,7 +11,6 @@ import { performance } from 'node:perf_hooks'
 import { addCalendarDays, computeWeekWindow } from '../calendar-date.mjs'
 import { POSTCLOSE_RESULT_FILE_ENV, readPostcloseStepResult } from '../postclose-step-result.mjs'
 
-export const BASELINE_PYTHON_BIN = '/usr/bin/python3'
 const DEADLINE_CHILD_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'deadline-child.mjs')
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/u
 const ZH_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
@@ -434,7 +433,6 @@ export function createContext({
     roundAlertSpool: env.JCV_ROUND_ALERT_SPOOL || '',
     parentPid,
     targetNodeBin,
-    pythonBin: BASELINE_PYTHON_BIN,
     env,
     nodeVersion: env.JCV_POSTCLOSE_NODE_VERSION || 'unavailable',
     recordingRc: -1,

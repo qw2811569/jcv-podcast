@@ -200,7 +200,8 @@ sys.exit(1)
 """
 
 FIXTURE_TLS_SCRIPTS = {
-    "ok": "#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n",
+    "import_error": "import sys\nraise ImportError('cannot load _ssl')\n",
+    "ok": "#!/usr/bin/env python3\nprint('www.twse.com.tw｜通｜ok')\n",
     "timeout": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜TimeoutError: timed out')\nsys.exit(1)\n",
     "cert": "#!/usr/bin/env python3\nimport sys\nprint('www.twse.com.tw｜不通｜SSLCertVerificationError: Missing Subject Key Identifier')\nsys.exit(2)\n",
     "cafile": "#!/usr/bin/env python3\nimport sys\nprint('TLS_ENV｜不通｜cafile 不在工具資料夾底下')\nsys.exit(2)\n",
@@ -2055,9 +2056,8 @@ class PodcastCdTest(unittest.TestCase):
                 src_dir,
                 "podcast/tools/lib/pinned-python.json",
                 json.dumps({
-                    "schema": "jcv-podcast-pinned-python/v1",
+                    **json.loads((src_dir / "podcast/tools/lib/pinned-python.json").read_text(encoding="utf-8")),
                     "pinned_python": pinned_path,
-                    "env_override": "PODCAST_PYTHON_BIN",
                 }) + "\n",
             )
 
@@ -2151,6 +2151,7 @@ class PodcastCdTest(unittest.TestCase):
 
             for mode, exp_rc, exp_text in (
                 ("timeout", cd_release.EXIT_BUSY, "www.twse.com.tw"),
+                ("import_error", 1, "_ssl"),
                 ("cert", 1, "www.twse.com.tw"),
                 ("cafile", 1, "cafile"),
             ):

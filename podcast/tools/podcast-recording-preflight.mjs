@@ -215,7 +215,8 @@ function appInputs(podcastDir, target, airDate, candidateDue, config, ownerAsks,
   return app
 }
 
-export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null, received = null } = {}) {
+export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null,
+  received = /** @type {ReturnType<typeof receivedDraft> | null} */ (null) } = {}) {
   const airDate = received?.airDate ?? targetAirDate(now)
   if (!airDate) return { status: 'NOT_DUE', checked_at: now.toISOString() }
   const target = received ? { episodeArg: received.episode, slotType: received.slotType, planned: false }
@@ -320,7 +321,8 @@ function receivedDraft(podcastDir, episode, revision, digest) {
 }
 
 export async function runRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null,
-  notify = notifyLaneResult, log = console.log, received = null, reminder = false } = {}) {
+  notify = /** @type {typeof notifyLaneResult | null} */ (notifyLaneResult), log = console.log,
+  received = /** @type {ReturnType<typeof receivedDraft> | null} */ (null), reminder = false } = {}) {
   const result = inspectRecordingPreflight({ podcastDir, now, freeBytes, received })
   if (received) {
     if (result.writer !== 'claude-app' || result.app.candidate === 'STALE_CANDIDATE' || result.status === 'NOT_DUE') {
@@ -349,8 +351,18 @@ export async function runRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, 
 }
 
 // Run once per timer even when the draft is not due or has already been checked.
+/**
+ * @typedef {ReturnType<typeof import('./lib/telegram-transport.mjs').telegramTransport>} TlsTransport
+ * @param {{ podcastDir: string, now: Date, notify: typeof notifyLaneResult | null,
+ *   log: (line: string) => void, env: NodeJS.ProcessEnv, runTls: typeof spawnSync,
+ *   tlsTransport: TlsTransport | null }} options
+ * @returns {Promise<number>}
+ */
 async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tlsTransport }) {
+  /** @type {{ stdout?: string, status?: number | null, signal?: string | null,
+   *   error?: NodeJS.ErrnoException | { code: string } }} */
   let result
+  /** @type {string[] | undefined} */
   let markers
   try {
     markers = readTlsCertMarkers()
@@ -360,7 +372,7 @@ async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tl
       encoding: 'utf8', timeout: 60_000, killSignal: 'SIGKILL', env: { PATH: '/usr/bin:/bin' },
     })
   } catch (error) {
-    result = { error: markers ? error : { code: 'TLS_CONFIG' } }
+    result = { error: markers ? /** @type {NodeJS.ErrnoException} */ (error) : { code: 'TLS_CONFIG' } }
   }
   const lines = String(result.stdout ?? '').split(/\r?\n/u)
   const failed = lines.filter(line => line.includes('｜不通｜'))
@@ -390,8 +402,8 @@ async function checkScheduledTls({ podcastDir, now, notify, log, env, runTls, tl
 }
 
 export async function runRecordingPreflightCli({ argv = process.argv.slice(2), podcastDir = DEFAULT_PODCAST_DIR,
-  notify = notifyLaneResult, now = new Date(), log = console.log,
-  env = process.env, runTls = spawnSync, tlsTransport = null } = {}) {
+  notify = /** @type {typeof notifyLaneResult | null} */ (notifyLaneResult), now = new Date(), log = console.log,
+  env = process.env, runTls = spawnSync, tlsTransport = /** @type {TlsTransport | null} */ (null) } = {}) {
   if (argv.includes('--no-notify')) {
     notify = null
     argv = argv.filter(arg => arg !== '--no-notify')

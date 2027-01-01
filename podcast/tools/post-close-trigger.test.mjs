@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { testPythonBin } from './testlib/python-bin.mjs'
 import { rocSlash } from './lib/market-fetch.mjs'
 
 const triggerSource = path.join(import.meta.dirname, 'post-close-trigger.sh')
@@ -52,6 +53,9 @@ function setupFixtureDir(t, {
   fs.copyFileSync(path.join(import.meta.dirname, 'post-close-trigger.mjs'), path.join(toolsDir, 'post-close-trigger.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(toolsDir, 'lib', 'postclose-step-result.mjs'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(toolsDir, 'lib', 'post-close'), { recursive: true })
+  for (const file of ['pinned-python.mjs', 'pinned-python.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', file), path.join(toolsDir, 'lib', file))
+  }
   fs.copyFileSync(activeEpisodeCheckSource, path.join(toolsDir, 'check-active-episode-date.mjs'))
   fs.copyFileSync(episodeContractSource, path.join(toolsDir, 'lib', 'episode-contract.mjs'))
   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
@@ -142,6 +146,7 @@ function runTrigger(fixture, fakeNodeBody, {
   fs.writeFileSync(fakeNode, delegatedBody, { mode: 0o755 })
   const childEnv = {
     ...process.env,
+    PODCAST_PYTHON_BIN: testPythonBin,
     JCV_POSTCLOSE_ALERT_FD: '3',
     PODCAST_TEST_DOW: dow,
     PODCAST_TEST_TODAY: today,
@@ -931,6 +936,17 @@ function rssSyncFixture(t) {
     + '<pubDate>Fri, 21 Aug 2026 15:00:00 GMT</pubDate><enclosure url="https://cdn.example/48.mp3" /></item></channel></rss>')
   return { fixture, registryFile, registry, rssFile }
 }
+
+test('RSS 對帳找不到指定 Python 必須停止，不能用系統 Python 改 registry', t => {
+  const { fixture, registryFile, rssFile } = rssSyncFixture(t)
+  const before = fs.readFileSync(registryFile)
+  const run = runTrigger(fixture, OK_NODE, {
+    env: { PODCAST_FIRSTORY_RSS_FILE: rssFile, PODCAST_PYTHON_BIN: '/missing/python' },
+  })
+  assert.notEqual(run.child.status, 0)
+  assert.match(run.logText(), /PINNED_PYTHON_MISSING/u)
+  assert.deepEqual(fs.readFileSync(registryFile), before)
+})
 
 test('RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status', (t) => {
   const { fixture, registryFile, registry, rssFile } = rssSyncFixture(t)
@@ -2608,7 +2624,6 @@ function installTestSender(fixture, formal = fixture.podcastDir) {
   fs.writeFileSync(path.join(tools, 'send-ops-alert.mjs'), sender.replace('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast', formal))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/tls-alert-hint.mjs'), path.join(tools, 'lib/tls-alert-hint.mjs'))
-  fs.copyFileSync(path.join(import.meta.dirname, 'lib/pinned-python.json'), path.join(tools, 'lib/pinned-python.json'))
   fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
     import fs from 'node:fs'
     export { TELEGRAM_MAX_TEXT_LENGTH } from ${JSON.stringify(new URL('./lib/telegram-transport.mjs', import.meta.url).href)}
