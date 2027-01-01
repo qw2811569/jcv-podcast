@@ -369,8 +369,8 @@ class MirrorWeeklyCliTests(unittest.TestCase):
             })
             return subprocess.CompletedProcess(cmd, mirror.UPLOADER_EXIT_NOT_WRITTEN)
 
-        (root / 'data-cache/twse/T86-20261208.json').parent.mkdir(parents=True, exist_ok=True)
-        (root / 'data-cache/twse/T86-20261208.json').write_bytes(b'{"t86":1}')
+        mirror.record(root / 'data-cache', 'twse/T86-20261208.json', b'{"t86":1}',
+                      {'source_endpoint': 'fixture', 'data_date': '2026-12-08', 'fetched_at': '2026-12-08T18:10:00+08:00'})
         for idx in range(2):
             clock_box['now'] = clock_box['now'] + dt.timedelta(minutes=5 * (idx + 1))
             with patch.dict(os.environ, self.env, clear=True), \

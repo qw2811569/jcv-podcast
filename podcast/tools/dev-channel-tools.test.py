@@ -1470,4 +1470,514 @@ class FormalSnapshotIdentity(unittest.TestCase):
             self.assertIsNone(local())
 
 
+class UnattributedOriginalSkipTests(unittest.TestCase):
+    """JP-135: official raw originals without matching sidecars must not enter pending uploads."""
+
+    FIXED_NOW = dt.datetime(2026, 11, 2, 18, 40, tzinfo=m.TAIPEI)
+    FIXED_TS = '2026-11-02T18:40:00+08:00'
+
+    def setUp(self):
+        deny = patch('urllib.request.urlopen', side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'))
+        deny.start()
+        self.addCleanup(deny.stop)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+
+    def _make_content(self, root, episode='ep78'):
+        content = root / 'content' / 'podcast'
+        snapshot = content.parent / 'formal-snapshot.json'
+        originals = {
+            'episode-registry.json': {'active_episode': episode},
+            f'{episode}/audience-brief.json': {'subject': {'stock_id': '9999', 'name': '假股甲'}},
+            f'{episode}/editorial-intake.json': {'phase': 'canonical'},
+        }
+        rows = []
+        for name, value in originals.items():
+            raw = json.dumps(value, ensure_ascii=False).encode()
+            rows.append({'path': name, 'base64': base64.b64encode(raw).decode(),
+                         'bytes': len(raw), 'sha256': mirror.digest(raw)})
+        mirror.save(snapshot, {
+            'schema': 'drive-formal-snapshot/v1',
+            'at_utc': '2026-11-02T07:55:00+00:00',
+            'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+            'episode': episode, 'active_episode': episode, 'files': rows,
+        })
+        mirror.materialize_snapshot(snapshot, content, episode)
+        return content
+
+    def _write_sidecar(self, raw_path, raw, *, sha=None, size=None, error=None, status=None, versioned=False, bad_version_sha=False):
+        payload = {
+            'source_endpoint': 'https://example.invalid/fixture',
+            'fetched_at': self.FIXED_TS,
+            'http_status': 200 if not error else 503,
+            'bytes': len(raw) if size is None else size,
+            'sha256': mirror.digest(raw) if sha is None else sha,
+            'error': error,
+        }
+        if status is not None:
+            payload['status'] = status
+        primary = raw_path.with_name(raw_path.name + '.meta.json')
+        rendered = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode()
+        if versioned:
+            tag = '0' * 64 if bad_version_sha else mirror.digest(rendered)
+            target = primary.with_name(f'{primary.stem}-sha256-{tag}{primary.suffix}')
+        else:
+            target = primary
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(rendered)
+        return target
+
+    def test_unattributed_official_originals_skipped_and_recorded_in_gaps_until_sidecar_added(self):
+        root = self.base / 'skip-official'
+        cache = root / 'data-cache'
+        t86_raw = b'{"stat":"OK","date":"20261102","fields":["code"],"data":[["9999"]]}'
+        samples = {
+            'twse/MI_INDEX-20261102.json': b'{"stat":"OK","date":"20261102","tables":[]}',
+            'twse/T86-20261102.json': t86_raw,
+            'twse/MI_MARGN-20261102.json': b'{"stat":"OK","date":"20261102","tables":[]}',
+            'tpex/tpex_mainboard_margin_balance-20261102.json': b'[{"Date":"1151102","MarginPurchaseBalance":"100"}]',
+            'mops/2026-11-02/9999-999920261102M001.pdf': b'%PDF-1.4 fixture',
+            f'twse/T86-20261102-sha256-{mirror.digest(t86_raw)}.json': t86_raw,
+        }
+        # Seed a stale pending entry to verify eviction when sidecar is missing.
+        stale_rel = 'twse/MI_INDEX-20261102.json'
+        for rel, raw in samples.items():
+            path = cache / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        mirror.save(root / 'state/uploads.json', {
+            'done': {},
+            'pending': {
+                stale_rel: {
+                    'relative_path': stale_rel,
+                    'local_path': str((cache / stale_rel).resolve()),
+                    'bytes': len(samples[stale_rel]),
+                    'sha256': mirror.digest(samples[stale_rel]),
+                    'mime': 'application/json',
+                    'valid_original': True,
+                }
+            },
+        })
+
+        state = mirror.pending_uploads(root)
+        self.assertEqual(state['pending'], {})
+        gap_paths = [g['relative_path'] for g in state.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+        self.assertEqual(sorted(gap_paths), sorted(samples))
+        for gap in state['gaps']:
+            self.assertFalse(gap.get('valid_original'))
+        # Repeat scan must not duplicate gaps.
+        again = mirror.pending_uploads(root)
+        self.assertEqual(again['gaps'], state['gaps'])
+
+        batch = root / 'batches/empty-unattributed'
+        batch.mkdir(parents=True)
+        report = {}
+        with patch('subprocess.run', side_effect=AssertionError('NO_UPLOAD_FOR_UNATTRIBUTED')):
+            res = mirror.upload_with_report(root, batch, report)
+        self.assertEqual(res['status'], 'NO_NEW_FILES')
+        saved_report = mirror.load_state(batch / 'report.json')
+        report_gap_paths = [g['relative_path'] for g in saved_report.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+        self.assertEqual(sorted(report_gap_paths), sorted(samples))
+
+        # Bad sidecars must still keep the official original out of pending.
+        bad_target = cache / 'twse/MI_INDEX-20261102.json'
+        bad_raw = samples['twse/MI_INDEX-20261102.json']
+        primary_meta = bad_target.with_name(bad_target.name + '.meta.json')
+        bad_cases = [
+            ('wrong_sha', lambda: self._write_sidecar(bad_target, bad_raw, sha='0' * 64)),
+            ('wrong_bytes', lambda: self._write_sidecar(bad_target, bad_raw, size=len(bad_raw) + 1)),
+            ('bool_bytes', lambda: self._write_sidecar(bad_target, bad_raw, size=True)),
+            ('error_present', lambda: self._write_sidecar(bad_target, bad_raw, error='WAF')),
+            ('final_failure', lambda: self._write_sidecar(bad_target, bad_raw, error='HTTP 503', status='final_failure')),
+            ('broken_json', lambda: primary_meta.write_bytes(b'{broken')),
+            ('json_list', lambda: primary_meta.write_bytes(b'[]')),
+            ('tmp_sidecar', lambda: primary_meta.with_name(primary_meta.name + '.tmp').write_text('{}')),
+            ('bad_version_sha', lambda: self._write_sidecar(bad_target, bad_raw, versioned=True, bad_version_sha=True)),
+        ]
+        for label, mutate in bad_cases:
+            with self.subTest(bad_sidecar=label):
+                for p in list(bad_target.parent.glob(bad_target.name + '.meta*')):
+                    p.unlink()
+                mutate()
+                st = mirror.pending_uploads(root)
+                self.assertNotIn('twse/MI_INDEX-20261102.json', st['pending'])
+                self.assertTrue(any(
+                    g.get('error') == 'UNATTRIBUTED_ORIGINAL' and g.get('relative_path') == 'twse/MI_INDEX-20261102.json'
+                    for g in st.get('gaps', [])
+                ))
+
+        # Clean up bad sidecars on MI_INDEX, then supply valid primary or versioned sidecars for all.
+        for p in list(bad_target.parent.glob(bad_target.name + '.meta*')):
+            p.unlink()
+        for rel, raw in samples.items():
+            path = cache / rel
+            if rel == 'twse/T86-20261102.json':
+                # Valid versioned sidecar beside a prior final_failure primary must still admit the original.
+                self._write_sidecar(path, raw, error='HTTP 503', status='final_failure')
+                self._write_sidecar(path, raw, versioned=True)
+            else:
+                self._write_sidecar(path, raw)
+
+        resolved = mirror.pending_uploads(root)
+        self.assertNotIn('gaps', resolved)
+        for rel in samples:
+            self.assertIn(rel, resolved['pending'])
+            self.assertTrue(resolved['pending'][rel]['valid_original'])
+
+    def test_non_official_cache_categories_still_upload_without_sidecar(self):
+        root = self.base / 'non-official'
+        cache = root / 'data-cache'
+        raw_meta = b'{"source_endpoint":"fixture","bytes":2,"sha256":"ab"}\n'
+        sha_meta = mirror.digest(raw_meta)
+        allowed = {
+            'mops/2026-11-02/universe.json': b'{"week_start":"2026-11-02","company_ids":["9999"]}\n',
+            'weekly/2026-11-02/through-2026-11-02.json': b'{"weekly_estimated_top10":{}}\n',
+            'weekly/2026-11-02/through-2026-11-02.md': '# weekly fixture\n'.encode(),
+            'twse/MI_INDEX-20261102.json.meta.json': raw_meta,
+            f'twse/MI_INDEX-20261102.json.meta-sha256-{sha_meta}.json': raw_meta,
+            'twse/MI_MARGN-20261102.json.deadline.meta.json': raw_meta,
+            'twse/MI_INDEX-20261102.json.meta.json.superseded.json': b'{"status":"superseded"}\n',
+        }
+        for rel, raw in allowed.items():
+            path = cache / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        state = mirror.pending_uploads(root)
+        self.assertEqual(sorted(state['pending']), sorted(allowed))
+        self.assertEqual(state.get('gaps', []), [])
+
+    def test_already_done_official_original_with_same_sha_is_untouched(self):
+        root = self.base / 'already-done'
+        rel = 'twse/T86-20261102.json'
+        raw = b'{"stat":"OK","date":"20261102","fields":["code"],"data":[["9999"]]}'
+        path = root / 'data-cache' / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        done_row = {
+            'relative_path': rel,
+            'local_path': str(path.resolve()),
+            'bytes': len(raw),
+            'sha256': mirror.digest(raw),
+            'mime': 'application/json',
+            'valid_original': True,
+        }
+        mirror.save(root / 'state/uploads.json', {'done': {rel: done_row}, 'pending': {}})
+        state = mirror.pending_uploads(root)
+        self.assertEqual(state['done'][rel], done_row)
+        self.assertEqual(state['pending'], {})
+        self.assertNotIn('gaps', state)
+
+    def _mirror_transport_and_helper(self, event=None):
+        class FakeTransport:
+            def fetch(self, url, form=None):
+                if url == mirror.CALENDAR:
+                    raw = b'fixture calendar'
+                elif '/MI_MARGN?' in url:
+                    raw = json.dumps({
+                        'stat': 'OK', 'date': '20261102',
+                        'tables': [{'title': '信用交易統計（SYNTHETIC）',
+                                    'fields': ['項目', '今日餘額'],
+                                    'data': [['融資', '100']]}],
+                    }, ensure_ascii=False).encode()
+                elif 'tpex_mainboard_margin_balance' in url:
+                    raw = json.dumps([{'Date': '1151102', 'MarginPurchaseBalance': '100'}]).encode()
+                elif '/T86?' in url:
+                    raw = json.dumps({'stat': 'OK', 'date': '20261102',
+                                      'fields': ['證券代號'], 'data': [['9999']]}).encode()
+                elif url == mirror.MOPS:
+                    raw = b'%PDF-1.4 fixture'
+                else:
+                    raw = b'<html>conference-list</html>'
+                return raw, {
+                    'source_endpoint': url,
+                    'fetched_at': UnattributedOriginalSkipTests.FIXED_TS,
+                    'http_status': 200,
+                    'error': None,
+                    'sha256': mirror.digest(raw),
+                }
+
+        def fake_helper(mode, file, arg):
+            if mode == 'calendar':
+                return {'is_trading_day': True}
+            if mode == 'tracking':
+                return [{'stock_id': '9999', 'name': '假股甲'}]
+            return [event] if event and arg == 'sii' else []
+
+        return FakeTransport(), fake_helper
+
+    def test_collect_reports_unattributed_original_in_gaps_with_and_without_telegram_disable(self):
+        import os
+        event = {'event_id': 'ev-9999', 'stock_id': '9999', 'end_date': '2026-11-02',
+                 'time': '17:00', 'presentation_files_zh': ['999920261102M001.pdf'], 'presentation_files_en': []}
+        for disable in (False, True):
+            with self.subTest(disable_alert=disable):
+                root = self.base / f'collect-gap-{disable}'
+                content = self._make_content(root)
+                orphan_rel = 'twse/MI_INDEX-20261102.json'
+                orphan = root / 'data-cache' / orphan_rel
+                orphan.parent.mkdir(parents=True, exist_ok=True)
+                orphan.write_bytes(b'{"stat":"OK","partial":true')
+                env = {'PODCAST_DISABLE_TELEGRAM_ALERT': '1'} if disable else {}
+                fake, fake_helper = self._mirror_transport_and_helper(event)
+                with patch.dict(os.environ, env, clear=False), \
+                     patch.object(mirror, 'helper', side_effect=fake_helper), \
+                     patch.object(mirror.market, 'timestamp', return_value=self.FIXED_TS):
+                    if not disable:
+                        os.environ.pop('PODCAST_DISABLE_TELEGRAM_ALERT', None)
+                    report = mirror.collect(root, self.FIXED_NOW, fake,
+                                            tracking=root / 'tracking.md', content_root=content,
+                                            expect_episode='ep78')
+                gap_paths = [g['relative_path'] for g in report['gaps'] if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+                self.assertEqual(gap_paths, [orphan_rel])
+                pending = mirror.load_state(root / 'state/uploads.json')['pending']
+                self.assertNotIn(orphan_rel, pending)
+                for expected in (
+                    'twse/T86-20261102.json',
+                    'twse/MI_MARGN-20261102.json',
+                    'tpex/tpex_mainboard_margin_balance-20261102.json',
+                    'mops/2026-11-02/9999-999920261102M001.pdf',
+                ):
+                    self.assertIn(expected, pending)
+                    self.assertTrue(pending[expected]['valid_original'])
+
+    class _SimulatedKill(BaseException):
+        pass
+
+    @classmethod
+    def _run_with_real_write_kill(cls, fn, kill_at=None):
+        import os
+
+        counter = {'n': 0}
+        real_open = Path.open
+        real_replace = os.replace
+
+        def tick():
+            counter['n'] += 1
+            if kill_at is not None and counter['n'] == kill_at:
+                raise cls._SimulatedKill(f'kill after real write #{kill_at}')
+
+        class _WriteCtx:
+            def __init__(self, stream):
+                self._stream = stream
+            def __enter__(self):
+                return self._stream.__enter__()
+            def __exit__(self, exc_type, exc, tb):
+                res = self._stream.__exit__(exc_type, exc, tb)
+                if exc_type is None:
+                    tick()
+                return res
+            def __getattr__(self, name):
+                return getattr(self._stream, name)
+
+        def hooked_open(path_self, mode='r', *args, **kwargs):
+            stream = real_open(path_self, mode, *args, **kwargs)
+            if any(ch in mode for ch in ('w', 'x', 'a', '+')):
+                return _WriteCtx(stream)
+            return stream
+
+        def hooked_replace(src, dst, *args, **kwargs):
+            res = real_replace(src, dst, *args, **kwargs)
+            tick()
+            return res
+
+        with patch.object(Path, 'open', hooked_open), \
+             patch.object(os, 'replace', side_effect=hooked_replace):
+            res = fn()
+        return res, counter['n']
+
+    @staticmethod
+    def _snapshot(root):
+        cache = root / 'data-cache'
+        files = {str(p.relative_to(cache)): p.read_bytes()
+                 for p in sorted(cache.rglob('*')) if p.is_file()}
+        uploads_path = root / 'state/uploads.json'
+        uploads = None
+        if uploads_path.exists():
+            prefix = str(root.resolve())
+            uploads = json.loads(uploads_path.read_text(encoding='utf-8').replace(prefix, '<ROOT>'))
+        tmps = [str(p.relative_to(root)) for p in sorted(cache.rglob('*.tmp'))] if cache.exists() else []
+        return files, uploads, tmps
+
+    def test_kill_after_every_file_write_in_mirror_never_queues_unattributed_and_recovers(self):
+        event = {'event_id': 'ev-9999', 'stock_id': '9999', 'end_date': '2026-11-02',
+                 'time': '17:00', 'presentation_files_zh': ['999920261102M001.pdf'], 'presentation_files_en': []}
+
+        def run_collect(root, content):
+            fake, fake_helper = self._mirror_transport_and_helper(event)
+            with patch.object(mirror, 'helper', side_effect=fake_helper), \
+                 patch.object(mirror.market, 'timestamp', return_value=self.FIXED_TS):
+                return mirror.collect(root, self.FIXED_NOW, fake,
+                                      tracking=root / 'tracking.md', content_root=content,
+                                      expect_episode='ep78')
+
+        baseline_root = self.base / 'kill-baseline'
+        baseline_content = self._make_content(baseline_root)
+        run_collect(baseline_root, baseline_content)
+        base_files, base_uploads, base_tmps = self._snapshot(baseline_root)
+        self.assertEqual(base_tmps, [])
+        self.assertNotIn('gaps', base_uploads)
+
+        probe_root = self.base / 'kill-probe'
+        probe_content = self._make_content(probe_root)
+        _, total_writes = self._run_with_real_write_kill(lambda: run_collect(probe_root, probe_content))
+        self.assertGreaterEqual(total_writes, 20)
+
+        for kill_at in range(1, total_writes + 1):
+            with self.subTest(kill_at=kill_at):
+                cut_root = self.base / f'kill-cut-{kill_at}'
+                cut_content = self._make_content(cut_root)
+                with self.assertRaises(self._SimulatedKill):
+                    self._run_with_real_write_kill(lambda: run_collect(cut_root, cut_content), kill_at=kill_at)
+                mid = mirror.pending_uploads(cut_root)
+                mid_gaps = {g['relative_path'] for g in mid.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL'}
+                cache = cut_root / 'data-cache'
+                if cache.exists():
+                    for file in sorted(cache.rglob('*')):
+                        if not file.is_file() or file.name.endswith('.tmp'):
+                            continue
+                        rel = str(file.relative_to(cache))
+                        if not mirror.requires_sidecar(rel):
+                            continue
+                        raw = file.read_bytes()
+                        if mirror.has_matching_sidecar(file, raw, mirror.digest(raw)):
+                            self.assertIn(rel, mid['pending'])
+                            self.assertNotIn(rel, mid_gaps)
+                        else:
+                            self.assertNotIn(rel, mid['pending'])
+                            self.assertIn(rel, mid_gaps)
+                resumed = run_collect(cut_root, cut_content)
+                self.assertEqual([g for g in resumed['gaps'] if g.get('error') == 'UNATTRIBUTED_ORIGINAL'], [])
+                got_files, got_uploads, got_tmps = self._snapshot(cut_root)
+                self.assertEqual(got_tmps, [])
+                self.assertEqual(sorted(got_files), sorted(base_files))
+                for rel in base_files:
+                    self.assertEqual(got_files[rel], base_files[rel], f'byte mismatch at {rel} after kill #{kill_at}')
+                self.assertEqual(got_uploads, base_uploads)
+
+    def test_t86_kill_between_mark_and_retry_never_reverts_to_pending_on_503(self):
+        import os
+        root = self.base / 't86-mark-then-retry-kill'
+        content = self._make_content(root)
+        fake, fake_helper = self._mirror_transport_and_helper()
+        real_replace = os.replace
+
+        def kill_before_retry_replace(src, dst, *args, **kwargs):
+            if Path(dst).name == 'T86-2026-11-02-pending.json':
+                raise self._SimulatedKill('killed between mark and retry replace')
+            return real_replace(src, dst, *args, **kwargs)
+
+        with patch.object(os, 'replace', side_effect=kill_before_retry_replace), \
+             patch.object(mirror, 'helper', side_effect=fake_helper), \
+             patch.object(mirror.market, 'timestamp', return_value=self.FIXED_TS):
+            with self.assertRaises(self._SimulatedKill):
+                mirror.collect(root, self.FIXED_NOW, fake,
+                               tracking=root / 'tracking.md', content_root=content,
+                               expect_episode='ep78')
+
+        self.assertEqual(mirror.load_state(root / 'state/T86-2026-11-02.json')['status'], 'success')
+        self.assertTrue((root / 'state/T86-2026-11-02-pending.json.tmp').is_file())
+
+        t86_calls = 0
+        orig_fetch = fake.fetch
+
+        def fetch_503_t86(url, form=None):
+            nonlocal t86_calls
+            if '/T86?' in url:
+                t86_calls += 1
+                return b'unavailable', {'source_endpoint': url, 'fetched_at': '2026-11-02T19:10:00+08:00',
+                                        'http_status': 503, 'error': 'HTTP 503'}
+            return orig_fetch(url, form)
+
+        fake.fetch = fetch_503_t86
+        with patch.object(mirror, 'helper', side_effect=fake_helper), \
+             patch.object(mirror.market, 'timestamp', return_value='2026-11-02T19:10:00+08:00'):
+            report = mirror.collect(root, dt.datetime(2026, 11, 2, 19, 10, tzinfo=m.TAIPEI), fake,
+                                    tracking=root / 'tracking.md', content_root=content,
+                                    expect_episode='ep78')
+
+        self.assertEqual(t86_calls, 0)
+        self.assertFalse((root / 'state/T86-2026-11-02-pending.json').exists())
+        self.assertEqual([g for g in report['gaps'] if g.get('source') == 'T86'], [])
+        pending = mirror.load_state(root / 'state/uploads.json')['pending']
+        self.assertIn('twse/T86-20261102.json', pending)
+        self.assertTrue(pending['twse/T86-20261102.json']['valid_original'])
+
+    def test_has_matching_sidecar_matches_twse_fetch_v112_collect(self):
+        v112 = load('twse_v112_parity', ROOT / 'podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py')
+        day = '2026-11-02'
+        t86_url = dict((n, u) for n, u, _f in v112.source_specs(day))['T86']
+        raw = json.dumps({'stat': 'OK', 'date': '20261102',
+                          'fields': ['證券代號'], 'data': [['9999']]}).encode()
+        sha = mirror.digest(raw)
+
+        class FailTransport:
+            def fetch(self, *args, **kwargs):
+                raise AssertionError('NO_NETWORK_IN_PARITY_TEST')
+
+        def write_meta(path, payload):
+            rendered = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode()
+            path.write_bytes(rendered)
+            return rendered
+
+        def good_payload():
+            return {'source_endpoint': t86_url, 'fetched_at': self.FIXED_TS,
+                    'http_status': 200, 'bytes': len(raw), 'sha256': sha, 'error': None}
+
+        def write_versioned(raw_path, payload_or_bytes, bad_name_sha=False):
+            primary = raw_path.with_name(raw_path.name + '.meta.json')
+            rendered = payload_or_bytes if isinstance(payload_or_bytes, bytes) else (
+                json.dumps(payload_or_bytes, ensure_ascii=False, indent=2) + '\n').encode()
+            tag = '0' * 64 if bad_name_sha else mirror.digest(rendered)
+            primary.with_name(f'{primary.stem}-sha256-{tag}{primary.suffix}').write_bytes(rendered)
+
+        cases = [
+            ('good_primary', True, lambda p: write_meta(p.with_name(p.name + '.meta.json'), good_payload())),
+            ('missing_sidecar', False, lambda p: None),
+            ('only_bad_json', False, lambda p: p.with_name(p.name + '.meta.json').write_bytes(b'{broken')),
+            ('only_non_dict', False, lambda p: p.with_name(p.name + '.meta.json').write_bytes(b'[]')),
+            ('only_bad_version_sha', False, lambda p: write_versioned(p, good_payload(), bad_name_sha=True)),
+            ('good_primary_plus_bad_version_json', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, b'{broken'))),
+            ('good_primary_plus_bad_version_non_dict', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, b'[]'))),
+            ('good_primary_plus_bad_version_sha', False, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, good_payload(), bad_name_sha=True))),
+            ('bad_primary_plus_good_version', False, lambda p: (
+                p.with_name(p.name + '.meta.json').write_bytes(b'{broken'),
+                write_versioned(p, good_payload()))),
+            ('wrong_sha', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'sha256': '0' * 64})),
+            ('wrong_bytes', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'bytes': len(raw) + 1})),
+            ('bool_bytes', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'bytes': True})),
+            ('has_error', False, lambda p: write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'error': 'WAF'})),
+            ('good_primary_plus_good_version', True, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), good_payload()),
+                write_versioned(p, {**good_payload(), 'fetched_at': '2026-11-02T19:00:00+08:00'}))),
+            ('final_failure_primary_plus_good_version', True, lambda p: (
+                write_meta(p.with_name(p.name + '.meta.json'), {**good_payload(), 'error': 'HTTP 503', 'status': 'final_failure'}),
+                write_versioned(p, good_payload()))),
+        ]
+        for label, expected, setup in cases:
+            with self.subTest(case=label):
+                root = self.base / f'parity-{label}'
+                twse_dir = root / 'data-cache/twse'
+                twse_dir.mkdir(parents=True, exist_ok=True)
+                raw_path = twse_dir / 'T86-20261102.json'
+                raw_path.write_bytes(raw)
+                setup(raw_path)
+                got_mirror = mirror.has_matching_sidecar(raw_path, raw, sha)
+                got_v112 = v112.collect(day, day, [], FailTransport(),
+                                        mirror_dir=twse_dir, sources={'T86'})['days'][0]['sources']['T86']['data'] is not None
+                self.assertEqual(got_mirror, got_v112)
+                self.assertEqual(got_mirror, expected)
+                state = mirror.pending_uploads(root)
+                rel = 'twse/T86-20261102.json'
+                self.assertEqual(rel in state['pending'], expected)
+                gap_paths = [g['relative_path'] for g in state.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+                self.assertEqual(rel in gap_paths, not expected)
+
+
 if __name__=='__main__':unittest.main()

@@ -190,6 +190,11 @@ def mime_for(name):
     return {'.pdf':'application/pdf','.json':'application/json'}.get(Path(name).suffix.lower(),'text/plain')
 
 
+def sidecar_paths(path):
+    meta = path.with_name(path.name + '.meta.json')
+    return [meta, *sorted(meta.parent.glob(meta.stem + '-sha256-*' + meta.suffix))]
+
+
 def record(root, relative, raw, receipt, error=None, new_files=None, valid_originals=None):
     """Return a stable meta path. Failures stay local and never mint versions."""
     receipt = {**receipt, 'error': error or receipt.get('error')}
@@ -213,11 +218,10 @@ def record(root, relative, raw, receipt, error=None, new_files=None, valid_origi
         target=path.with_name(path.stem+'-sha256-'+digest(raw)+path.suffix)
     raw_created=not target.exists()
     path = immutable(path,raw)
-    meta=path.with_name(path.name+'.meta.json')
-    if meta.exists() and stable_receipt(json.loads(meta.read_bytes()))==stable_receipt(receipt):
-        return str(meta.relative_to(root))
-    for previous in sorted(meta.parent.glob(meta.stem+'-sha256-*'+meta.suffix)):
-        if stable_receipt(json.loads(previous.read_bytes()))==stable_receipt(receipt):
+    candidates = sidecar_paths(path)
+    meta = candidates[0]
+    for previous in candidates:
+        if previous.exists() and stable_receipt(json.loads(previous.read_bytes())) == stable_receipt(receipt):
             return str(previous.relative_to(root))
     rendered=(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode()
     target_meta=meta if not meta.exists() else meta.with_name(meta.stem+'-sha256-'+digest(rendered)+meta.suffix)
@@ -246,6 +250,38 @@ def valid_original_file(file, raw):
         try:return json.loads(raw).get('status')!='EPISODE_INPUT_STALE'
         except (ValueError,AttributeError):return False
     return True
+
+
+def requires_sidecar(relative):
+    path = Path(relative)
+    if '.meta' in path.name or '.superseded' in path.name:
+        return False
+    top = path.parts[0] if len(path.parts) >= 2 else ''
+    return (top in ('twse', 'tpex') and path.suffix.lower() == '.json') or (top == 'mops' and path.suffix.lower() == '.pdf')
+
+
+def has_matching_sidecar(file, raw, sha):
+    # Same strictness as podcast/app-tools/twse-fetch/twse-fetch-v1.1.2.py::collect(): any corrupt sidecar rejects.
+    candidates = sidecar_paths(file)
+    primary, matched = candidates[0], False
+    for sidecar in candidates:
+        if not sidecar.exists() and not sidecar.is_symlink(): continue
+        if sidecar.is_symlink() or not sidecar.is_file(): return False
+        try: sidecar_raw = sidecar.read_bytes(); meta = json.loads(sidecar_raw)
+        except (OSError, ValueError): return False
+        if not isinstance(meta, dict): return False
+        if sidecar != primary and sidecar.name != f'{primary.stem}-sha256-{digest(sidecar_raw)}{primary.suffix}':
+            return False
+        if (not meta.get('error') and meta.get('sha256') == sha
+                and type(meta.get('bytes')) is int and meta['bytes'] == len(raw)):
+            matched = True
+    return matched
+
+
+def append_unattributed_gaps(gaps, upload_state):
+    for gap in upload_state.get('gaps', []):
+        if gap.get('error') == 'UNATTRIBUTED_ORIGINAL' and gap not in gaps:
+            gaps.append(gap)
 
 
 ABANDON_RECORD = 'readback-abandoned.json'
@@ -321,13 +357,14 @@ def pending_uploads(root):
     path=root/'state/uploads.json'
     state=load_state(path)
     state.setdefault('pending',{});state.setdefault('done',{})
+    gaps=[g for g in state.get('gaps',[]) if g.get('error')!='UNATTRIBUTED_ORIGINAL']
     # Never rescan the abandoned old batch; scoped to its exact paths and SHAs, not dates.
     abandoned={row['relative_path']:row['sha256'] for row in abandoned_rows(root)}
     # Adopt older verified batches too; a crash after DONE must not replay them.
     for receipt_path in (root/'batches').glob('*/upload-receipt.json'):
         manifest=load_state(receipt_path.with_name('manifest.json'))
         receipt=load_state(receipt_path)
-        if manifest.get('files') and validate_upload(receipt,manifest['files'],state.setdefault('gaps',[])):
+        if manifest.get('files') and validate_upload(receipt,manifest['files'],gaps):
             for row in manifest['files']:state['done'][row['relative_path']]=row
     for file in sorted((root/'data-cache').rglob('*')):
         if not file.is_file() or file.name.endswith('.tmp'):continue
@@ -335,11 +372,20 @@ def pending_uploads(root):
             raise ValueError('MANIFEST_PATH_ESCAPE')
         relative=str(file.relative_to(root/'data-cache'))
         raw=file.read_bytes()
-        row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
-             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':valid_original_file(file,raw)}
-        if state['done'].get(relative,{}).get('sha256')==row['sha256'] or abandoned.get(relative)==row['sha256']:
+        sha=digest(raw)
+        if state['done'].get(relative,{}).get('sha256')==sha or abandoned.get(relative)==sha:
             state['pending'].pop(relative,None)
-        else:state['pending'][relative]=row
+            continue
+        if requires_sidecar(relative) and not has_matching_sidecar(file,raw,sha):
+            state['pending'].pop(relative,None)
+            gaps.append({'source':'DATA_CACHE_SCAN','error':'UNATTRIBUTED_ORIGINAL',
+                         'relative_path':relative,'sha256':sha,'bytes':len(raw),'valid_original':False})
+            continue
+        row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
+             'sha256':sha,'mime':mime_for(relative),'valid_original':valid_original_file(file,raw)}
+        state['pending'][relative]=row
+    if gaps:state['gaps']=gaps
+    else:state.pop('gaps',None)
     save(path,state)
     return state
 
@@ -1032,6 +1078,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                     pending_uploads(root)
                     if superseded not in new_files:new_files.append(superseded)
                 save(done,{'status':'success','attempts':state.get('attempts',0)+1,'fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
+    append_unattributed_gaps(gaps, pending_uploads(root))
     return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,'margin':margin,
             'new_files':sorted(set(new_files)),'valid_originals':sorted(set(valid_originals)),
             'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
@@ -1301,9 +1348,12 @@ def upload(root, batch, paths=None):
 
 def upload_with_report(root, batch, report, paths=None):
     """Persist named margin delivery failures even when upload raises or is partial."""
+    upload_state=pending_uploads(root)
     files=(load_state(batch/'manifest.json').get('files',[])
            if (batch/'upload-intent.json').exists() or (batch/'upload-receipt.json').exists()
-           else list(pending_uploads(root)['pending'].values()))
+           else list(upload_state['pending'].values()))
+    if any(g.get('error')=='UNATTRIBUTED_ORIGINAL' for g in upload_state.get('gaps',[])):
+        append_unattributed_gaps(report.setdefault('gaps',[]),upload_state)
     margin_files=[row for row in files if margin_path(row['relative_path'])]
     report['margin_upload']={'status':'NO_NEW_FILES','files':[row['relative_path'] for row in margin_files]}
     try:

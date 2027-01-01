@@ -135,7 +135,7 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
             'fetched_at':artifact['generated_at'] or market.timestamp(),'data_date':through,'date_label':market.label(through),
             'source_refs':weekly['source_refs'],'status':weekly['status'],'error':None},new_files=new if weekly['data'] is not None else None,
             valid_originals=valid if weekly['data'] is not None else None)
-    mirror.pending_uploads(root)
+    mirror.append_unattributed_gaps(gaps, mirror.pending_uploads(root))
     return {'data_date':through,'date_label':market.label(through),'week_start':start.isoformat(),
             'status':weekly['status'],'error':weekly['error'],'gaps':gaps,
             'new_files':sorted(set(new)), 'valid_originals':sorted(set(valid))}

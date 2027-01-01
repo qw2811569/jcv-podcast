@@ -371,7 +371,8 @@ class MarginUpload(unittest.TestCase):
             root=Path(tmp);collection,raws=self.collect(root)
             batch=root/'batches/first';batch.mkdir(parents=True)
             # A mixed batch uses the same uploader and receipt for all sources.
-            mirror.immutable(root/'data-cache/twse/T86-fixture.json',b'{"fixture":"other source"}')
+            mirror.record(root/'data-cache','twse/T86-fixture.json',b'{"fixture":"other source"}',
+                          {'source_endpoint':'fixture','data_date':'2026-11-13','fetched_at':'2026-11-13T18:10:00+08:00'})
             with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch)) as launch:
                 report={'margin':collection}
                 self.assertEqual(mirror.upload_with_report(root,batch,report,self.paths(root))['status'],'DONE')
@@ -382,7 +383,7 @@ class MarginUpload(unittest.TestCase):
                     row=next(r for r in manifest['files'] if r['relative_path']==name)
                     self.assertEqual(Path(row['local_path']).read_bytes(),raws[kind])
                     self.assertEqual(row['mime'],'application/json')
-                self.assertEqual(len(manifest['files']),5)
+                self.assertEqual(len(manifest['files']),6)
                 self.assertEqual(mirror.upload_with_report(root,batch,{},self.paths(root))['status'],'DONE')
                 again,again_raws=self.collect(root,now=clock('2026-11-13',22,10))
                 self.assertEqual(again['records'],[]);self.assertEqual(again_raws,{})
@@ -398,7 +399,8 @@ class MarginUpload(unittest.TestCase):
         for mode in ['exit','timeout','stopped','partial','bad-sha','bad-mime']:
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);self.collect(root)
-                mirror.immutable(root/'data-cache/twse/T86-fixture.json',b'{}')
+                mirror.record(root/'data-cache','twse/T86-fixture.json',b'{}',
+                              {'source_endpoint':'fixture','data_date':'2026-11-13','fetched_at':'2026-11-13T18:10:00+08:00'})
                 batch=root/'batches/failed';batch.mkdir(parents=True)
                 with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch,mode)) as launch:
                     with self.assertRaises((ValueError,subprocess.TimeoutExpired)):
