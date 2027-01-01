@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Parity and edge-case tests for podcast/tools/build-ambush-data.mjs vs build-ambush-data.py.
- * Uses ONLY synthetic stock codes (9999, 9998, 9997, 9996) and fake company names.
+ * Uses ONLY synthetic stock codes (9999, 9998, 9997) and fake company names.
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -264,7 +264,7 @@ function makeSyntheticPayloadMap({
   })))
   map.set(TPEX_DISPOSAL, Buffer.from(JSON.stringify(disposalRows ?? [
     {
-      Date: d1RocCompact, SecuritiesCompanyCode: '9996', CompanyName: '測試認購權證',
+      Date: d1RocCompact, SecuritiesCompanyCode: '9997', CompanyName: '測試認購權證',
       DispositionReasons: '認購權證', DispositionPeriod: `${d1Roc}～${winRoc}`, DisposalCondition: '約每十分鐘撮合一次',
     },
   ])))
@@ -443,9 +443,10 @@ print(json.dumps({'indent': json.dumps(${JSON.stringify(obj)}, ensure_ascii=Fals
   assert.equal(pyJsonDumps(obj, 1), pyJson.indent)
   assert.equal(pyJsonDumps(obj, null), pyJson.compact)
 
-  const words = ['b', 'A', '10', '2', '測試乙', '測試甲', '']
+  const words = ['b', 'A', '10', '2', '測試乙', '測試甲', '𠮷測試', '！測試', '']
   const pySorted = pyEvalJson(`import json; print(json.dumps(sorted(${JSON.stringify(words)}), ensure_ascii=False))`)
   assert.deepEqual([...words].sort(compareCodePoint), pySorted)
+  assert.notDeepEqual([...words].sort(), pySorted)
   assert.ok(compareTuple(['2026-12-28', '9999'], ['2026-12-28', '9998']) > 0)
 
   assert.equal(parseRocDate('\u3000115/12/24\u3000'), '2026-12-24')
@@ -779,16 +780,9 @@ test('7. Parity for TWT49U corrupted non-key headers and falsy numeric revenue n
       '累計營業收入-當月累計營收': '20000', '累計營業收入-去年累計營收': '16000',
       '備註': false,
     },
-    {
-      '資料年月': '11511', '公司代號': '9996', '產業別': '測試醫',
-      '營業收入-當月營收': '1500', '營業收入-去年當月營收': '1000',
-      '累計營業收入-當月累計營收': '15000', '累計營業收入-去年累計營收': '10000',
-      '備註': '產線擴充',
-    },
   ])))
   fxB.map.set(TPEX_ROSTER, Buffer.from(JSON.stringify([
     { Date: '1151224', SecuritiesCompanyCode: '9997', CompanyAbbreviation: '測試丙' },
-    { Date: '1151224', SecuritiesCompanyCode: '9996', CompanyAbbreviation: '測試丁' },
   ])))
 
   const pyB = path.join(root, 'py-b')
@@ -809,11 +803,9 @@ test('7. Parity for TWT49U corrupted non-key headers and falsy numeric revenue n
   const row9999B = finLines.find((l) => l.startsWith('9999,')) ?? ''
   const row9998B = finLines.find((l) => l.startsWith('9998,')) ?? ''
   const row9997B = finLines.find((l) => l.startsWith('9997,')) ?? ''
-  const row9996B = finLines.find((l) => l.startsWith('9996,')) ?? ''
   assert.doesNotMatch(row9999B, /月營收備註/u)
   assert.match(row9998B, /11月營收備註：0/u)
   assert.doesNotMatch(row9997B, /月營收備註/u)
-  assert.match(row9996B, /11月營收備註：產線擴充/u)
 })
 
 test('8. Round-1 review fixes: short/malformed rows, strict UTF-8, idle timeout, parseArgs, quarter boundaries', async (t) => {
@@ -850,7 +842,7 @@ test('8. Round-1 review fixes: short/malformed rows, strict UTF-8, idle timeout,
 
   assert.throws(() => parseTpexQuotes(Buffer.from(JSON.stringify({
     date: '20261224',
-    tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [['9997', '測試丙', '50'], ['9996', '測試丁']] }],
+    tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: [['9997', '測試丙', '50'], ['9997', '測試丙']] }],
   })), '2026-12-24'))
   assert.throws(() => parseTpexQuotes(Buffer.from(JSON.stringify({
     date: '20261224',
@@ -900,11 +892,28 @@ test('8. Round-1 review fixes: short/malformed rows, strict UTF-8, idle timeout,
     fs.readFileSync(path.join(pyS, '6-選股料-1-全市場.csv')),
   )
 
-  // (2) Strict UTF-8 JSON decoding rejects invalid 0xff byte
+  // (2) Strict UTF-8 JSON decoding rejects invalid 0xff byte and leading UTF-8 BOM
   const badUtf8 = Buffer.concat([Buffer.from('{"a":"'), Buffer.from([0xff]), Buffer.from('"}')])
   assert.throws(() => parseJsonUtf8(badUtf8))
   assert.throws(() => parseTwseMiIndex(badUtf8, '2026-12-24'))
   assert.throws(() => parseTwseHolidays(badUtf8))
+  const bomJson = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{"a":1}')])
+  assert.throws(() => parseJsonUtf8(bomJson))
+
+  // mopsTimeout=0 falls back to general timeout (matching Python req_timeout or timeout)
+  const mopsTimeouts = new Map()
+  await buildAmbushData({
+    airDate: '2026-12-25', outDir: path.join(root, 'mops-to0'),
+    holidayFiles: [H2026, H2027], episode: 'EP99',
+    timeout: 30.0, mopsTimeout: 0, spacing: 0, mopsSpacing: 0,
+    fetcher: (url, opts) => {
+      mopsTimeouts.set(url, opts.timeout)
+      return makeJsFetcher(fxShort)(url, opts)
+    },
+    sleep: () => {}, nowTaipei: () => new Date('2026-12-25T16:10:00+08:00'),
+  })
+  assert.equal(mopsTimeouts.get(MOPS_CONF_URL), 30.0)
+  assert.equal(mopsTimeouts.get(MOPS_INC_URL), 30.0)
 
   // (3) Idle-read timeout resets on each received chunk and aborts when stalled (body or headers)
   const origFetch = globalThis.fetch

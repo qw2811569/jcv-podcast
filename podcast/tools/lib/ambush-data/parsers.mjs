@@ -39,7 +39,7 @@ export function isRecord(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
 }
 
-const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true })
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 
 /**
  * @param {Buffer | Uint8Array} raw

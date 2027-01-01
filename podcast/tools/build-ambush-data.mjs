@@ -459,7 +459,7 @@ export async function buildAmbushData(opts) {
     }
     lastHttp[slot] = mono()
 
-    let effTimeout = reqTimeout ?? timeout
+    let effTimeout = reqTimeout || timeout
     if (deadline !== null) {
       const rem = deadline - mono()
       if (rem <= 0) {
