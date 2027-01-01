@@ -31,6 +31,7 @@ function sectorFixture(t) {
     fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))
   }
   fs.copyFileSync(path.join(podcastDir, 'tools/lib/shared-rules.json'), path.join(root, 'tools/lib/shared-rules.json'))
+  fs.copyFileSync(path.join(podcastDir, 'data/official-empty-means-zero-fields.json'), path.join(root, 'data/official-empty-means-zero-fields.json'))
   write('data/ordinary-share-rule.json', {
     conditions: { code_pattern: '^[0-9]{4}$', must_exist_in_official_master: true, excluded_industry_codes: [] },
     canary_set: { must_include: [{ code: '9999' }], must_exclude: [] },

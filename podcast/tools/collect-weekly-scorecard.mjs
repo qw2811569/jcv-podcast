@@ -10,6 +10,7 @@ import { resolveWorkspaceRoot, resolveEnvFile } from './lib/workspace-roots.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
 import {
   addCalendarDays,
@@ -60,21 +61,9 @@ const usage = [
 
 let cli
 let episode
-try {
-  cli = parseValueArgs(process.argv.slice(2), ['--episode', '--week-start', '--end', '--out-dir'])
-  if (!cli.episode) throw new Error('缺 --episode')
-  if (Boolean(cli['week-start']) !== Boolean(cli.end)) {
-    throw new Error('--week-start 與 --end 必須一起給；不可只覆寫半個視窗')
-  }
-  episode = episodeContext(cli.episode)
-} catch (error) {
-  console.error(`${error.message}\n${usage}`)
-  process.exit(2)
-}
-
-const universePath = path.join(resolveWorkspaceRoot(podcastDir), 'docs/podcast/tracking-universe.md')
-const envPath = resolveEnvFile(podcastDir)
-const outDir = outputDirectory(cli['out-dir'], episode)
+let universePath
+let envPath
+let outDir
 
 const FINMIND_PRICE_DATASET = 'FinMind TaiwanStockPrice 整理以官方為準'
 const FINMIND_DIVIDEND_DATASET = 'FinMind TaiwanStockDividendResult 整理以官方為準'
@@ -549,7 +538,7 @@ function classifyDividendEvent(event, prices, officialByKey, policies, parValues
   }
 }
 
-function calculateReturn(startPrice, endPrice, events) {
+export function calculateReturn(startPrice, endPrice, events) {
   let shares = 1
   let cash = 0
   for (const event of [...events].sort((left, right) => left.date.localeCompare(right.date))) {
@@ -674,6 +663,23 @@ function csvCell(value) {
   const string = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value)
   return `"${string.replaceAll('"', '""')}"`
 }
+
+async function main() {
+  try {
+    cli = parseValueArgs(process.argv.slice(2), ['--episode', '--week-start', '--end', '--out-dir'])
+    if (!cli.episode) throw new Error('缺 --episode')
+    if (Boolean(cli['week-start']) !== Boolean(cli.end)) {
+      throw new Error('--week-start 與 --end 必須一起給；不可只覆寫半個視窗')
+    }
+    episode = episodeContext(cli.episode)
+  } catch (error) {
+    console.error(`${error.message}\n${usage}`)
+    process.exit(2)
+  }
+
+  universePath = path.join(resolveWorkspaceRoot(podcastDir), 'docs/podcast/tracking-universe.md')
+  envPath = resolveEnvFile(podcastDir)
+  outDir = outputDirectory(cli['out-dir'], episode)
 
 const universeMarkdown = fs.readFileSync(universePath, 'utf8')
 const universe = parseUniverse(universeMarkdown)
@@ -1174,3 +1180,8 @@ console.log(JSON.stringify({
   output_dir: outDir,
   output: outputNames,
 }, null, 2))
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+  await main()
+}

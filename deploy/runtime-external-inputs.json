@@ -38,6 +38,7 @@
   },
   "non_source_references": {
     "podcast/data/scanner-sources/scan_biaotai-pre-r065.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Preserved scanner provenance label, not an invoked path.",
+    "podcast/data/scanner-sources/scan_biaotai-pre-jp120.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Preserved scanner provenance label, not an invoked path.",
     "podcast/tools/scan_biaotai.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Legacy provenance label, not an invoked path.",
     "podcast/tools/build-cowork-brief.mjs -> 沿用tools/check-friday-events.mjs": "Chinese prompt prefix; actual tools/check-friday-events.mjs is also traced.",
     "podcast/tools/check-card-source-alignment.mjs -> shot.mjs": "Episode-local renderer basename selected from runtime receipts.",

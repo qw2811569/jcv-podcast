@@ -134,7 +134,7 @@ function makeMinimalPodcastCopy(t, name) {
   if (clone.status !== 0) {
     fs.cpSync(tplTools, path.join(dir, 'tools'), { recursive: true })
   }
-  for (const rel of ['data/ordinary-share-rule.json', 'data/tpex-corporate-actions.json']) {
+  for (const rel of ['data/ordinary-share-rule.json', 'data/official-empty-means-zero-fields.json', 'data/tpex-corporate-actions.json']) {
     const src = path.join(PODCAST_ROOT, rel)
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dir, rel))
   }

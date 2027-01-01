@@ -136,6 +136,7 @@ const DEPENDENCY_TIERS = [
     'data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json',
     'data/strategy-evaluation/research-mainline-shadow-index.json',
     'data/sector-taxonomy.json',      // collect-sector-board.mjs:155
+    'data/official-empty-means-zero-fields.json', // lib/strict-number.mjs 與 scan_biaotai.py 用到白名單才懶載入
     'tools/calibrate-flow-tolerance.mjs', // check-market-pack.mjs:442 叫操作者去跑它
   ]],
   ['缺了會降級而不是失敗（仍要進版控，否則降級是隱形的）', [

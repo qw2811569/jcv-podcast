@@ -39,6 +39,8 @@ function fixture(t) {
     const source = path.join(import.meta.dirname, name)
     if (fs.existsSync(source)) fs.copyFileSync(source, path.join(root, 'tools', name))
   }
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, '../data/official-empty-means-zero-fields.json'), path.join(root, 'data', 'official-empty-means-zero-fields.json'))
   for (const ep of ['ep73', 'ep75']) fs.mkdirSync(path.join(root, ep))
   const entry = (episode, air_date, status) => ({ episode, air_date, status, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, exception: null })
   write(path.join(root, 'episode-registry.json'), { schema_version: 1, active_episode: 'ep75', episodes: {
@@ -340,4 +342,13 @@ test('負件：交付後來源漂移、CSV 被改或既有不明批次，保留�
     await assert.rejects(f.run(), /來源漂移|SHA|既有批次|ENOENT/)
     assert.deepEqual(fs.readFileSync(target), before)
   }
+})
+
+test('JP-120 共用空白代表 0 JSON 納入週二收據來源清單，漂移必擋', async t => {
+  const f = fixture(t)
+  const res = await f.run()
+  const jsonFile = path.join(f.root, 'data/official-empty-means-zero-fields.json')
+  assert.ok(res.inputs.some(ref => ref.path === jsonFile), 'inputs 必須綁定 official-empty-means-zero-fields.json')
+  fs.appendFileSync(jsonFile, '\n')
+  await assert.rejects(f.run(), /來源漂移/)
 })

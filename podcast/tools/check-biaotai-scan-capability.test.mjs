@@ -1645,3 +1645,61 @@ test('Q2 出處對帳表：每組 baseline 走真 CLI，結論與表上宣告相
   }
   assert.deepEqual(verdicts, Object.fromEntries(table.cases.map((row) => [row.label, row.accept])))
 })
+
+test('JP-120 Q2 單檔資料不全（flow_verified=false 且 status=資料不全）可通過，沒標卻缺或誤標未觸發必擋', (t) => {
+  const incompleteRow = {
+    stock_id: '9998',
+    metrics: {
+      raw_return_pct: 21.0,
+      foreign_lots: null,
+      trust_lots: null,
+    },
+    gates: {
+      flow_verified: false,
+      quadrant_1_2: {
+        trigger: false,
+        raw_price_stage: 'q2',
+        price_stage: 'q2',
+        weekly_dual_buy: false,
+        q_at_least_0_02: false,
+        recent2_both_positive: false,
+        common_pass: false,
+        regime_price_gate: true,
+        entry_class: 'new',
+        q2_new_raw_return_gt_20: true,
+        q2_entry_gate: {
+          policy_version: 'q2-entry-r1-2026-08-14',
+          entry_class: 'new',
+          rule_id: 'q2_new_raw_weekly_return_gt_20',
+          passed: false,
+        },
+        q2_entry_gate_pass: false,
+        q2_continuation_lots_gate_pass: false,
+        authoritative_price_stage_gate_pass: false,
+      },
+    },
+    status: { trigger: false, label: '資料不全' },
+  }
+  const okPayload = fixture()
+  okPayload.evidence.push(incompleteRow)
+  const ok = run(t, okPayload)
+  assert.equal(ok.status, 0, `${ok.stdout}${ok.stderr}`)
+
+  const unmarked = fixture()
+  unmarked.evidence.push({
+    ...structuredClone(incompleteRow),
+    gates: { ...structuredClone(incompleteRow.gates), flow_verified: true },
+  })
+  const unmarkedRes = run(t, unmarked)
+  assert.equal(unmarkedRes.status, 1, `${unmarkedRes.stdout}${unmarkedRes.stderr}`)
+  assert.match(unmarkedRes.stderr, /9998|flow_verified|法人/u)
+
+  const wrongLabel = fixture()
+  wrongLabel.evidence.push({
+    ...structuredClone(incompleteRow),
+    status: { trigger: false, label: '未觸發' },
+  })
+  const wrongLabelRes = run(t, wrongLabel)
+  assert.equal(wrongLabelRes.status, 1, `${wrongLabelRes.stdout}${wrongLabelRes.stderr}`)
+  assert.match(wrongLabelRes.stderr, /9998|資料不全/u)
+})

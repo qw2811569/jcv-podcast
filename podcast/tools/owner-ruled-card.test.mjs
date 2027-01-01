@@ -18,6 +18,8 @@ function fixture(t, episode = 'ep66') {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools'))
   fs.cpSync(path.join(tools, 'lib'), path.join(root, 'tools/lib'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.copyFileSync(path.resolve(tools, '../data/official-empty-means-zero-fields.json'), path.join(root, 'data/official-empty-means-zero-fields.json'))
   for (const file of ['mark-published.mjs', 'verify-publication.mjs', 'public-release-context.py', 'freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs', 'compute-verdicts.mjs', 'collect-reveal-scan.mjs', 'prepare-reveal-inputs.mjs', 'init-reveal-adjudication.mjs', 'episode-types.json']) fs.copyFileSync(path.join(tools, file), path.join(root, 'tools', file))
   fs.symlinkSync(path.resolve(tools, '../../node_modules'), path.join(root, 'node_modules'))
   fs.mkdirSync(path.join(root, episode))

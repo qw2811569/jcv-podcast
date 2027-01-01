@@ -23,6 +23,7 @@ export const COMPUTE_VERDICTS_FIXTURE_FILES = [
   // 門檻與原子文法的唯一定義；compute-verdicts 匯入它，fixture 少了它整支跑不起來
   'tools/lib/threshold-grammar.mjs',
   'tools/lib/strict-number.mjs',
+  'data/official-empty-means-zero-fields.json',
   'tools/lib/evaluation-plan.mjs',
   'tools/lib/q4-return-band.mjs',
   'tools/lib/research-mainline-strategy.mjs',

@@ -14,6 +14,87 @@
 //
 // 也就是：**修這個 bug 的人自己又寫了兩次**。所以它必須是一支共用函式，不是每處各寫一遍。
 
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const EMPTY_MEANS_ZERO_PATH = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
+
+/** @type {{ fields: Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>, patterns: Readonly<{ plain: RegExp, with_unit: RegExp }> } | null} */
+let cachedOfficialNumberRules = null
+
+/**
+ * 懶載入共用白名單與數字格式 JSON（讀一次記住）：只用純數字函式（不碰空白＝0 白名單或字串數字格式）的呼叫端
+ * 不得因缺少這份 JSON 而無法 import；真正查白名單或解析字串數字的那一刻缺檔或格式錯照舊停。
+ * @returns {{ fields: Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>, patterns: Readonly<{ plain: RegExp, with_unit: RegExp }> }}
+ */
+function loadOfficialNumberRules() {
+  if (cachedOfficialNumberRules !== null) return cachedOfficialNumberRules
+  const parsed = JSON.parse(fs.readFileSync(EMPTY_MEANS_ZERO_PATH, 'utf8'))
+  if (parsed?.schema_version !== 1 || !parsed.fields || typeof parsed.fields !== 'object' || Array.isArray(parsed.fields)) {
+    throw new Error(`空白代表 0 白名單格式不合法：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  const entries = Object.entries(parsed.fields)
+  if (entries.length === 0) {
+    throw new Error(`空白代表 0 白名單不得為空：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  const rawPatterns = parsed.number_patterns
+  if (
+    !rawPatterns || typeof rawPatterns !== 'object' || Array.isArray(rawPatterns)
+    || typeof rawPatterns.plain !== 'string' || !rawPatterns.plain.trim()
+    || typeof rawPatterns.with_unit !== 'string' || !rawPatterns.with_unit.trim()
+  ) {
+    throw new Error(`數字格式規則 number_patterns 不合法：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  /** @type {RegExp} */
+  let plain
+  /** @type {RegExp} */
+  let withUnit
+  try {
+    plain = new RegExp(rawPatterns.plain, 'u')
+    withUnit = new RegExp(rawPatterns.with_unit, 'u')
+  } catch (err) {
+    throw new Error(`數字格式規則 number_patterns 無法編譯（${EMPTY_MEANS_ZERO_PATH}）：${err instanceof Error ? err.message : String(err)}`)
+  }
+  /** @type {Record<string, Readonly<EmptyMeansZeroSpec>>} */
+  const frozen = {}
+  for (const [key, spec] of entries) {
+    if (
+      !spec || typeof spec !== 'object'
+      || typeof spec.allowBlankString !== 'boolean'
+      || typeof spec.allowUndefined !== 'boolean'
+      || typeof spec.reason !== 'string' || !spec.reason.trim()
+    ) {
+      throw new Error(`空白代表 0 白名單條目不合法：${key}`)
+    }
+    frozen[key] = Object.freeze({
+      allowBlankString: spec.allowBlankString,
+      allowUndefined: spec.allowUndefined,
+      reason: spec.reason,
+    })
+  }
+  cachedOfficialNumberRules = Object.freeze({
+    fields: Object.freeze(frozen),
+    patterns: Object.freeze({ plain, with_unit: withUnit }),
+  })
+  return cachedOfficialNumberRules
+}
+
+/**
+ * 懶載入共用白名單 fields。
+ * @returns {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
+ */
+export function getOfficialEmptyMeansZeroFields() {
+  return loadOfficialNumberRules().fields
+}
+
+/**
+ * 懶載入共用數字格式正本（plain／with_unit，皆來自 JSON）。
+ * @returns {Readonly<{ plain: RegExp, with_unit: RegExp }>}
+ */
+export function getOfficialNumberPatterns() {
+  return loadOfficialNumberRules().patterns
+}
+
 /** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。
  * @param {unknown} value
  * @returns {number | null}
@@ -44,99 +125,31 @@ export const strictPositiveInt = (value) =>
 export const describeValue = (value) =>
   `${JSON.stringify(value) ?? String(value)}（${value === null ? 'null' : typeof value}）`
 
+export class StrictNumberParseError extends Error {
+  /**
+   * @param {string} message
+   * @param {{ field?: string, internalField?: string, rawValue?: unknown }} [meta]
+   */
+  constructor(message, { field, internalField, rawValue } = {}) {
+    super(message)
+    this.name = 'StrictNumberParseError'
+    if (field !== undefined) this.field = field
+    if (internalField !== undefined) this.internalField = internalField
+    if (rawValue !== undefined) this.rawValue = rawValue
+  }
+}
+
 /**
  * @typedef {{ allowBlankString: boolean, allowUndefined: boolean, reason: string }} EmptyMeansZeroSpec
- * @typedef {Error & { field?: string, internalField?: string, rawValue?: unknown }} ParseNumberError
+ * @typedef {StrictNumberParseError} ParseNumberError
  * @typedef {'cash_dividend' | 'stock_dividend_ratio' | 'subscription_ratio' | 'subscription_price'} CorporateActionNumberField
  * @typedef {{ cash_dividend: number, stock_dividend_ratio: number, subscription_ratio: number, subscription_price: number }} CorporateActionNumbers
  */
 
 /**
- * 官方規格明確定義「留空代表沒有（即 0）」的欄位白名單。
- * 未列在此表的欄位碰到空字串或 undefined，一律報錯，禁止靠預設值補成 0。
- * 即使列在此表，碰到 `null`、`"--"`、`"尚未公告"`、`"註4"` 等仍一律報錯。
- * @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
- */
-export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = Object.freeze({
-  'TPEx tpex_exright_prepost.StockDividendRatio': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表純除息／純現增時，配股率欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TPEx tpex_exright_prepost.SubscriptionRatioToNewSharesIssued': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表無現金增資時，認購率欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TPEx tpex_exright_prepost.SubscriptionPricePerShare': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表無現金增資時，認購價欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.A. 按普通股股東持股比例每千股無償配股': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細純現增時，無償配股欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.按股東持股比例每千股認購': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細無現金增資時，認購股數欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.每股認購金額': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細無現金增資時，每股認購金額欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'sector-board/v1.corporate_actions.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '純現金股利事件物件未帶 stock_dividend_ratio（undefined）代表 0',
-  }),
-  'sector-board/v1.corporate_actions.subscription_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '無現金增資事件物件未帶 subscription_ratio（undefined）代表 0',
-  }),
-  'corporate_action_event.cash_dividend': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.subscription_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.subscription_price': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'return-basis-scan.cash_dividend_per_share': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '一般報酬掃描未申報現金股利時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋',
-  }),
-  'return-basis-scan.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '一般報酬掃描未申報配股率時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋',
-  }),
-})
-
-const STRICT_PLAIN_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u
-const STRICT_UNIT_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$/u
-
-/**
  * 嚴格解析官方表或結構化財經數值，明確區分三種情況：
  *   1. 真的是 0 或合法數字 → 回傳數值。
- *   2. `OFFICIAL_EMPTY_MEANS_ZERO_FIELDS` 白名單明列的「官方規定留空＝沒有」欄位 → 回傳 0。
+ *   2. `getOfficialEmptyMeansZeroFields()` 白名單明列的「官方規定留空＝沒有」欄位 → 回傳 0。
  *   3. 其他任何讀不懂的值（含 `null`、`"--"`、`"尚未公告"`、`"註4"`、未列白名單的空字串）
  *      → 丟出含表名、欄名與原始值的 Error。
  * @param {unknown} rawValue
@@ -152,30 +165,31 @@ export function parseOfficialNumber(
   }
   /** @returns {never} */
   const throwUnreadable = () => {
-    /** @type {ParseNumberError} */
-    const error = new Error(`表「${table}」欄「${field}」數值無法解析：${describeValue(rawValue)}`)
-    error.field = field
-    error.rawValue = rawValue
-    throw error
+    throw new StrictNumberParseError(
+      `表「${table}」欄「${field}」數值無法解析：${describeValue(rawValue)}`,
+      { field, rawValue },
+    )
   }
   if (rawValue === null || typeof rawValue === 'boolean') return throwUnreadable()
   if (typeof rawValue === 'number') {
     return Number.isFinite(rawValue) ? rawValue : throwUnreadable()
   }
   const specKey = `${table}.${field}`
-  const spec = Object.hasOwn(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS, specKey)
-    ? OFFICIAL_EMPTY_MEANS_ZERO_FIELDS[specKey]
-    : undefined
   if (rawValue === undefined) {
+    const whitelist = getOfficialEmptyMeansZeroFields()
+    const spec = Object.hasOwn(whitelist, specKey) ? whitelist[specKey] : undefined
     return spec?.allowUndefined ? 0 : throwUnreadable()
   }
   if (typeof rawValue === 'string') {
     if (strictNumericType) return throwUnreadable()
     const trimmed = rawValue.trim()
     if (trimmed === '') {
+      const whitelist = getOfficialEmptyMeansZeroFields()
+      const spec = Object.hasOwn(whitelist, specKey) ? whitelist[specKey] : undefined
       return spec?.allowBlankString ? 0 : throwUnreadable()
     }
-    const pattern = allowUnitSuffix ? STRICT_UNIT_NUMBER_RE : STRICT_PLAIN_NUMBER_RE
+    const patterns = getOfficialNumberPatterns()
+    const pattern = allowUnitSuffix ? patterns.with_unit : patterns.plain
     const match = trimmed.match(pattern)
     if (!match) return throwUnreadable()
     const parsed = Number(match[1].replaceAll(',', ''))
@@ -256,23 +270,19 @@ export function validateCorporateActionNumbers(event, { table, rawValues = {}, f
     const value = strictFinite(event?.[field])
     if (value === null || value < 0) {
       const shown = Object.hasOwn(rawValues, field) ? rawValues[field] : event?.[field]
-      /** @type {ParseNumberError} */
-      const error = new Error(`表「${table}」欄「${field}」數值必須是非負有限數：${describeValue(shown)}`)
-      error.field = fieldNames[field] ?? field
-      error.internalField = field
-      error.rawValue = shown
-      throw error
+      throw new StrictNumberParseError(
+        `表「${table}」欄「${field}」數值必須是非負有限數：${describeValue(shown)}`,
+        { field: fieldNames[field] ?? field, internalField: field, rawValue: shown },
+      )
     }
     out[field] = value
   }
   if (out.subscription_ratio > 0 && !(out.subscription_price > 0)) {
     const shown = Object.hasOwn(rawValues, 'subscription_price') ? rawValues.subscription_price : event?.subscription_price
-    /** @type {ParseNumberError} */
-    const error = new Error(`表「${table}」欄「subscription_price」認購率 > 0 但認購價無效：${describeValue(shown)}`)
-    error.field = fieldNames.subscription_price ?? 'subscription_price'
-    error.internalField = 'subscription_price'
-    error.rawValue = shown
-    throw error
+    throw new StrictNumberParseError(
+      `表「${table}」欄「subscription_price」認購率 > 0 但認購價無效：${describeValue(shown)}`,
+      { field: fieldNames.subscription_price ?? 'subscription_price', internalField: 'subscription_price', rawValue: shown },
+    )
   }
   return out
 }

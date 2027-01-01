@@ -174,8 +174,16 @@
       "sha256": "583f053858fde70b951aa09d1aa84a3b0a2fa14fe8d152bbef9df62e56b2e0dc"
     },
     {
+      "path": "podcast/data/official-empty-means-zero-fields.json",
+      "sha256": "2da721d4361add6459203805534b2669faf53fee4e5e3b97a50d704682da91e8"
+    },
+    {
       "path": "podcast/data/ordinary-share-rule.json",
       "sha256": "29f3e870ed3f122b825065a753830045e431a1f40634d9e5f67d90afe934370d"
+    },
+    {
+      "path": "podcast/data/scanner-sources/scan_biaotai-pre-jp120.py",
+      "sha256": "7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52"
     },
     {
       "path": "podcast/data/scanner-sources/scan_biaotai-pre-r065.py",
@@ -383,7 +391,7 @@
     },
     {
       "path": "podcast/tools/check-biaotai-scan-capability.mjs",
-      "sha256": "d2734b6fd7d98758aa3a938eff3bd78a0727e9671eb6244789fefda8308b9166"
+      "sha256": "ca81be121532fc3a585e6c41c5a890fa7658cee151e4e00c76e59084ef34b4f0"
     },
     {
       "path": "podcast/tools/check-card-process.mjs",
@@ -467,7 +475,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "916fae1c51119a727b40fdd9b3f93ca4ea7c7758d800f7ca9ea4c66a81a30714"
+      "sha256": "e0073b2b23660827aa1e0dadca88ef1e8caff34990786e5a4ee2b060e510daed"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -619,7 +627,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "9041fbbdd55f649588b6bdc1519e0c52b125fb8a8be4dc3007c2307a53067bb6"
+      "sha256": "330ec16b9949ba79066557cf09e464481851b29e8c1686c59ba99bdabd183af7"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -747,7 +755,7 @@
     },
     {
       "path": "podcast/tools/lib/biaotai-formal-provenance.mjs",
-      "sha256": "89344560abcf04c0d41b126c5882532bb768e776bb701097c7e98085c4229101"
+      "sha256": "2aec0cf598fa78c5a85b7442c3329e023f2d097d31b5be6ceb239ee510207468"
     },
     {
       "path": "podcast/tools/lib/biaotai-preview-complete.mjs",
@@ -1183,7 +1191,7 @@
     },
     {
       "path": "podcast/tools/lib/q1-sector-confirmation.mjs",
-      "sha256": "3e5aeaab43c84f72e8c01e899ed5b3eed6c7064a523290ef06c38b5dbd6b3ce0"
+      "sha256": "cb8a558b0681c0d9fe423f25908a82b20271f9c469686459715b15620177101a"
     },
     {
       "path": "podcast/tools/lib/q2-publication-provenance.mjs",
@@ -1491,7 +1499,7 @@
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation.mjs",
-      "sha256": "32ae144ffac1df1f516d9419d164841c8d163f7abe67a1459e9f1b591e019483"
+      "sha256": "ab034ececcbaedfb0e8fcf51afb06befbc1729f8893eb991c507835bb4a1a200"
     },
     {
       "path": "podcast/tools/lib/strategy-governance.mjs",
@@ -1499,7 +1507,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "95fcefc564a4dfa337827ea118c1ad9e80b844f999f514c3cb73d68d724b5d50"
+      "sha256": "2e3cc53cea4c0dc30edfbe268e475935f7eeb7cf06c657fed262d0be0e8e28e3"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
@@ -1683,7 +1691,7 @@
     },
     {
       "path": "podcast/tools/prepare-tuesday-scorecard.mjs",
-      "sha256": "e96355b8e6e6d4734e4485dd5d91ff7baa47077cd6d1a0b2a1d99d9866ae6306"
+      "sha256": "56e36a3315131e29b8ddd6d9f5436bafeee8f95116a47db4bafd2d3e6c25caf4"
     },
     {
       "path": "podcast/tools/prod-check.py",
@@ -1867,11 +1875,11 @@
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
-      "sha256": "6cc0cafce8e408b61143752bb7b38695b974beafb38d2693b912319bcbb70ee4"
+      "sha256": "f0927804a156a2b97a32c8aae9da523743e7731392b1fa87049a5af10afddbc5"
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52"
+      "sha256": "0b9e9fb33346e6cd2127a61035d2db50b54058c123fb2794fd8ebbda89a668d5"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

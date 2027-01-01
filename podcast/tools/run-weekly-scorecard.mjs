@@ -19,6 +19,7 @@ export const scorecardCodeFiles = [
   'lib/weekly-scorecard-dividend.mjs', 'lib/official-capital-events.mjs', 'lib/input-tolerance.mjs', 'lib/strict-number.mjs',
   'lib/calendar-date.mjs', 'lib/sha256.mjs',
 ]
+export const scorecardDataFiles = ['data/official-empty-means-zero-fields.json']
 
 function regular(file) {
   const stat = fs.lstatSync(file)
@@ -176,6 +177,7 @@ export async function runWeeklyScorecard({ root = podcastDir, episodeArg = 'auto
     path.join(root, 'holdings-disclosure-ledger.json'),
     previousFile,
     ...scorecardCodeFiles.map((name) => path.join(root, 'tools', name)),
+    ...scorecardDataFiles.map((name) => path.join(root, name)),
   ]
   const correction = path.join(epDir, 'correction-display-decisions.json')
   if (fs.existsSync(correction)) bindingFiles.push(correction)
