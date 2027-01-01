@@ -811,7 +811,7 @@
     },
     {
       "path": "podcast/tools/lib/cowork-handoff-receipt-store.mjs",
-      "sha256": "e1c6a1021543ab2e26f338c523bc55bfff744d4af12fc4d2d0d31eb3ade276d8"
+      "sha256": "9cfdaab826a6f099f84baa92729e58ced564b40f64f54f58f6fc1771fd48101c"
     },
     {
       "path": "podcast/tools/lib/cowork-handoff-receipt.mjs",

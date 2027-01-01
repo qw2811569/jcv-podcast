@@ -25,6 +25,7 @@ export const PRODUCER_REFUSE_EXIT = 2
 
 const USAGE = 'usage: cowork-handoff-receipt-store.mjs <target> <episode> <prepare_rc> <check_rc> <run_id>'
 const SLEEP_BUFFER = new Int32Array(new SharedArrayBuffer(4))
+const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true })
 
 export class CoworkReceiptError extends Error {
   /** @param {string} message @param {number} [exitCode] @param {'error'|'refused'|'busy'|'io'} [kind] */
@@ -130,6 +131,20 @@ function toPythonJson(value) {
   return JSON.stringify(value)
 }
 
+/** @param {string} root @param {string} indexPath @returns {string | null} */
+function lastIndexSha256(root, indexPath) {
+  const existing = readRegularFile(root, indexPath, 'history index')
+  if (existing === null) return null
+  const lines = existing.toString('utf8').split('\n').filter((line) => line.trim().length > 0)
+  if (lines.length === 0) return null
+  try {
+    const parsed = JSON.parse(lines[lines.length - 1])
+    return parsed && typeof parsed === 'object' && typeof parsed.sha256 === 'string' ? parsed.sha256 : null
+  } catch {
+    return null
+  }
+}
+
 /** @param {{ root: string, directory: string, bytes: Buffer, sha256Hex: string, now: Date, archivedBy: string, episode: string | null | undefined, runId: string | null | undefined, serializeIndexLine: (entry: Record<string, unknown>) => string }} params */
 function archiveReceiptBytesCore({ root, directory, bytes, sha256Hex, now, archivedBy, episode, runId, serializeIndexLine }) {
   const historyDir = historyDirFor(directory)
@@ -161,7 +176,9 @@ function archiveReceiptBytesCore({ root, directory, bytes, sha256Hex, now, archi
     path: path.relative(root, objectPath).split(path.sep).join('/'),
     archived_by: archivedBy,
   }
-  fs.appendFileSync(indexPath, `${serializeIndexLine({ ...pointer, episode: episode ?? null, run_id: runId ?? null })}\n`, 'utf8')
+  if (lastIndexSha256(root, indexPath) !== sha256Hex) {
+    fs.appendFileSync(indexPath, `${serializeIndexLine({ ...pointer, episode: episode ?? null, run_id: runId ?? null })}\n`, 'utf8')
+  }
   return pointer
 }
 
@@ -196,7 +213,7 @@ export function writeProducerCoworkHandoffReceipt({
       /** @type {unknown[]} */ let history = []
       if (raw !== null) {
         /** @type {unknown} */ let prior = null
-        try { prior = JSON.parse(raw.toString('utf8')) } catch { prior = null }
+        try { prior = JSON.parse(UTF8_DECODER.decode(raw)) } catch { prior = null }
         const priorObj = prior !== null && typeof prior === 'object' && !Array.isArray(prior)
           ? /** @type {Record<string, any>} */ (prior) : null
         if (priorObj && Array.isArray(priorObj.history)) history = [...priorObj.history]

@@ -956,3 +956,98 @@ test('真併發：producer 與 reconcile 同時開跑，新 run 永遠不會被�
   // 這條負責的是「不管排到哪一種，最後那份都不掉更新、不留殘骸」。
   t.diagnostic(`cross-writer outcomes: ${delays.map((ms, index) => `${ms}ms=${outcomes[index]}`).join(' ')}`)
 })
+
+test('JP-113 R1 blocker 2：舊收據含非法 UTF-8 時放棄解析，只封存原始 bytes，不繼承壞掉的 history', (t) => {
+  const fixture = makeFixture(t)
+  const invalidUtf8 = Buffer.concat([
+    Buffer.from('{"episode":"ep55","run_id":"R0","history":[{"archived_by":"bad-'),
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from(`","sha256":"${'a'.repeat(64)}"}]}\n`),
+  ])
+  const invalidSha = digestOf(invalidUtf8)
+  fs.writeFileSync(fixture.receiptPath, invalidUtf8)
+
+  const rc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'AFTER-INVALID-UTF8',
+  })
+  assert.equal(rc, 0)
+  assert.deepEqual(historyObjectBytes(fixture, invalidSha), invalidUtf8)
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.history.length, 1, '損壞的舊 history 不得被複製進新收據')
+  assert.equal(out.history[0].sha256, invalidSha)
+
+  const indexLines = fs.readFileSync(
+    path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME),
+    'utf8',
+  ).trim().split('\n')
+  assert.equal(indexLines.length, 1)
+  const entry = JSON.parse(indexLines[0])
+  assert.equal(entry.episode, null, '非法 UTF-8 舊收據應放棄解析，index episode 為 null')
+  assert.equal(entry.run_id, null, '非法 UTF-8 舊收據應放棄解析，index run_id 為 null')
+})
+
+test('JP-113 R1 major 3：寫收據 rename 失敗後重跑，index.jsonl 不得重複登記同一個舊收據 SHA', (t) => {
+  const fixture = makeFixture(t)
+  const v0 = fs.readFileSync(fixture.receiptPath)
+  const v0Sha = digestOf(v0)
+  const indexPath = path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME)
+
+  const realRenameSync = fs.renameSync
+  let failedOnce = false
+  t.mock.method(fs, 'renameSync', (src, dest) => {
+    if (!failedOnce && dest === fixture.receiptPath) {
+      failedOnce = true
+      throw Object.assign(new Error('simulated EIO'), { code: 'EIO' })
+    }
+    return realRenameSync(src, dest)
+  })
+
+  const firstErrors = []
+  const firstRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R1',
+    onErrorLine: (line) => firstErrors.push(line),
+  })
+  assert.equal(firstRc, 1)
+  assert.equal(failedOnce, true)
+  assert.match(firstErrors.join('\n'), /simulated EIO/u)
+  assert.deepEqual(fs.readFileSync(fixture.receiptPath), v0, 'rename 失敗時原收據未動')
+  assert.equal(fs.existsSync(path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)), false, '失敗後鎖已釋放')
+
+  const indexAfterFirst = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterFirst.map((entry) => entry.sha256), [v0Sha])
+
+  const secondRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R1',
+  })
+  assert.equal(secondRc, 0)
+  assert.equal(readJson(fixture.receiptPath).run_id, 'RETRY-R1')
+  const indexAfterSecond = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterSecond.map((entry) => entry.sha256), [v0Sha], '重跑不得在 index.jsonl 重複登記同一 SHA')
+
+  // 後續寫入新版本時，不同 SHA 仍要正常追加
+  const v1Sha = digestOf(fs.readFileSync(fixture.receiptPath))
+  assert.notEqual(v1Sha, v0Sha)
+  const thirdRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R2',
+  })
+  assert.equal(thirdRc, 0)
+  const indexAfterThird = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterThird.map((entry) => entry.sha256), [v0Sha, v1Sha])
+})

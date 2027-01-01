@@ -11,9 +11,8 @@
 | 週三 08:00 | 只補寫：拿「昨天週二」的批次寫 Notion，不跑 U1 |
 | 週三 11:30 | 同上，最後一輪 |
 
-- 入口是 `podcast/tools/run-tuesday-scorecard-tick.py`，四輪同一支，靠台北時間判斷。週二 13:30–18:30、週三 00:00–12:00 以外啟動一律回 `OUTSIDE_WINDOW` 什麼都不做，所以手動誤跑或開機補跑都不會在錄音時段寫頁。
+- 2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已從 repo 刪除；`prepare-tuesday-scorecard.mjs` 仍保留供放料使用。
 - 開跑前和其他正式 unit 一樣核指紋：`.podcast-local.json`、`deploy/vm-runtime-manifest.json` 與 manifest 每一檔的 SHA256，加上主機名要等於 `writerHost`。對不上回 `REFUSED`＋錯誤碼，什麼都不跑。
-- 寫 Notion 用 JP-65 兩支程式（`run-tuesday-scorecard-notion.py` → `sync-tuesday-scorecard-notion.mjs`），本入口不改它們的行為：同內容不重寫（`ALREADY_DONE`）、只換自己那段、頁上已有逐字稿不插隊、失敗在頁底寫一行錯誤原文。
 - 週二 U1 失敗也照樣叫寫入程式：前一輪的批次可能已在；沒有批次時寫入程式不連 Notion，只在帳上記 failed。
 - timer 是 `Persistent=false`：關機錯過的那一輪不補跑。補跑會在錯誤時間觸發（例如週三下午錄音時），入口雖然會擋，但不補才不會靠第二道防線。
 
@@ -29,12 +28,7 @@
 
 ## 怎麼看結果
 
-```bash
-systemctl --user list-timers --all --no-pager jcv-podcast-tuesday-scorecard.timer
-systemctl --user show jcv-podcast-tuesday-scorecard.service -p Result,ExecMainStatus,ExecMainExitTimestamp
-journalctl --user -u jcv-podcast-tuesday-scorecard.service --since today --no-pager | tail -5
-python3 -c 'import json; [print(r["time_taipei"], r["date"], r["episode"], r["result"], r.get("error","")[:120]) for r in json.load(open("/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard-feed/inbox/feed-status.json"))["attempts"][-6:]]'
-```
+2027-01-01 已移除（JP-113）：`jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，原排程查詢指令不再適用。
 
 - 入口最後一行 JSON：`status` 是 `WRITTEN`／`REPLACED`／`ALREADY_DONE` 代表頁底已有正確內容；`FAILED` 看 `notion.error_code`。週二那兩輪也要看 `u1.ok`：U1 失敗時入口回 `ok:false`（service 顯示失敗），即使 `status` 是前一輪留下的 `ALREADY_DONE`。
 - service `Result=exit-code`（`ExecMainStatus=2`）代表這輪沒寫成，不是 systemd 壞掉；原因在 journal 那行 JSON 和 feed-status。
@@ -48,8 +42,4 @@ python3 -c 'import json; [print(r["time_taipei"], r["date"], r["episode"], r["re
 
 ## 停用與回退
 
-```bash
-systemctl --user disable --now jcv-podcast-tuesday-scorecard.timer
-```
-
-只關 timer；正在跑的那輪讓它自然結束（`systemctl --user is-active jcv-podcast-tuesday-scorecard.service` 回 `inactive` 再做下一步）。要整個撤掉照部署操作單「回退」一節。頁底已寫的那段不自動刪；要刪由寫稿端在 Notion 處理。
+2027-01-01 已移除（JP-113）：`jcv-podcast-tuesday-scorecard.{service,timer}` 已從 repo 刪除，原停用與回退指令不再適用。
