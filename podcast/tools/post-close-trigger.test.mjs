@@ -3373,3 +3373,57 @@ test('JP-113：寫收據拿不到鎖時不讓外層中斷，照舊回 75、寫 l
   assert.match(r.logText(), /Cowork 交接收據寫入失敗：ep53 exit=75；原錄音 witness 保留/u)
   assert.equal(fs.existsSync(lockDir), true)
 })
+
+test('JP-124 D1-D5：已上架盤後重跑安靜回 0 且不改 witness；日期或集數錯誤仍停', (t) => {
+  const pubFriday = {
+    today: '2026-09-11',
+    dow: '5',
+    now: '2026-09-11T18:00:00+08:00',
+    registryEntry: { episode: 54, air_date: '2026-09-11', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep53', status: 'published' },
+    existingWitness: CURRENT_WITNESS,
+  }
+  // D1 & D2: published Friday 18:00 exits 0, logs quiet line, no collectors, witness unchanged, no alerts
+  const f1 = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), pubFriday)
+  assert.equal(f1.child.status, 0, f1.logText())
+  assert.match(f1.logText(), /ep54 這集已上架，不用再做/u)
+  assert.deepEqual(f1.lines('invocations'), [])
+  assert.equal(f1.witnessBytesAfter, f1.witnessBytesBefore)
+  assert.deepEqual(f1.alerts, [])
+
+  // D3: RSS sync in the same run marks episode published -> exits 0 quietly
+  const f3Dir = setupFixtureDir(t, {
+    ...pubFriday,
+    registryEntry: { ...pubFriday.registryEntry, status: 'in_production' },
+  })
+  const rssFile = path.join(f3Dir.podcastDir, 'fake-rss.xml')
+  fs.writeFileSync(rssFile, '<rss><channel><item><title>EP.54｜測試</title><guid>ep54-guid</guid><pubDate>Fri, 11 Sep 2026 09:46:00 GMT</pubDate><enclosure url="https://example.invalid/ep54.mp3" type="audio/mpeg" length="123"/></item></channel></rss>\n')
+  const f3 = runTrigger(f3Dir, RAW_FIRST_FAKE_NODE(0, 0), {
+    ...pubFriday,
+    env: { PODCAST_FIRSTORY_RSS_FILE: rssFile },
+  })
+  assert.equal(f3.child.status, 0, f3.logText())
+  assert.match(f3.logText(), /這集已上架，不用再做/u)
+  assert.deepEqual(f3.lines('invocations'), [])
+  assert.equal(f3.witnessBytesAfter, f3.witnessBytesBefore)
+
+  // D4: published but wrong air_date still stops
+  const f4 = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), {
+    ...pubFriday,
+    today: '2026-09-18',
+    now: '2026-09-18T18:00:00+08:00',
+    registryEntry: { ...pubFriday.registryEntry, air_date: '2026-09-11', status: 'published' },
+  })
+  assert.equal(f4.child.status, 2, f4.logText())
+  assert.ok(['episode-initialization', 'episode-registry'].includes(f4.witness.phase), f4.witness.phase)
+  assert.doesNotMatch(f4.logText(), /這集已上架，不用再做/u)
+
+  // D5: published but active_episode mismatch still stops
+  const f5Dir = setupFixtureDir(t, pubFriday)
+  const regPath = path.join(f5Dir.podcastDir, 'episode-registry.json')
+  const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'))
+  reg.active_episode = 'ep99'
+  fs.writeFileSync(regPath, `${JSON.stringify(reg, null, 2)}\n`)
+  const f5 = runTrigger(f5Dir, RAW_FIRST_FAKE_NODE(0, 0), pubFriday)
+  assert.notEqual(f5.child.status, 0)
+  assert.doesNotMatch(f5.logText(), /這集已上架，不用再做/u)
+})

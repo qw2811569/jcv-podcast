@@ -78,6 +78,41 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   if (!originals.has(names[0]) || !originals.has(names[1])) fail('READABLE_PAIR_REQUIRED')
   const signature = sha(JSON.stringify([episode, revision, sources]))
   const identity = await readIdentity()
+  const isValidIsoDate = value => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false
+    const [y, m, d] = value.split('-').map(Number)
+    const dt = new Date(Date.UTC(y, m - 1, d))
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+  }
+  const recordingState = classifyRecordingState({ ...identity, episode })
+  if (recordingState.state === 'PUBLISHED') {
+    const entry = identity?.entry
+    const epNum = Number(episode.slice(2))
+    if (identity?.episode !== episode || !isValidIsoDate(entry?.air_date)
+      || (entry?.episode !== undefined && entry.episode !== epNum)) fail('IDENTITY_OR_RECORDING_CHANGED')
+    const statePath = safe(path.join(target, 'delivery-state.json'))
+    if (!fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
+    const replayed = await withProductionLock(root, async () => {
+      if (!isDeepStrictEqual(await readIdentity(), identity)) fail('IDENTITY_OR_RECORDING_CHANGED')
+      if (!bytes(receiptPath).equals(receiptRaw)) fail('RECEIPT_DRIFT')
+      for (const row of receipt.files) {
+        if (!bytes(row.path).equals(originals.get(row.name))) fail('SOURCE_DRIFT')
+      }
+      if (!fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
+      const prior = JSON.parse(bytes(statePath))
+      const expectedComplete = originals.size === 3 && receipt.complete === true
+      const legacyNotionPath = safe(path.join(candidateRoot, episode, 'notion-delivery-state.json'))
+      if (prior?.notion || fs.existsSync(legacyNotionPath)) fail('LEGACY_NOTION_STATE_PRESENT')
+      if (prior?.status !== 'DELIVERED' || prior.episode !== episode || prior.revision !== revision
+        || prior.signature !== signature || Boolean(prior.complete) !== expectedComplete) fail('ACK_SOURCE_MISMATCH')
+      for (const [name, raw] of originals) {
+        const file = safe(path.join(target, name))
+        if (!fs.existsSync(file) || !bytes(file).equals(raw)) fail('CANDIDATE_BYTES_DRIFT')
+      }
+      return { ...prior, status: 'PUBLISHED_ALREADY_DELIVERED' }
+    })
+    return replayed.busy ? { status: 'BUSY' } : replayed.value
+  }
   const verifyIdentity = current => {
     if (current?.episode !== episode || classifyRecordingState({ ...current, episode }).state !== 'NOT_RECORDED'
       || !isDeepStrictEqual(current, identity)) fail('IDENTITY_OR_RECORDING_CHANGED')

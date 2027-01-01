@@ -37,9 +37,11 @@ import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
+import { rule, SHARED_RULES } from './shared-rules.mjs'
+import { sha256 } from './sha256.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
-export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.2.py'
+export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
 export const DEFAULT_AMBUSH_DATA_BUILDER_REL = 'tools/build-ambush-data.mjs'
 export const AMBUSH_DATA_DIR_REL = 'data/ambush-data'
 export const AMBUSH_RESULTS_DIR_REL = 'data/ambush-results'
@@ -132,9 +134,51 @@ function calendarForYear(year, calendar, priorYearCalendar) {
   if (priorYearCalendar?.years?.includes(year)) return priorYearCalendar
   const archived = readArchivedHolidaySchedule(year)
   if (archived) return parseResearchMainlineTradingCalendar(archived.bytes)
+  const archivedMap = /** @type {Record<string, unknown>} */ (SHARED_RULES.twse?.archived_holidays ?? {})
+  const yearKey = String(year)
+  if (Object.hasOwn(archivedMap, yearKey)) {
+    const filePath = path.resolve(import.meta.dirname, '..', rule(`twse.archived_holidays.${yearKey}.relative_path`))
+    const expectedSha = rule(`twse.archived_holidays.${yearKey}.sha256`)
+    const bytes = fs.readFileSync(filePath)
+    if (sha256(bytes) !== expectedSha) {
+      throw new Error(`封存的 ${year} 年 TWSE 休市表 SHA 不符`)
+    }
+    return parseResearchMainlineTradingCalendar(bytes)
+  }
   const err = new Error(`交易日曆未涵蓋 ${year} 年，且沒有封存的同年度官方休市表`)
   err.code = 'CALENDAR_YEAR_NOT_COVERED'
   throw err
+}
+
+export function resolveFormatCheckCalendarDates({ podcastDir, episode, selectionDate, priorYearCalendar = null }) {
+  validateResearchMainlineDate(selectionDate, 'selectionDate')
+  let calendar = null
+  if (podcastDir && episode) {
+    try {
+      const root = fs.realpathSync(podcastDir)
+      const calPath = jobPaths(episode, selectionDate).calendar
+      const raw = readRegular(root, calPath)
+      if (raw) calendar = parseResearchMainlineTradingCalendar(raw)
+    } catch {
+      calendar = null
+    }
+  }
+  if (!calendar) {
+    calendar = calendarForYear(Number(selectionDate.slice(0, 4)), null, priorYearCalendar)
+  }
+  const closeDates = resolveWriterCloseDates({ selectionDate, calendar, priorYearCalendar })
+  const nextMonday = addCalendarDays(researchMainlineWeekMonday(selectionDate), 7)
+  /** @type {string[]} */
+  const windowDays = []
+  for (let offset = 0; offset < 5; offset += 1) {
+    const day = addCalendarDays(nextMonday, offset)
+    const year = Number(day.slice(0, 4))
+    const cal = calendarForYear(year, calendar, priorYearCalendar)
+    if (isResearchMainlineTradingDay(cal, day) && !confirmedDualMarketClosure(day)) {
+      windowDays.push(day)
+    }
+  }
+  return { ...closeDates, window_days: windowDays }
 }
 
 function lastTradingDayInWeek(weekDate, calendar, priorYearCalendar) {
@@ -177,6 +221,69 @@ export function normalizeReceiptTimestamp(value) {
 
 export function isStrictIsoTimestamp(value) {
   return typeof value === 'string' && STRICT_ISO_MS_RE.test(value) && Number.isFinite(Date.parse(value))
+}
+
+function verifyRoundFileFromDir(root, roundRel, receipt, name) {
+  const entries = (receipt.files ?? []).filter(f => f?.name === name)
+  if (entries.length !== 1) {
+    return { ok: false, error: `缺或重複 ${name}` }
+  }
+  const row = entries[0]
+  const fileRel = `${roundRel}/${name}`
+  let raw
+  try { raw = readRegular(root, fileRel) } catch (error) {
+    return { ok: false, error: `的 ${name} 無法讀取：${error.message}` }
+  }
+  if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
+    return { ok: false, error: `的 ${name} 大小或 SHA-256 與 receipt.json 不符` }
+  }
+  return {
+    ok: true,
+    raw,
+    abs: contained(root, fileRel),
+    ref: { path: fileRel, sha256: row.sha256, bytes: row.bytes },
+  }
+}
+
+export function loadDriveRoundReview(receivedRoot, episode, revision) {
+  if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) {
+    return { ok: false, status: 'INVALID_IDENTITY', revision: revision ?? null, message: '集數或輪次無效' }
+  }
+  let root
+  try { root = fs.realpathSync(receivedRoot) } catch {
+    return { ok: false, status: 'RECEIPT_MISSING', revision, message: '收件目錄不存在' }
+  }
+  const roundRel = `${episode}/r${revision}`
+  let receiptRaw
+  try { receiptRaw = readRegular(root, `${roundRel}/receipt.json`) } catch {
+    return { ok: false, status: 'RECEIPT_INVALID', revision, message: 'receipt.json 無法安全讀取' }
+  }
+  if (!receiptRaw) {
+    return { ok: false, status: 'RECEIPT_MISSING', revision, message: 'receipt.json 不存在' }
+  }
+  let receipt
+  try { receipt = JSON.parse(receiptRaw.toString('utf8')) } catch {
+    return { ok: false, status: 'RECEIPT_INVALID', revision, message: 'receipt.json 不是合法 JSON' }
+  }
+  if (receipt?.episode !== episode || receipt?.revision !== revision || !Array.isArray(receipt?.files)) {
+    return { ok: false, status: 'RECEIPT_INVALID', revision, message: 'receipt.json 身分不符' }
+  }
+  if (!receipt.files.some(f => f?.name === 'candidate-review.md')) {
+    return { ok: false, status: 'REVIEW_NOT_PRESENT', revision, receipt }
+  }
+  const checked = verifyRoundFileFromDir(root, roundRel, receipt, 'candidate-review.md')
+  if (!checked.ok) {
+    return { ok: false, status: 'REVIEW_INVALID', revision, message: checked.error }
+  }
+  return {
+    ok: true,
+    status: 'OK',
+    revision,
+    review_abs: checked.abs,
+    review_sha256: checked.ref.sha256,
+    review_bytes: checked.ref.bytes,
+    receipt,
+  }
 }
 
 export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
@@ -285,42 +392,19 @@ export function loadDriveRound(podcastDir, episode, requestedRevision = null) {
   const files = {}
   const refs = {}
   for (const name of ROUND_NAMES) {
-    const entries = (receipt.files ?? []).filter(f => f?.name === name)
-    if (entries.length !== 1) {
+    const checked = verifyRoundFileFromDir(root, roundRel, receipt, name)
+    if (!checked.ok) {
       return {
         ok: false,
         status: 'ROUND_INCOMPLETE',
         code: 'ROUND_INCOMPLETE',
         revision: target.revision,
         latest_revision: latestRevision,
-        message: `${roundLabel} 缺或重複 ${name}${fallbackNote}`,
+        message: `${roundLabel} ${checked.error}${fallbackNote}`,
       }
     }
-    const row = entries[0]
-    const fileRel = `${roundRel}/${name}`
-    let raw
-    try { raw = readRegular(root, fileRel) } catch (error) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 無法讀取${fallbackNote}：${error.message}`,
-      }
-    }
-    if (!raw || raw.length !== row.bytes || sha(raw) !== row.sha256) {
-      return {
-        ok: false,
-        status: 'ROUND_INCOMPLETE',
-        code: 'ROUND_INCOMPLETE',
-        revision: target.revision,
-        latest_revision: latestRevision,
-        message: `${roundLabel} 的 ${name} 大小或 SHA-256 與 receipt.json 不符${fallbackNote}`,
-      }
-    }
-    files[name] = raw
-    refs[name] = { path: fileRel, sha256: row.sha256, bytes: row.bytes }
+    files[name] = checked.raw
+    refs[name] = checked.ref
   }
   return {
     ok: true,
@@ -1033,6 +1117,205 @@ export function mapCheckerRecordToParsed(record) {
   }
 }
 
+export function validatePickerIdentity(pickedBy, model) {
+  const who = String(pickedBy ?? '').trim()
+  const mod = String(model ?? '').trim()
+  if (RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(who) && Boolean(mod)) return null
+  const rawGot = !who && !mod ? '（空白）' : !mod ? who : `${who}，${mod}`
+  return {
+    code: 'FORMAT',
+    field: '誰選的',
+    got: rawGot,
+    expected: '寫稿對話，模型名 或 排程任務，模型名',
+    written: rawGot,
+    official: '寫稿對話，模型名 或 排程任務，模型名',
+    message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
+  }
+}
+
+function normalizeAmbushError(err) {
+  const code = String(err?.code ?? 'FORMAT')
+  const field = String(err?.field ?? '未知欄位')
+  const got = String(err?.got ?? err?.written ?? '—')
+  const expected = String(err?.expected ?? err?.official ?? '—')
+  return {
+    code,
+    field,
+    got,
+    expected,
+    written: got,
+    official: expected,
+    message: err?.message ?? `${code}｜${field}：寫了「${got}」，應該「${expected}」`,
+  }
+}
+
+export function normalizeAmbushFieldKey(field) {
+  let key = String(field ?? '').trim()
+  key = key.replace(/^偷偷埋伏\./u, '')
+  key = key.replace(/^入選\s+(\d+)\./u, '入選$1.')
+  return key
+}
+
+function ambushIssuePriority(err) {
+  const got = String(err?.got ?? err?.written ?? '')
+  if (/^(?:缺欄|缺段|沒有表格)/u.test(got)) return 3
+  if (/^重複/u.test(got)) return 2
+  if (got === '空白') return 1
+  return 2
+}
+
+export function classifyAmbushErrors(errors) {
+  const list = Array.isArray(errors) ? errors.map(normalizeAmbushError) : []
+  const zeroSec = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(e.got))
+  if (zeroSec) return { kind: 'missing_section', count: 1, issues: [zeroSec] }
+  const dupSec = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
+  if (dupSec) return { kind: 'duplicate_section', count: 1, issues: [dupSec] }
+  /** @type {Map<string, ReturnType<typeof normalizeAmbushError>>} */
+  const deduped = new Map()
+  for (const item of list) {
+    const key = normalizeAmbushFieldKey(item.field)
+    const prev = deduped.get(key)
+    if (!prev || ambushIssuePriority(item) > ambushIssuePriority(prev)) {
+      deduped.set(key, item)
+    }
+  }
+  const issues = [...deduped.values()]
+  return { kind: issues.length ? 'field_issues' : 'ok', count: issues.length, issues }
+}
+
+const FORMAT_ONLY_ALERT_CODES = new Set(['FORMAT', 'COUNT', 'POOL'])
+
+function isPureFormatClassification(classification) {
+  if (!classification) return false
+  if (classification.kind === 'missing_section' || classification.kind === 'duplicate_section') return true
+  return classification.issues.length > 0 && classification.issues.every(item => FORMAT_ONLY_ALERT_CODES.has(item.code))
+}
+
+export function runAmbushFormatChecker({
+  podcastDir,
+  reviewAbs,
+  prevCloseDate,
+  lastCloseDate,
+  windowDays = [],
+  checkerToolPath = null,
+  pythonBin = 'python3',
+  env = process.env,
+}) {
+  let root
+  let toolAbs
+  try {
+    root = fs.realpathSync(podcastDir)
+    const toolInput = checkerToolPath ?? env.PODCAST_AMBUSH_CHECKER_TOOL ?? DEFAULT_AMBUSH_CHECKER_REL
+    const toolRel = toPodcastRel(root, toolInput)
+    toolAbs = contained(root, toolRel)
+  } catch {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_PATH_INVALID' }
+  }
+  if (!fs.existsSync(toolAbs) || !fs.statSync(toolAbs).isFile()) {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_MISSING' }
+  }
+  const args = [
+    '-I', toolAbs, '格式',
+    '--review', reviewAbs,
+    '--prev-close-date', prevCloseDate,
+    '--last-close-date', lastCloseDate,
+    ...(windowDays.length ? ['--window-days', windowDays.join(',')] : []),
+    '--json',
+  ]
+  const run = spawnSync(pythonBin, args, {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 4 * 1024 * 1024,
+    timeout: 30_000,
+    env: { ...env, PYTHONDONTWRITEBYTECODE: '1' },
+  })
+  if (run.error || run.signal || run.status === null) {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: run.signal ? 'TOOL_TIMEOUT' : 'TOOL_SPAWN_ERROR' }
+  }
+  if (run.status === 2) {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_EXIT_2' }
+  }
+  let payload
+  try {
+    payload = JSON.parse(String(run.stdout ?? '').trim())
+  } catch {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_BAD_JSON' }
+  }
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.errors) || typeof payload.ok !== 'boolean') {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_BAD_PAYLOAD' }
+  }
+  const rawErrors = payload.errors.map(normalizeAmbushError)
+  const initialCls = classifyAmbushErrors(rawErrors)
+  if (initialCls.kind !== 'missing_section' && initialCls.kind !== 'duplicate_section') {
+    const pickerErr = validatePickerIdentity(payload.record?.picked_by, payload.record?.model)
+    if (pickerErr) {
+      const idx = rawErrors.findIndex(e => normalizeAmbushFieldKey(e.field) === '誰選的')
+      if (idx >= 0) rawErrors[idx] = pickerErr
+      else rawErrors.push(pickerErr)
+    }
+  }
+  const classification = classifyAmbushErrors(rawErrors)
+  if (run.status !== 0 && classification.kind === 'ok') {
+    return { ok: false, status: 'TOOL_ERROR', error_kind: 'TOOL_EXIT_MISMATCH' }
+  }
+  return {
+    ok: classification.kind === 'ok',
+    status: classification.kind === 'ok' ? 'FORMAT_OK' : 'FORMAT_FAILED',
+    classification,
+    errors: classification.issues,
+    record: payload.record ?? null,
+  }
+}
+
+export function inspectPublishedAmbushLedger({
+  podcastDir,
+  episode,
+  checker = checkResearchMainlineStrategyState,
+}) {
+  let root
+  try {
+    root = fs.realpathSync(podcastDir)
+  } catch {
+    return { status: 'LEDGER_INVALID', error_kind: 'ROOT_UNAVAILABLE' }
+  }
+  let targetEpisode
+  try {
+    targetEpisode = normalizeResearchMainlineEpisode(episode ?? '')
+  } catch {
+    return { status: 'LEDGER_INVALID', error_kind: 'EPISODE_INVALID' }
+  }
+  let index
+  try {
+    const rawIndex = readRegular(root, CANONICAL_RESEARCH_MAINLINE_INDEX)
+    if (!rawIndex) return { status: 'LEDGER_INVALID', error_kind: 'INDEX_MISSING' }
+    index = validateResearchMainlineIndex(JSON.parse(rawIndex.toString('utf8')))
+  } catch {
+    return { status: 'LEDGER_INVALID', error_kind: 'INDEX_INVALID' }
+  }
+  try {
+    const existingJournalRaw = readRegular(root, `${WRITER_PICKS_ROOT}/${targetEpisode}/commit-journal.json`)
+    if (existingJournalRaw) {
+      let phase = 'CORRUPT'
+      try { phase = JSON.parse(existingJournalRaw.toString('utf8')).phase } catch { /* keep CORRUPT */ }
+      if (!['COMMITTED', 'ROLLED_BACK'].includes(phase)) {
+        return { status: 'RECOVERY_REQUIRED', journal_phase: phase }
+      }
+    }
+  } catch {
+    return { status: 'LEDGER_INVALID', error_kind: 'JOURNAL_INVALID' }
+  }
+  const existingEntry = index.entries.find(e => e.episode === targetEpisode)
+  if (existingEntry?.issuance_ref) {
+    try {
+      checker(root, targetEpisode)
+      return { status: 'ISSUED', issuance_ref: existingEntry.issuance_ref }
+    } catch {
+      return { status: 'LEDGER_INVALID', error_kind: 'ISSUANCE_INVALID' }
+    }
+  }
+  return { status: 'NOT_ISSUED' }
+}
+
 export function runAmbushPicksChecker({
   podcastDir,
   dataDirAbs,
@@ -1278,26 +1561,14 @@ export function runAmbushPicksChecker({
       unverified,
     }
   }
-  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(parsed.picker_channel) || !parsed.picker_model) {
-    const rawGot = !parsed.picker_channel && !parsed.picker_model
-      ? '（空白）'
-      : !parsed.picker_model
-        ? parsed.picker_channel
-        : `${parsed.picker_channel}，${parsed.picker_model}`
+  const pickerErr = validatePickerIdentity(parsed.picker_channel, parsed.picker_model)
+  if (pickerErr) {
     return {
       ok: false,
       status: 'VERIFY_FAILED',
       code: 'VERIFY_FAILED',
       tool_ref: toolRef,
-      errors: [{
-        code: 'FORMAT',
-        field: '誰選的',
-        got: rawGot,
-        expected: '寫稿對話，模型名 或 排程任務，模型名',
-        written: rawGot,
-        official: '寫稿對話，模型名 或 排程任務，模型名',
-        message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
-      }],
+      errors: [pickerErr],
       unverified,
       record: payload.record,
     }
@@ -2107,15 +2378,116 @@ export function commitWriterPicksIssuance({
 // ---------------------------------------------------------------- writer-readable result file
 
 function isMissingAmbushSectionResult(result) {
-  if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
-  return result.errors.some(err => {
-    if (String(err?.code ?? '') !== 'FORMAT') return false
-    const field = String(err.field ?? '')
-    const got = String(err.got ?? err.written ?? '')
-    if (field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(got)) return true
-    const text = `${field} ${got} ${err.expected ?? err.official ?? ''}`
-    return /偷偷埋伏/u.test(text) && /沒|缺|找不|無|missing/iu.test(text)
-  })
+  if (!['VERIFY_FAILED', 'FORMAT_FAILED'].includes(result?.status) || !Array.isArray(result.errors)) return false
+  return classifyAmbushErrors(result.errors).kind === 'missing_section'
+}
+
+export function isDuplicateAmbushSectionResult(result) {
+  if (!['VERIFY_FAILED', 'FORMAT_FAILED'].includes(result?.status) || !Array.isArray(result.errors)) return false
+  return classifyAmbushErrors(result.errors).kind === 'duplicate_section'
+}
+
+const ALERT_BODY_MAX_CHARS = 3400
+
+function joinBoundedAlertBody(headLines, issueLines, tailLines) {
+  const head = headLines.filter(Boolean)
+  const tail = tailLines.filter(Boolean)
+  const fixedLen = [...head, ...tail].join('\n').length
+  /** @type {string[]} */
+  const kept = []
+  let used = fixedLen
+  for (let i = 0; i < issueLines.length; i += 1) {
+    const line = issueLines[i]
+    const remaining = issueLines.length - i - 1
+    const suffixReserve = remaining > 0 ? 16 : 0
+    if (used + line.length + 1 + suffixReserve > ALERT_BODY_MAX_CHARS) {
+      kept.push(`……另有 ${issueLines.length - i} 項略`)
+      break
+    }
+    kept.push(line)
+    used += line.length + 1
+  }
+  return [...head, ...kept, ...tail].join('\n')
+}
+
+export function formatAmbushFormatAlert({
+  episode,
+  revision = null,
+  classification,
+  afterDeadline = false,
+  afterPublish = false,
+  unissuedAfterPublish = false,
+  issuedAfterPublish = false,
+  manualRerunCommand = null,
+}) {
+  const ep = String(episode ?? '').toUpperCase() || '未知集數'
+  const roundTag = revision != null ? ` r${revision}` : ''
+  const deadlineLine = afterDeadline
+    ? '已過 21:00，請補交並人工處理。'
+    : '21:00 前補交新的一輪。'
+  const kind = classification?.kind ?? 'ok'
+  const issues = classification?.issues ?? []
+  const count = classification?.count ?? issues.length
+
+  if (afterPublish) {
+    const revLabel = revision != null ? `r${revision}` : '新一輪'
+    const issueTag = kind === 'missing_section'
+      ? '（沒交「偷偷埋伏」這一段）'
+      : kind === 'duplicate_section'
+        ? '（偷偷埋伏段落重複）'
+        : kind === 'field_issues'
+          ? `（偷偷埋伏差 ${count} 欄）`
+          : ''
+    const title = `韭菜之聲｜${ep} 已上架後收到新一輪 ${revLabel}${issueTag}`
+    const headLines = [
+      `已收到 ${ep} ${revLabel} 原稿。`,
+      '這集已上架，不會換掉已播出內容（候選稿未交付）。',
+    ]
+    /** @type {string[]} */
+    const issueLines = []
+    if (kind === 'missing_section') {
+      issueLines.push('candidate-review.md 找不到「## 偷偷埋伏」。')
+    } else if (kind === 'duplicate_section') {
+      issueLines.push(`${issues[0]?.got ?? '找到多段'}「## 偷偷埋伏」，請只留 1 段。`)
+    } else if (kind === 'field_issues') {
+      issues.forEach((err, i) => {
+        issueLines.push(`${i + 1}. [${err.code}] ${err.field}：寫了「${err.got}」，應該「${err.expected}」`)
+      })
+    }
+    const tailLines = [
+      ...(kind !== 'ok' ? [deadlineLine] : []),
+      ...(unissuedAfterPublish ? ['正式帳本尚無本集偷偷埋伏發行紀錄，請確認核對與入帳結果。'] : []),
+      ...(issuedAfterPublish ? ['正式帳本已入帳並鎖定不改帳，請人工確認是否需要更正。'] : []),
+    ]
+    return { title, body: joinBoundedAlertBody(headLines, issueLines, tailLines) }
+  }
+
+  if (kind === 'missing_section') {
+    const title = `韭菜之聲｜${ep}${roundTag} 沒交「偷偷埋伏」這一段`
+    const tailLines = [
+      '本週空手也要交這一段，寫明結果和空手原因。',
+      deadlineLine,
+      ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
+    ]
+    return { title, body: joinBoundedAlertBody(['candidate-review.md 找不到「## 偷偷埋伏」。'], [], tailLines) }
+  }
+  if (kind === 'duplicate_section') {
+    const title = `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，段落重複`
+    const tailLines = [
+      deadlineLine,
+      ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
+    ]
+    return { title, body: joinBoundedAlertBody([`${issues[0]?.got ?? '找到多段'}「## 偷偷埋伏」，請只留 1 段。`], [], tailLines) }
+  }
+  const title = `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，差 ${count} 欄`
+  const issueLines = issues.map((err, i) => `${i + 1}. [${err.code}] ${err.field}：寫了「${err.got}」，應該「${err.expected}」`)
+  const tailLines = [
+    '目前只查格式，選股內容尚未核對。',
+    deadlineLine,
+    ...(unissuedAfterPublish ? ['這集已上架，正式帳本尚無本集偷偷埋伏發行紀錄，請確認核對與入帳結果。'] : []),
+    ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
+  ]
+  return { title, body: joinBoundedAlertBody([], issueLines, tailLines) }
 }
 
 export function formatAmbushResultMarkdown(result, now = new Date()) {
@@ -2146,6 +2518,13 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   } else if (isMissingAmbushSectionResult(result)) {
     outcomeLabel = '沒交「偷偷埋伏」這一段'
     ledgerLabel = '未入帳（這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+  } else if (isDuplicateAmbushSectionResult(result)) {
+    outcomeLabel = '有交「偷偷埋伏」，段落重複'
+    ledgerLabel = '未入帳（這輪 candidate-review.md 有多段「## 偷偷埋伏」，請只留 1 段）'
+  } else if (result.status === 'VERIFY_FAILED' && result.errors?.length) {
+    const cls = classifyAmbushErrors(result.errors)
+    outcomeLabel = `有交「偷偷埋伏」，差 ${cls.count} 欄`
+    ledgerLabel = '未入帳（這輪格式或核對未過，詳見問題明細）'
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
@@ -2263,9 +2642,22 @@ export function writeAmbushResultReport(podcastDir, result, now = new Date()) {
 
 // ---------------------------------------------------------------- notifications
 
-export function formatWriterPicksAlert(result) {
+export function formatWriterPicksAlert(result, now = null) {
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundTag = result.revision != null ? ` r${result.revision}` : ''
+  const afterDeadline = now ? taipeiParts(now).minute >= 21 * 60 : false
+  if (result.status === 'VERIFY_FAILED' && result.errors?.length) {
+    const cls = classifyAmbushErrors(result.errors)
+    if (isPureFormatClassification(cls) && !result.unverified?.length) {
+      return formatAmbushFormatAlert({
+        episode: result.episode,
+        revision: result.revision,
+        classification: cls,
+        afterDeadline,
+        manualRerunCommand: afterDeadline ? (result.manual_rerun_command ?? null) : null,
+      })
+    }
+  }
   const lines = []
   if (result.errors?.length) {
     for (const err of result.errors) {
@@ -2299,6 +2691,7 @@ export function formatWriterPicksAlert(result) {
   if (result.data_source?.label) {
     lines.push(`${ep}${roundTag}｜核對用料：${result.data_source.label}`)
   }
+  const verifyCls = result.status === 'VERIFY_FAILED' && result.errors?.length ? classifyAmbushErrors(result.errors) : null
   const title = result.status === 'DATA_UNAVAILABLE'
     ? `韭菜之聲｜${ep} 偷偷埋伏料抓不到（沒核對）`
     : result.status === 'POLICY_NOT_V4'
@@ -2314,10 +2707,14 @@ export function formatWriterPicksAlert(result) {
               : result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
                 : isMissingAmbushSectionResult(result)
-                  ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
-                  : SUCCESS_STATUSES.has(result.status)
-                    ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
-                    : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
+                  ? `韭菜之聲｜${ep}${roundTag} 沒交「偷偷埋伏」這一段`
+                  : isDuplicateAmbushSectionResult(result)
+                    ? `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，段落重複`
+                    : verifyCls && verifyCls.kind === 'field_issues'
+                      ? `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，差 ${verifyCls.count} 欄`
+                      : SUCCESS_STATUSES.has(result.status)
+                        ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
+                        : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
   return { title, body: lines.join('\n') }
 }
 
@@ -2626,7 +3023,7 @@ export async function runWriterPicks(options = {}) {
       resultReport = writeAmbushResultReport(root, out, reportNow)
     }
   } catch { /* best-effort report */ }
-  const alert = shouldAlert ? formatWriterPicksAlert(out) : null
+  const alert = shouldAlert ? formatWriterPicksAlert(out, reportNow) : null
   const notified = alert ? await safeNotify(notify, { podcastDir: root, ...alert, env, now: reportNow, transport, once: true }) : null
   return { ...out, result_report: resultReport, notified }
 }

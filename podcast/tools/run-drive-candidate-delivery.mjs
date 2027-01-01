@@ -74,7 +74,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const result = await runDriveCandidateCli()
     console.log(JSON.stringify(result))
-    if (result.status !== 'DELIVERED') process.exitCode = 2
+    if (result.status !== 'DELIVERED' && result.status !== 'PUBLISHED_ALREADY_DELIVERED') process.exitCode = 2
   } catch (error) {
     // Paths, raw content and transport errors may contain private information.
     const reason = /^(?:CANDIDATE_|FORMAL_)[A-Z_]+$/u.test(error.message) ? error.message : 'CANDIDATE_INPUT_OR_DELIVERY_ERROR'

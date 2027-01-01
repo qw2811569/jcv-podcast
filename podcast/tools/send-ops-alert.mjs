@@ -145,6 +145,16 @@ if (invokedDirectly) {
   try {
     if (title === '--friday-mainline-drift') {
       console.log(await fridayMainlineDrift(body, process.argv[4]))
+    } else if (title === '--once') {
+      const result = await sendOpsAlert({
+        podcastDir: path.resolve(path.dirname(THIS_FILE), '..'),
+        title: process.argv[3] ?? '',
+        body: process.argv[4] ?? '',
+        once: true,
+      })
+      console.log(JSON.stringify(result))
+      if (result.action === 'send_failed') console.error(`OPS_ALERT_SEND_FAILED ${result.error}`)
+      if (result.action === 'config_invalid') console.error(`OPS_ALERT_CONFIG_INVALID ${result.reason}`)
     } else {
       const once = title === '--postclose-missing'
       const result = await sendOpsAlert({ podcastDir: path.resolve(path.dirname(THIS_FILE), '..'),

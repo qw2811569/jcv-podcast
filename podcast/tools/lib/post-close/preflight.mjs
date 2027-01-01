@@ -243,5 +243,10 @@ export async function verifyActiveEpisodeAndBudget(ctx) {
   }
   const registry = JSON.parse(fs.readFileSync(path.join(ctx.podcastDir, 'episode-registry.json'), 'utf8'))
   ctx.activeEpisode = registry.active_episode
+  const activeEntry = registry.episodes?.[ctx.activeEpisode]
+  if (activeEntry?.status === 'published') {
+    logLine(ctx, `${logStamp(new Date(), ctx.env)} ${ctx.activeEpisode} 這集已上架，不用再做`)
+    throw new PostCloseExit(0)
+  }
   computeRetryBudget(ctx)
 }
