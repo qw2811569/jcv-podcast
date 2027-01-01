@@ -30,7 +30,7 @@ FEED = {2: (1535,), 4: (1535, 1840)}
 BRIEF_FEED = {4: (1840,)}
 # A zero exit often means "nothing due". Only these results prove that a lane did the work it had failed.
 # Lanes without such a result in their log keep every failure for seven days.
-RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE)"',
+RECOVERED = {'release': r'"RELEASE_RAN"', 'drive-receive': r'"(?:DELIVERED|NO_LATEST_COMPLETE|PUBLISHED_ALREADY_DELIVERED|RECEIVED_AFTER_PUBLISH)"',
              'biaotai-preview': r'"PREVIEW_(?:ALREADY_)?WRITTEN"',
              'mainline-weekly': r'"COMMAND_COMPLETED"'}
 RECOVERY_WINDOW = timedelta(hours=12)  # A later success belongs to another episode.
@@ -55,6 +55,15 @@ def timestamp(value):
 def day(value):
     dt = timestamp(value)
     return dt.date() if dt else None
+
+
+def iso_day(value):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
 
 
 def at(d, hhmm):
@@ -758,7 +767,7 @@ class Audit:
             target_issues = []
             target_str = iso(expected)
             for (ep_num, day_str), pair in sorted(matches.items()):
-                pair_day = day(day_str)
+                pair_day = iso_day(day_str)
                 json_path = pair.get('json')
                 md_path = pair.get('md')
                 if day_str == target_str:
@@ -772,8 +781,9 @@ class Audit:
                     if not doc:
                         target_issues.append(f'{target_str} 名單 JSON 無法讀取')
                         continue
-                    base = day(doc.get('基準日'))
-                    if base != expected:
+                    raw_base = doc.get('基準日')
+                    base = iso_day(raw_base)
+                    if raw_base != target_str:
                         if base and (latest_base is None or base > latest_base):
                             latest_base = base
                         target_issues.append(f'{target_str} 名單基準日不符')
@@ -781,8 +791,9 @@ class Audit:
                     complete_dates.append(expected)
                 elif json_path and md_path and nonempty(json_path) and nonempty(md_path):
                     doc = data(json_path)
-                    base = day(doc.get('基準日'))
-                    if base and pair_day == base and base <= expected:
+                    raw_base = doc.get('基準日')
+                    base = iso_day(raw_base)
+                    if base and raw_base == day_str and pair_day == base and base <= expected:
                         complete_dates.append(base)
             latest = max(complete_dates, default=latest_base)
             if expected in complete_dates:
@@ -810,7 +821,7 @@ class Audit:
             if nonempty(grades_path):
                 for line in read(grades_path, 8 << 20).splitlines():
                     row = decode(line)
-                    settled = day(row.get('結算日'))
+                    settled = iso_day(row.get('結算日'))
                     if settled and settled <= grade_expected:
                         settled_dates.append(settled)
             latest_grade = max(settled_dates, default=None)

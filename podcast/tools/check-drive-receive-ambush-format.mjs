@@ -40,15 +40,20 @@ function groupErrors(rawErrors) {
   if (zero) return { total: 1, lines: [{ text: truncLine('1. 找不到「## 偷偷埋伏」這一段（空手也要交）'), n: 1 }] }
   const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
   if (dup) return { total: 1, lines: [{ text: truncLine(`1. ${dup.got}「## 偷偷埋伏」，請只留 1 段`), n: 1 }] }
-  /** @type {Map<string, FormatError>} */ const byKey = new Map()
-  /** @param {string} g */ const prio = g => /^(?:缺欄|缺段|沒有表格)/u.test(g) ? 3 : g === '空白' ? 1 : 2
+  /** @type {Map<string, FormatError>} */
+  const byKey = new Map()
+  /** @param {string} g */
+  const prio = g => /^(?:缺欄|缺段|沒有表格)/u.test(g) ? 3 : g === '空白' ? 1 : 2
   for (const item of list) {
-    const k = `${item.code}::${normField(item.field)}`, prev = byKey.get(k)
+    const k = `${item.code}::${normField(item.field)}::${item.expected}`
+    const prev = byKey.get(k)
     if (!prev || prio(item.got) > prio(prev.got)) byKey.set(k, item)
   }
   const unique = [...byKey.values()]
-  /** @type {Array<FormatError & { kind: string | null, sub?: string, idxs: number[], label: string }>} */ const groups = []
-  /** @type {Map<string, number>} */ const idxMap = new Map()
+  /** @type {Array<FormatError & { kind: string | null, sub?: string, idxs: number[], label: string }>} */
+  const groups = []
+  /** @type {Map<string, number>} */
+  const idxMap = new Map()
   for (const e of unique) {
     const m = /^(候選池)\[(\d+)\]\.(.+)$/u.exec(normField(e.field)) ?? /^(入選)(\d+)\.(.+)$/u.exec(normField(e.field))
     if (!m) { groups.push({ ...e, kind: null, idxs: [], label: e.field }); continue }
@@ -75,7 +80,7 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
     const selYear = Number(selectionDate.slice(0, 4)), calRaw = readRegular(root, jobPaths(episode, selectionDate).calendar)
     const cal = calRaw ? parseResearchMainlineTradingCalendar(calRaw) : loadCal(selYear, null)
     const priorYearCalendar = cal.years.includes(selYear - 1) ? null : (() => { try { return loadCal(selYear - 1, cal) } catch { return null } })()
-    dates = { ...resolveWriterCloseDates({ selectionDate, calendar: cal, priorYearCalendar }), windowDays: resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar: cal, calendarForYear: y => loadCal(y, cal) }).tradingDates }
+    dates = { ...resolveWriterCloseDates({ selectionDate, calendar: cal, priorYearCalendar }), windowDays: resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar: cal, calendarForYear: (/** @type {number} */ y) => loadCal(y, cal) }).tradingDates }
   } catch { return { status: 'TOOL_ERROR', error_code: 'CALENDAR_ERROR' } }
   const toolRel = checkerToolPath ?? DEFAULT_AMBUSH_CHECKER_REL
   if (!readRegular(root, toolRel)) return { status: 'TOOL_ERROR', error_code: 'TOOL_MISSING' }
@@ -86,11 +91,16 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
   try { payload = JSON.parse(String(run.stdout ?? '').trim()) } catch { return { status: 'TOOL_ERROR', error_code: 'TOOL_BAD_JSON' } }
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.errors) || typeof payload.ok !== 'boolean') return { status: 'TOOL_ERROR', error_code: 'TOOL_BAD_PAYLOAD' }
   if ((run.status === 0 && (!payload.ok || payload.errors.length > 0)) || (run.status === 1 && (payload.ok || payload.errors.length === 0))) return { status: 'TOOL_ERROR', error_code: 'TOOL_EXIT_MISMATCH' }
+  /** @type {FormatError[]} */
   const errs = payload.errors.map(normErr)
   const pickerErr = !errs.some(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏') ? validateWriterPickerAttribution(payload.record?.picked_by, payload.record?.model) : null
   if (pickerErr) errs.push(normErr(pickerErr))
   if (!errs.length) return { status: 'FORMAT_OK', count: 0, message: '' }
-  const { total, lines } = groupErrors(errs), header = `第 ${revision} 輪偷偷埋伏有 ${total} 處格式要改，不改會入不了帳`, /** @type {string[]} */ kept = [], lenLimit = MAX_BODY_CHARS - header.length - 32
+  const { total, lines } = groupErrors(errs)
+  const header = `第 ${revision} 輪偷偷埋伏有 ${total} 處格式要改，不改會入不了帳`
+  /** @type {string[]} */
+  const kept = []
+  const lenLimit = MAX_BODY_CHARS - header.length - 32
   let used = 0, omitted = 0
   for (const line of lines) {
     if (kept.length >= MAX_LINES || (kept.length > 0 && used + line.text.length + 1 > lenLimit)) { omitted += line.n; continue }
@@ -101,7 +111,10 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
 
 if ((() => { try { return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)) } catch { return false } })()) {
   try {
-    const { values } = parseArgs({ args: process.argv.slice(2), strict: true, allowPositionals: false, options: Object.fromEntries(['podcast-dir', 'received-root', 'episode', 'revision', 'air-date', 'checker-tool'].map(k => [k, { type: 'string' }])) })
+    const { values } = parseArgs({ args: process.argv.slice(2), strict: true, allowPositionals: false, options: {
+      'podcast-dir': { type: 'string' }, 'received-root': { type: 'string' }, episode: { type: 'string' },
+      revision: { type: 'string' }, 'air-date': { type: 'string' }, 'checker-tool': { type: 'string' },
+    } })
     if (!values['podcast-dir'] || !values['received-root'] || !values.episode || values.revision == null || !values['air-date']) throw new Error('ARGUMENTS_REQUIRED')
     const revision = Number(values.revision)
     if (!Number.isSafeInteger(revision) || revision < 0) throw new Error('INVALID_REVISION')

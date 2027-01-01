@@ -651,7 +651,7 @@ def probe_drive_login(contract, now, *, probe_path=None, drive_factory=None, tim
 
 def _is_valid_published_today(registry, episode, local_date):
     entry = (registry.get('episodes') or {}).get(episode) if isinstance(registry, dict) else None
-    return isinstance(entry, dict) and entry.get('status') == 'published' and entry.get('air_date') == local_date and entry.get('episode') in (None, int(episode[2:]))
+    return isinstance(entry, dict) and entry.get('status') == 'published' and entry.get('air_date') == local_date and type(entry.get('episode')) is int and entry.get('episode') == int(episode[2:])
 
 def _max_delivered_revision(candidate_root, episode):
     ep_dir, best = safe(Path(candidate_root)/episode), -1
@@ -778,8 +778,10 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             for rv in (check_revs if is_friday else ()):
                 try: fmt = (format_checker or _check_ambush_format_cli)(contract, episode, rv, ep_entry.get('air_date', ''))
                 except Exception: fmt = {'status': 'TOOL_ERROR', 'error_code': 'EXCEPTION'}
-                if fmt.get('status') == 'TOOL_ERROR': parts.append(f"第 {rv} 輪：檢查格式的工具跑不起來（{fmt.get('error_code', 'ERROR')}）")
-                elif fmt.get('status') == 'FORMAT_ERROR' and fmt.get('message'): parts.append(fmt['message'])
+                st = fmt.get('status') if isinstance(fmt, dict) else None
+                if st == 'FORMAT_OK': continue
+                if st == 'FORMAT_ERROR' and isinstance(fmt.get('message'), str) and fmt['message']: parts.append(fmt['message'])
+                else: parts.append(f"第 {rv} 輪：檢查格式的工具跑不起來（{(fmt.get('error_code') if st == 'TOOL_ERROR' else 'BAD_STATUS') or 'ERROR'}）")
             ambush_msg = '\n'.join(parts)
             if len(ambush_msg) > 3800: ambush_msg = ambush_msg[:3790] + '\n…（其餘省略）'
             ambush_notice = _send_ambush_message(contract, episode, ambush_msg, checked_hhmm, send_alert=ambush_alert) if parts else 'quiet'

@@ -998,5 +998,40 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             bullet=out_long['message'].splitlines()[1]
             self.assertLessEqual(len(bullet),300)
             self.assertTrue(bullet.endswith('…'))
+            # Round 5: Blocker 1 (_is_valid_published_today rejects missing/wrong episode), Major 4 (same field diff expected kept), Minor 2 (unknown status -> BAD_STATUS, deliver continues)
+            self.assertFalse(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air}}},ep,air))
+            self.assertFalse(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air,'episode':904}}},ep,air))
+            self.assertTrue(m._is_valid_published_today({'episodes':{ep:{'status':'published','air_date':air,'episode':903}}},ep,air))
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'air_date':air,'slot_type':'fri','status':'published'}}}))
+            d_calls=[]
+            r10=put_rev(10,all3)
+            sel10={'episode':ep,'selection_reason':'LATEST_COMPLETE','selected_revision':10,'latest_seen_revision':10,'latest_complete_revision':10,'ready_receipts':[],'revisions':[r10]}
+            res_missing_ep=m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T16:45:00+08:00'),
+                                      drive_factory=Drive,discover=lambda *a:sel10,
+                                      deliver=lambda a:(d_calls.append(a) or {'status':'STOPPED','reason':'CANDIDATE_IDENTITY_OR_RECORDING_CHANGED'}),
+                                      format_checker=lambda *a:{'status':'FORMAT_OK','count':0,'message':''})
+            self.assertEqual((len(d_calls),res_missing_ep['status']),(1,'STOPPED'))
+            # Minor 2: unrecognized format_checker status -> notified BAD_STATUS, delivery continues
+            (podcast/'episode-registry.json').write_text(json.dumps({'active_episode':ep,'episodes':{ep:{'episode':903,'air_date':air,'slot_type':'fri','status':'in_production'}}}))
+            alerts_m2=[]
+            res_weird=m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T16:50:00+08:00'),
+                                 drive_factory=Drive,discover=lambda *a:sel10,deliver=lambda a:{'status':'DELIVERED'},
+                                 format_checker=lambda *a:{'status':'WEIRD_STATUS'},
+                                 ambush_alert=lambda t,b:(alerts_m2.append(b) or 'notified'))
+            self.assertEqual((res_weird['status'],res_weird.get('ambush_notice'),len(alerts_m2)),('DELIVERED','notified',1))
+            self.assertIn('第 10 輪：檢查格式的工具跑不起來（BAD_STATUS）',alerts_m2[0])
+            # Major 4: two errors with same code+field but different expected are both kept
+            ft_dup=podcast/'diff-expected.py'
+            dup_errs=[{'code':'FORMAT','field':'欄位甲','got':'寫一','expected':'要求A'},
+                      {'code':'FORMAT','field':'欄位甲','got':'寫二','expected':'要求B'}]
+            ft_dup.write_text('import sys\nprint('+repr(json.dumps({'ok':False,'errors':dup_errs,'record':{'picked_by':'寫稿對話','model':'test-m'}},ensure_ascii=False))+')\nsys.exit(1)\n')
+            put_rev(11,['candidate-review.md'],complete=False)
+            p_dup=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                  '--episode',ep,'--revision','11','--air-date','2027-01-08',
+                                  '--checker-tool',str(ft_dup.relative_to(podcast))],capture_output=True,text=True,check=True)
+            out_dup=json.loads(p_dup.stdout)
+            self.assertEqual(out_dup['count'],2)
+            self.assertIn('要求A',out_dup['message'])
+            self.assertIn('要求B',out_dup['message'])
 
 if __name__ == '__main__': unittest.main()

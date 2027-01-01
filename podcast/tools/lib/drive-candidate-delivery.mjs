@@ -90,7 +90,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
       if (!bytes(receiptPath).equals(receiptRaw)) fail('RECEIPT_DRIFT')
       for (const row of receipt.files) if (!bytes(row.path).equals(originals.get(row.name))) fail('SOURCE_DRIFT')
       if (!fs.existsSync(statePath)) fail('IDENTITY_OR_RECORDING_CHANGED')
-      const prior = JSON.parse(bytes(statePath))
+      const prior = JSON.parse(bytes(statePath).toString('utf8'))
       if (prior?.notion || fs.existsSync(safe(path.join(candidateRoot, episode, 'notion-delivery-state.json')))) fail('LEGACY_NOTION_STATE_PRESENT')
       if (prior?.status !== 'DELIVERED' || prior.episode !== episode || prior.revision !== revision
         || prior.signature !== signature || Boolean(prior.complete) !== (originals.size === 3 && receipt.complete === true)) fail('ACK_SOURCE_MISMATCH')

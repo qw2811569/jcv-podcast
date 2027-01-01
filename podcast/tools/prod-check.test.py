@@ -490,6 +490,8 @@ class ProductionCheck(unittest.TestCase):
         cases = [('release', 'RELEASE_RAN', ('NOT_DUE', 'READY', 'RELEASE_BLOCKED')),
                  ('drive-receive', 'DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
                  ('drive-receive', 'NO_LATEST_COMPLETE', ('OUTSIDE_WINDOW',)),
+                 ('drive-receive', 'PUBLISHED_ALREADY_DELIVERED', ('OUTSIDE_WINDOW', 'BUSY')),
+                 ('drive-receive', 'RECEIVED_AFTER_PUBLISH', ('OUTSIDE_WINDOW', 'BUSY')),
                  ('biaotai-preview', 'PREVIEW_WRITTEN', ('PREVIEW_NOT_READY',))]
         for key, good, idle in cases:
             log = self.logs / (key + '.log')
@@ -1347,6 +1349,7 @@ class ProductionCheck(unittest.TestCase):
             ('stale', [{'結算日': '2026-12-31'}], 'stale'),
             ('future', [{'結算日': '2027-01-15'}], 'empty'),
             ('base-only', [{'基準日': '2027-01-08'}], 'empty'),
+            ('utc-iso-ts', [{'結算日': '2027-01-07T16:30:00Z'}], 'empty'),
         ]:
             with self.subTest(grade=label):
                 self._write_grades(rows)
@@ -1362,6 +1365,7 @@ class ProductionCheck(unittest.TestCase):
             ('corrupt-json', lambda: self._write_groups_pair(88, '2027-01-08', json_content='{'), ('empty', 'stale')),
             ('array-json', lambda: self._write_groups_pair(88, '2027-01-08', json_content='[]'), ('empty', 'stale')),
             ('missing-base', lambda: self._write_groups_pair(88, '2027-01-08', json_content='{"groups":[]}'), ('empty', 'stale')),
+            ('utc-iso-base', lambda: self._write_groups_pair(88, '2027-01-08', base_date='2027-01-07T16:30:00Z'), ('empty', 'stale')),
             ('stale-base', lambda: self._write_groups_pair(88, '2027-01-08', base_date='2026-12-31'), ('stale',)),
             ('ep-mismatch', lambda: self._write_groups_pair(88, '2027-01-08', md_ep=87), ('empty', 'stale')),
         ]
