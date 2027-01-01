@@ -21,6 +21,18 @@ import { flushRoundAlertSpool } from './lib/input-tolerance.mjs'
 import { sha256File } from './lib/production-receipt.mjs'
 import { verifyProductionReceipt } from './check-production-receipt.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { configuredPinnedPython } from './lib/pinned-python.mjs'
+
+const TEST_PYTHON_BIN = (() => {
+  const explicit = process.env.PODCAST_PYTHON_BIN
+  if (explicit) return explicit
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : 'python3'
+})()
+if (!process.env.PODCAST_PYTHON_BIN && TEST_PYTHON_BIN) {
+  process.env.PODCAST_PYTHON_BIN = TEST_PYTHON_BIN
+}
+const EXPECTED_SLOT_PYTHON = configuredPinnedPython()
 
 const FAKE_TOOL_SOURCE = String.raw`#!/usr/bin/env node
 import fs from 'node:fs'
@@ -435,7 +447,7 @@ test('Slice 3：每個 logical step 建出 playbook 指令，集號一律 ep<N>'
   ])
   assert.deepEqual(buildCommands('scan-biaotai', params), [
     {
-      file: 'python3',
+      file: EXPECTED_SLOT_PYTHON,
       args: [
         'tools/scan_biaotai.py',
         '--episode', 'ep41',
@@ -457,7 +469,7 @@ test('Slice 3：每個 logical step 建出 playbook 指令，集號一律 ep<N>'
       failureGate: 'selected-prefix-preflight',
     },
     {
-      file: 'python3',
+      file: EXPECTED_SLOT_PYTHON,
       args: [
         'tools/scan_biaotai.py',
         '--episode', 'ep41',
@@ -491,7 +503,7 @@ test('scan-biaotai resume 先驗 frozen first-pass receipt，再只跑 final sca
       failureGate: 'selected-prefix-preflight',
     },
     {
-      file: 'python3',
+      file: EXPECTED_SLOT_PYTHON,
       args: [
         'tools/scan_biaotai.py',
         '--episode', 'ep48',
@@ -528,7 +540,7 @@ test('休市 Friday scanner 只用 research brief 預先鎖定的 intake SHA 回
     podcastDir, episodeArg: 'ep58', week: '2026-09-21',
     baseline: '2026-09-18', end: '2026-09-25',
   })
-  for (const command of commands.filter(candidate => candidate.file === 'python3')) {
+  for (const command of commands.filter(candidate => candidate.file === EXPECTED_SLOT_PYTHON)) {
     const closureIndex = command.args.indexOf('--verified-closure-last-session')
     assert.notEqual(closureIndex, -1)
     assert.equal(command.args[closureIndex + 1], '2026-09-24')
@@ -537,16 +549,16 @@ test('休市 Friday scanner 只用 research brief 預先鎖定的 intake SHA 回
     assert.equal(command.args[index + 1], intakeRel)
     assert.equal(command.args[index + 3], pinnedSha)
   }
-  assert.ok(commands.some(candidate => candidate.file === 'python3'), '至少要有一支 scanner 指令，否則上面的迴圈零次也會綠')
+  assert.ok(commands.some(candidate => candidate.file === EXPECTED_SLOT_PYTHON), '至少要有一支 scanner 指令，否則上面的迴圈零次也會綠')
   const openFriday = buildCommands('scan-biaotai', {
     episodeArg: 'ep60', week: '2026-09-28', baseline: '2026-09-24', end: '2026-10-02',
   })
-  assert.ok(openFriday.filter(candidate => candidate.file === 'python3')
+  assert.ok(openFriday.filter(candidate => candidate.file === EXPECTED_SLOT_PYTHON)
     .every(command => !command.args.includes('--verified-closure-last-session')))
   const closedFriday = buildCommands('scan-biaotai', {
     episodeArg: 'ep61', week: '2026-10-05', baseline: '2026-10-02', end: '2026-10-09',
   })
-  assert.ok(closedFriday.filter(candidate => candidate.file === 'python3')
+  assert.ok(closedFriday.filter(candidate => candidate.file === EXPECTED_SLOT_PYTHON)
     .every(command => command.args.includes('2026-10-08')))
 })
 
@@ -566,7 +578,7 @@ test('A2/A3 selection policy 以同一 canonical repo-relative path 傳給 first
       end: '2026-08-21',
       biaotaiSelectionPolicy: selectionPolicy,
     })
-    const scannerCommands = commands.filter((command) => command.file === 'python3')
+    const scannerCommands = commands.filter((command) => command.file === EXPECTED_SLOT_PYTHON)
     assert.equal(scannerCommands.length, 2)
     for (const command of scannerCommands) {
       const index = command.args.indexOf('--selection-policy')
@@ -583,7 +595,7 @@ test('buildCommands 不自行猜 live policy；Friday runner 必須先解析 gov
     baseline: '2026-08-14',
     end: '2026-08-21',
   })
-  for (const command of commands.filter((candidate) => candidate.file === 'python3')) {
+  for (const command of commands.filter((candidate) => candidate.file === EXPECTED_SLOT_PYTHON)) {
     assert.equal(command.args.includes('--selection-policy'), false)
   }
 })
@@ -598,7 +610,7 @@ test('A3 resume final scanner 仍沿用同一 canonical selection policy', () =>
     selectionReceiptExists: true,
     biaotaiSelectionPolicy: A3_SELECTION_POLICY,
   })
-  const scanner = commands.find((command) => command.file === 'python3')
+  const scanner = commands.find((command) => command.file === EXPECTED_SLOT_PYTHON)
   const index = scanner.args.indexOf('--selection-policy')
   assert.equal(scanner.args[index + 1], A3_SELECTION_POLICY)
 })
@@ -2499,4 +2511,23 @@ test('JP-127 防護：collector exit 0 但未產檔且無 NO_TRADING_WEEK 收據
   const spawned = fs.readFileSync(path.join(podcastDir, 'spawn.log'), 'utf8').trim().split('\n')
   assert.equal(spawned.filter((line) => line === 'collect-weekly-scorecard.mjs').length, 1)
   assert.equal(result.failures.some((f) => f.gate === 'weekly-scorecard-missing-artifact'), true)
+})
+
+test('runSlotShell 找不到鎖定 Python 時立刻失敗且不退回 Homebrew', (t) => {
+  const { podcastDir } = makeFakeFridayPodcast(t)
+  const missingPy = path.join(podcastDir, 'missing-python-3.14')
+  assert.throws(
+    () => runSlotShell({
+      podcastDir,
+      episodeArg: 'ep46',
+      week: '2026-08-10',
+      baseline: '2026-08-07',
+      end: '2026-08-14',
+      pythonBin: missingPy,
+      env: { PODCAST_DISABLE_TELEGRAM_ALERT: '1' },
+      stdout: quietStream,
+      stderr: quietStream,
+    }),
+    (err) => err.code === 'PINNED_PYTHON_MISSING' && err.message.includes(missingPy),
+  )
 })

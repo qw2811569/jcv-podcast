@@ -135,6 +135,7 @@ from typing import Any, Callable, Iterable, NamedTuple
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.tpex_ledger import TpexLedgerError, load_tpex_ledger
+from lib.pinned_python import certificate_verification_failed
 
 
 RULE_VERSION = "v5.1-a2-provisional-r1-2026-08-15"
@@ -1986,33 +1987,6 @@ def response_date(body: dict[str, Any]) -> str | None:
     return raw if len(raw) == 8 else None
 
 
-def certificate_verification_failed(error: BaseException) -> bool:
-    """Recognize certificate verification failures without swallowing other TLS errors."""
-    pending: list[BaseException] = [error]
-    seen: set[int] = set()
-    while pending:
-        current = pending.pop()
-        if id(current) in seen:
-            continue
-        seen.add(id(current))
-        if isinstance(current, ssl.SSLCertVerificationError):
-            return True
-        message = str(current).upper()
-        if (
-            "CERTIFICATE_VERIFY_FAILED" in message
-            or "CERTIFICATE VERIFY FAILED" in message
-        ):
-            return True
-        for nested in (
-            getattr(current, "reason", None),
-            current.__cause__,
-            current.__context__,
-        ):
-            if isinstance(nested, BaseException):
-                pending.append(nested)
-    return False
-
-
 class OfficialFetcher:
     def __init__(self, cache_dir: Path, refresh: bool = False) -> None:
         self.cache_dir = cache_dir
@@ -2076,23 +2050,28 @@ class OfficialFetcher:
                     except Exception as exc:
                         if not certificate_verification_failed(exc):
                             raise
-                        completed = subprocess.run(
-                            [
-                                "curl",
-                                "--fail",
-                                "--location",
-                                "--silent",
-                                "--show-error",
-                                "--max-time",
-                                "90",
-                                "--header",
-                                f"User-Agent: {USER_AGENT['User-Agent']}",
-                                url,
-                            ],
-                            check=True,
-                            stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE,
-                        )
+                        try:
+                            completed = subprocess.run(
+                                [
+                                    "curl",
+                                    "--fail",
+                                    "--location",
+                                    "--silent",
+                                    "--show-error",
+                                    "--max-time",
+                                    "90",
+                                    "--header",
+                                    f"User-Agent: {USER_AGENT['User-Agent']}",
+                                    url,
+                                ],
+                                check=True,
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE,
+                            )
+                        except subprocess.CalledProcessError as curl_exc:
+                            raise RuntimeError(
+                                f"CERTIFICATE_VERIFY_FAILED（{exc}；curl exit={curl_exc.returncode}）"
+                            ) from curl_exc
                         body = json.loads(completed.stdout)
                         transport = "curl_tls_verified"
                     if validator:
@@ -2150,23 +2129,28 @@ class OfficialFetcher:
                 except Exception as exc:
                     if not certificate_verification_failed(exc):
                         raise
-                    completed = subprocess.run(
-                        [
-                            "curl",
-                            "--fail",
-                            "--location",
-                            "--silent",
-                            "--show-error",
-                            "--max-time",
-                            "90",
-                            "--header",
-                            f"User-Agent: {USER_AGENT['User-Agent']}",
-                            url,
-                        ],
-                        check=True,
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                    )
+                    try:
+                        completed = subprocess.run(
+                            [
+                                "curl",
+                                "--fail",
+                                "--location",
+                                "--silent",
+                                "--show-error",
+                                "--max-time",
+                                "90",
+                                "--header",
+                                f"User-Agent: {USER_AGENT['User-Agent']}",
+                                url,
+                            ],
+                            check=True,
+                            stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE,
+                        )
+                    except subprocess.CalledProcessError as curl_exc:
+                        raise RuntimeError(
+                            f"CERTIFICATE_VERIFY_FAILED（{exc}；curl exit={curl_exc.returncode}）"
+                        ) from curl_exc
                     raw = completed.stdout
                     transport = "curl_tls_verified_csv"
                 text = raw.decode("utf-8-sig")

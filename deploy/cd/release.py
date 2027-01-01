@@ -30,6 +30,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import secrets
 import shutil
 import stat
@@ -818,6 +819,9 @@ def cmd_preflight(
             raise ReleaseError("LIVE_RUNTIME_DRIFT_DETECTED", err)
         _verify_live_parity(runtime_root, active_dir, pin_file)
 
+    tls_err, tls_retry = runpy.run_path(str(source_dir / "podcast/tools/lib/pinned_python.py"))["check_pinned_python_tls"](source_dir, "formal-root")
+    if tls_err:
+        raise ReleaseError("PINNED_PYTHON_TLS_FAILED", tls_err, retryable_busy=tls_retry)
     return {"ok": True, "phase": "preflight", "python": sys.version.split()[0], "active_sha": active_sha, "manifest_files": len(manifest_map)}
 
 
@@ -1413,11 +1417,11 @@ def cmd_healthcheck(
         "NODE_BINARY_NOT_FOUND",
         "node",
     )
-    python_bin = _resolve_binary(
-        [python_bin_arg or "", str(host_cfg.get("python_binary") or ""), "/opt/homebrew/bin/python3", shutil.which("python3") or "", sys.executable],
-        "PYTHON_BINARY_NOT_FOUND",
-        "python3",
-    )
+    try:
+        pinned_ns = runpy.run_path(str(rt_real / "podcast/tools/lib/pinned_python.py"))
+        python_bin = pinned_ns["resolve_pinned_python"](repo_root=rt_real, notify=False)
+    except Exception as exc:
+        raise ReleaseError("PYTHON_BINARY_NOT_FOUND", str(exc)) from None
     env = {"PATH": f"{Path(node_bin).parent}:{Path(python_bin).parent}:/usr/bin:/bin", "TZ": "Asia/Taipei", "PYTHONDONTWRITEBYTECODE": "1", "PODCAST_VM_MANIFEST_SHA256": manifest_sha, "PODCAST_VM_CONFIG_SHA256": config_sha}
 
     verified_lanes: list[str] = []

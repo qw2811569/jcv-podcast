@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import {
   discardPreviewGeneration, newPreviewGeneration, publishPreviewGeneration, readCompletePreview,
 } from './lib/biaotai-preview-complete.mjs'
+import { configuredPinnedPython, resolvePinnedPython } from './lib/pinned-python.mjs'
 
 const PODCAST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SELECTION_POLICY = 'data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json'
@@ -33,8 +34,20 @@ export function fridayTarget(podcastDir, now) {
 
 // 週報酬基期＝上週最後交易日：用休市表直接算出來，只試那一天；失敗就等下一輪，不猜更早一天。
 // 每次嘗試寫自己的 generation：失敗只丟掉自己那份，上一份完整版與它的標記都不動（Codex R11 H2）。
-export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}) {
+export function runBiaotaiPreview(
+  podcastDir,
+  target,
+  {
+    spawn = spawnSync,
+    pythonBin = /** @type {string | null} */ (null),
+    env = process.env,
+    notify = /** @type {any} */ (null),
+  } = {},
+) {
   if (target.slotType !== 'fri') return { status: 'NOT_FRIDAY' }
+  const pyBin = spawn === spawnSync
+    ? resolvePinnedPython({ pythonBin, env, podcastDir, notify })
+    : configuredPinnedPython({ pythonBin, env })
   const closure = confirmedDualMarketClosure(target.airDate)
   const scheduledBaseline = addCalendarDays(target.airDate, -7)
   const priceStart = confirmedDualMarketClosure(scheduledBaseline)?.last_complete_session ?? scheduledBaseline
@@ -42,7 +55,7 @@ export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}
   let published = false
   let last = null
   try {
-    const run = spawn('python3', [path.join(podcastDir, 'tools/scan_biaotai.py'),
+    const run = spawn(pyBin, [path.join(podcastDir, 'tools/scan_biaotai.py'),
       '--episode', target.episodeArg, '--week-start', addCalendarDays(target.airDate, -4), '--week-end', target.airDate,
       '--price-start', priceStart,
       '--selection-policy', path.join(podcastDir, SELECTION_POLICY),

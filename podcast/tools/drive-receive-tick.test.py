@@ -4,6 +4,8 @@ import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, shutil, s
 from unittest.mock import patch
 from pathlib import Path
 
+os.environ.setdefault('PODCAST_PYTHON_BIN', sys.executable)  # GitHub 上沒有鎖死的那支
+
 def load():
     source = Path(__file__).with_name('run-drive-receive-tick.py')
     if not source.exists(): raise AssertionError('receive tick source absent')
@@ -346,6 +348,8 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/lib/drive-api-reader.py','podcast/tools/lib/drive_api_uploader.py',
                 'podcast/tools/send-ops-alert.mjs','podcast/tools/lib/telegram-transport.mjs',
                 'podcast/tools/lib/telegram-channel-config.mjs',
+                'podcast/tools/lib/tls-alert-hint.mjs',
+                'podcast/tools/lib/pinned_python.py',
                 'podcast/tools/podcast-recording-preflight.mjs','podcast/tools/lib/production-notify.mjs',
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs',
@@ -387,6 +391,7 @@ class TickTests(unittest.TestCase):
                                     'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-api-reader.py',
                                     'podcast/tools/lib/drive_api_uploader.py','podcast/tools/send-ops-alert.mjs',
                                     'podcast/tools/lib/telegram-transport.mjs','podcast/tools/lib/telegram-channel-config.mjs',
+                                    'podcast/tools/lib/tls-alert-hint.mjs','podcast/tools/lib/pinned_python.py',
                                     'podcast/tools/check-drive-receive-ambush-format.mjs',
                                     'podcast/tools/lib/research-mainline-writer-picks.mjs',
                                     'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py'):

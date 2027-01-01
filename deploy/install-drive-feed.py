@@ -16,6 +16,7 @@ FILES = (
     'podcast/tools/lib/card-registry-source.mjs',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
+    'podcast/tools/lib/tls-alert-hint.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',
     'podcast/tools/lib/friday-release-route.mjs', 'podcast/tools/lib/sha256.mjs', 'podcast/tools/lib/workspace-roots.mjs',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',

@@ -4,7 +4,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import {
+  spawnSync,
+} from 'node:child_process'
 import { checkVoiceRevision, checkSelfReviewOutput } from './check-cowork-staged.mjs'
+
+if (!process.env.PODCAST_PYTHON_BIN) {
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  process.env.PODCAST_PYTHON_BIN = found.status === 0 ? found.stdout.trim() : '/usr/bin/python3'
+}
 
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 function fixture(t) {

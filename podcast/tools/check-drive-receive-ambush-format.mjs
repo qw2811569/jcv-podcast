@@ -13,6 +13,7 @@ import { DEFAULT_AMBUSH_CHECKER_REL, resolveWriterCloseDates, validateWriterPick
 import { fitLines, normErr, organizeAmbushErrors, truncLine } from './lib/ambush-format-errors.mjs'
 import { verifyDriveReceiptFile } from './lib/research-mainline-lineage.mjs'
 import { jobPaths } from './lib/research-mainline-inspect.mjs'
+import { resolvePinnedPython } from './lib/pinned-python.mjs'
 
 /** @typedef {import('./lib/ambush-format-errors.mjs').FormatError} FormatError */
 /** @typedef {{ status: 'FORMAT_OK', count: 0, message: '' } | { status: 'FORMAT_ERROR', count: number, message: string } | { status: 'TOOL_ERROR', error_code: string }} CheckResult */
@@ -32,8 +33,8 @@ const loadCal = (year, baseCal) => {
   return parsed
 }
 
-/** @param {{ podcastDir: string, receivedRoot: string, episode: string, revision: number, selectionDate: string, checkerToolPath?: string | null, pythonBin?: string, env?: NodeJS.ProcessEnv }} opts @returns {CheckResult} */
-export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revision, selectionDate, checkerToolPath = null, pythonBin = 'python3', env = process.env }) {
+/** @param {{ podcastDir: string, receivedRoot: string, episode: string, revision: number, selectionDate: string, checkerToolPath?: string | null, pythonBin?: string | null, env?: NodeJS.ProcessEnv }} opts @returns {CheckResult} */
+export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revision, selectionDate, checkerToolPath = null, pythonBin = null, env = process.env }) {
   const root = fs.realpathSync(podcastDir), recRoot = fs.realpathSync(receivedRoot), roundRel = `${episode}/r${revision}`
   const receiptRaw = readRegular(recRoot, `${roundRel}/receipt.json`)
   /** @type {any} */ const receipt = receiptRaw ? (() => { try { return JSON.parse(receiptRaw.toString('utf8')) } catch { return null } })() : null
@@ -50,7 +51,10 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
   } catch { return { status: 'TOOL_ERROR', error_code: 'CALENDAR_ERROR' } }
   const toolRel = checkerToolPath ?? DEFAULT_AMBUSH_CHECKER_REL
   if (!readRegular(root, toolRel)) return { status: 'TOOL_ERROR', error_code: 'TOOL_MISSING' }
-  const run = spawnSync(pythonBin, ['-I', path.resolve(root, toolRel), '格式', '--review', path.join(recRoot, roundRel, 'candidate-review.md'), '--prev-close-date', dates.prior_close_date, '--last-close-date', dates.current_close_date, '--window-days', dates.windowDays.join(','), '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 30_000, env: { ...env, PYTHONDONTWRITEBYTECODE: '1' } })
+  let python
+  // 這裡不另外通知：收件那支會把 TOOL_ERROR 寫進通知。
+  try { python = resolvePinnedPython({ pythonBin, env, podcastDir: root, notify: false }) } catch { return { status: 'TOOL_ERROR', error_code: 'PINNED_PYTHON_MISSING' } }
+  const run = spawnSync(python, ['-I', path.resolve(root, toolRel), '格式', '--review', path.join(recRoot, roundRel, 'candidate-review.md'), '--prev-close-date', dates.prior_close_date, '--last-close-date', dates.current_close_date, '--window-days', dates.windowDays.join(','), '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 30_000, env: { ...env, PYTHONDONTWRITEBYTECODE: '1' } })
   if (run.error || run.signal || run.status === null) return { status: 'TOOL_ERROR', error_code: run.signal ? 'TOOL_TIMEOUT' : 'TOOL_SPAWN_ERROR' }
   if (run.status !== 0 && run.status !== 1) return { status: 'TOOL_ERROR', error_code: 'TOOL_EXIT_MISMATCH' }
   /** @type {any} */ let payload

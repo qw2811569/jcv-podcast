@@ -2607,6 +2607,7 @@ function installTestSender(fixture, formal = fixture.podcastDir) {
   const sender = fs.readFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), 'utf8')
   fs.writeFileSync(path.join(tools, 'send-ops-alert.mjs'), sender.replace('/Volumes/JCV-Projects/runtime/jcv-podcast/podcast', formal))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/tls-alert-hint.mjs'), path.join(tools, 'lib/tls-alert-hint.mjs'))
   fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
     import fs from 'node:fs'
     export const readTelegramCredentials = () => null
