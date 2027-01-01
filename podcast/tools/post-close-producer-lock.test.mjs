@@ -26,6 +26,7 @@ function fixture(t) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({
     active_episode: 'ep53',
     episodes: { ep53: { episode: 53, air_date: '2026-09-09', slot_type: 'wed', status: 'in_production' } },
