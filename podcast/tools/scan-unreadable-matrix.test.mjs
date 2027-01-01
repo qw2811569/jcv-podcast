@@ -93,6 +93,7 @@ write_json("twse_ind.json", [
 ])
 write_json("tpex_ind.json", [
     {"Date": "1150821", "SecuritiesCompanyCode": "9998", "CompanyAbbreviation": "假股乙", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
+    {"Date": "1150821", "SecuritiesCompanyCode": "9996", "CompanyAbbreviation": "假股丁", "SecuritiesIndustryCode": "24", "IssueShares": "100000000"},
 ])
 write_json("twse_newlisting.json", {"fields": ["公司代號", "公司簡稱", "股票上市買賣日期"], "data": []})
 
@@ -108,6 +109,15 @@ tpexq_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最
 t86_fields = ["證券代號", "證券名稱", "外陸資買進股數(不含外資自營商)", "外陸資賣出股數(不含外資自營商)", "外陸資買賣超股數(不含外資自營商)", "外資自營商買進股數", "外資自營商賣出股數", "外資自營商買賣超股數", "投信買進股數", "投信賣出股數", "投信買賣超股數"]
 insti_fields = ["代號", "名稱", "外資買進股數", "外資賣出股數", "外資及陸資(不含外資自營商)-買賣超股數", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12", "投信-買賣超股數"]
 
+when_days = {
+    "history": days[5],
+    "start": price_start,
+    "mid": bad_day,
+    "end": week_end,
+}
+twse_col_idx = {"close": 8, "high": 6, "shares": 2, "turnover": 4}
+tpex_col_idx = {"close": 2, "high": 5, "shares": 8, "turnover": 9}
+
 for i, d in enumerate(days):
     cd = SCAN.compact(d)
     p = f"{100.0 + i * 0.1:.2f}"
@@ -115,31 +125,43 @@ for i, d in enumerate(days):
     r9999 = ["9999", "假股甲", "5000000", "1000", "500000000", p, hi, p, p, "+", "0.10"]
     r9997 = ["9997", "假股丙", "5000000", "1000", "500000000", p, hi, p, p, "+", "0.10"]
     r9998 = ["9998", "假股乙", p, "0.10", p, hi, p, p, "5000000", "500000000"]
+    r9996 = ["9996", "假股丁", p, "0.10", p, hi, p, p, "5000000", "500000000"]
     if d == bad_day and bad_table == "mi_index":
         r9999 = r9999[:-1] if bad_kind == "short" else (r9999[:4] + [bad_val] + r9999[5:])
-    if d == bad_day and bad_table == "mi_index_close":
-        r9999 = r9999[:8] + [bad_val] + r9999[9:]
-    if d == days[5] and bad_table == "mi_index_close_early":
-        r9999 = r9999[:8] + [bad_val] + r9999[9:]
     if d == bad_day and bad_table == "daily_quotes":
         r9998 = r9998[:-1] if bad_kind == "short" else (r9998[:8] + [bad_val] + r9998[9:])
-    if d == bad_day and bad_table == "daily_quotes_close":
-        r9998 = r9998[:2] + [bad_val] + r9998[3:]
-    if d == days[5] and bad_table == "daily_quotes_close_early":
-        r9998 = r9998[:2] + [bad_val] + r9998[3:]
+    if bad_table.startswith("quote:"):
+        _, q_mkt, q_col, q_when = bad_table.split(":", 3)
+        if d == when_days[q_when]:
+            if q_mkt == "twse":
+                ci = twse_col_idx[q_col]
+                r9999 = r9999[:ci] + [bad_val] + r9999[ci + 1:]
+            else:
+                ci = tpex_col_idx[q_col]
+                r9998 = r9998[:ci] + [bad_val] + r9998[ci + 1:]
+    if bad_table.startswith("all_quote:"):
+        _, q_mkt, q_when = bad_table.split(":", 2)
+        if d == when_days[q_when]:
+            if q_mkt == "twse":
+                r9999 = r9999[:8] + [bad_val] + r9999[9:]
+                r9997 = r9997[:8] + [bad_val] + r9997[9:]
+            else:
+                r9998 = r9998[:2] + [bad_val] + r9998[3:]
+                r9996 = r9996[:2] + [bad_val] + r9996[3:]
     write_json(f"mi_{cd}.json", {"stat": "OK", "date": cd, "tables": [{"title": "每日收盤行情(全部(不含權證、牛熊證、可展延牛熊證))", "fields": mi_fields, "data": [r9999, r9997]}]})
-    write_json(f"tpexq_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "上櫃股票行情", "fields": tpexq_fields, "data": [r9998]}]})
+    write_json(f"tpexq_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "上櫃股票行情", "fields": tpexq_fields, "data": [r9998, r9996]}]})
     if d >= week_start:
         f9999 = ["9999", "假股甲", "200000", "0", "200000", "0", "0", "0", "100000", "0", "100000"]
         f9997 = ["9997", "假股丙", "200000", "0", "200000", "0", "0", "0", "100000", "0", "100000"]
         f9998 = ["9998", "假股乙", "200000", "0", "200000", "0", "0", "0", "0", "0", "0", "0", "0", "100000"]
+        f9996 = ["9996", "假股丁", "200000", "0", "200000", "0", "0", "0", "0", "0", "0", "0", "0", "100000"]
         f9997_otc = ["9997", "假股丙", "100000", "0", "100000", "0", "0", "0", "0", "0", "0", "0", "0", "50000"]
         if d == bad_day and bad_table == "t86":
             f9999 = f9999[:-1] if bad_kind == "short" else (f9999[:4] + [bad_val] + f9999[5:])
         if d == bad_day and bad_table == "tpex_insti":
             f9998 = f9998[:-1] if bad_kind == "short" else (f9998[:4] + [bad_val] + f9998[5:])
         write_json(f"t86_{cd}.json", {"stat": "OK", "date": cd, "fields": t86_fields, "data": [f9999, f9997]})
-        write_json(f"tpexinsti_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "三大法人買賣明細資訊", "fields": insti_fields, "data": [f9998, f9997_otc]}]})
+        write_json(f"tpexinsti_{cd}.json", {"stat": "ok", "date": cd, "tables": [{"title": "三大法人買賣明細資訊", "fields": insti_fields, "data": [f9998, f9996, f9997_otc]}]})
 
 # Corporate actions: TWSE TWT49U + TWT49UDetail, TPEx prepost + exDailyQ
 twt_fields = ["資料日期", "股票代號", "除權息前收盤價", "除權息參考價", "權值+息值", "權/息", "詳細資料"]
@@ -234,13 +256,34 @@ const TWT49U_MASTER_CASES = ['權', '息', '權息'].flatMap((rowKind) => [
   { id: `twt49u_master:${rowKind}:val`, badStock: '9999', kinds: ['dash', 'blank'], expectExcluded: true, expectCount: 1 },
 ])
 
+const QUOTE_MATRIX_CASES = ['twse', 'tpex'].flatMap((mkt) =>
+  ['close', 'high', 'shares', 'turnover'].flatMap((col) =>
+    ['history', 'start', 'mid', 'end'].map((when) => ({
+      id: `quote:${mkt}:${col}:${when}`,
+      badStock: mkt === 'twse' ? '9999' : '9998',
+      kinds: ['note'],
+      expectExcluded: true,
+      expectCount: 1,
+      expectNullAdv: true,
+      expectNullWeekHigh: true,
+      expectNullStartClose: col === 'close' && when === 'start',
+      expectNullEndClose: col === 'close' && when === 'end',
+      expectNullReturns: col === 'close' && (when === 'start' || when === 'end'),
+    })),
+  ),
+)
+
+const ALL_QUOTE_ABORT_CASES = ['twse', 'tpex'].flatMap((mkt) =>
+  ['history', 'start', 'mid', 'end'].map((when) => ({
+    id: `all_quote:${mkt}:${when}`,
+    marketLabel: mkt === 'twse' ? 'TWSE MI_INDEX' : 'TPEx dailyQuotes',
+  })),
+)
+
 const CASES = [
   { id: 'mi_index', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
-  { id: 'mi_index_close', badStock: '9999', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
-  { id: 'mi_index_close_early', badStock: '9999', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
   { id: 'daily_quotes', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
-  { id: 'daily_quotes_close', badStock: '9998', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
-  { id: 'daily_quotes_close_early', badStock: '9998', kinds: ['note'], expectExcluded: true, expectCount: 1, expectNullAdv: true },
+  ...QUOTE_MATRIX_CASES,
   { id: 't86', badStock: '9999', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   { id: 'tpex_insti', badStock: '9998', kinds: ['short', 'dash', 'blank'], expectExcluded: true, expectCount: 1 },
   ...TWT49U_MASTER_CASES,
@@ -353,6 +396,7 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
         }
 
         const byId = Object.fromEntries(scanDoc.evidence.map((r) => [r.stock_id, r]))
+        assert.ok(byId[c.badStock], `${mode} ${c.badStock} must remain in evidence`)
         if (c.expectExcluded) {
           assert.equal(byId[c.badStock].status.label, '資料不全', `${mode} ${c.badStock} should be 資料不全`)
           assert.equal(byId[c.badStock].status.trigger, false, `${mode} ${c.badStock} must not trigger`)
@@ -365,11 +409,44 @@ test('全官方表 × 少一格/--/空白 週中壞格端到端矩陣（掃描 �
           assert.equal(byId[c.badStock].metrics.avg_daily_turnover_ntd, null, `${mode} ${c.badStock} avg_daily_turnover_ntd must be null`)
           assert.equal(scanDoc.metadata.unreadable_cells[0].raw_value, '註3', `${mode} raw_value must be 註3`)
         }
-        for (const sid of ['9999', '9998', '9997']) {
+        if (c.expectNullWeekHigh) {
+          assert.equal(byId[c.badStock].price.week_high, null, `${mode} ${c.badStock} week_high must be null`)
+        }
+        if (c.expectNullStartClose) {
+          assert.equal(byId[c.badStock].price.start_close, null, `${mode} ${c.badStock} start_close must be null`)
+        }
+        if (c.expectNullEndClose) {
+          assert.equal(byId[c.badStock].price.end_close, null, `${mode} ${c.badStock} end_close must be null`)
+        }
+        if (c.expectNullReturns) {
+          assert.equal(byId[c.badStock].metrics.raw_return_pct, null, `${mode} ${c.badStock} raw_return_pct must be null`)
+          assert.equal(byId[c.badStock].metrics.adjusted_return_pct, null, `${mode} ${c.badStock} adjusted_return_pct must be null`)
+          assert.equal(byId[c.badStock].metrics.excess_pct_points, null, `${mode} ${c.badStock} excess_pct_points must be null`)
+        }
+        for (const sid of ['9999', '9998', '9997', '9996']) {
           if (sid === c.badStock) continue
+          if (c.id === 'tpex_prepost_exdailyq_outage' && sid === '9996') {
+            // exDailyQ 故障時，整個上櫃市場的 corporate_action_verified=false（JP-118）
+            assert.equal(byId[sid].gates.corporate_action_verified, false, `${mode} ${sid} should be unverified during outage`)
+            assert.equal(byId[sid].gates.quadrant_1_2.price_stage, 'UNKNOWN', `${mode} ${sid} price_stage should be UNKNOWN during outage`)
+            const { price_state: _psA, display_bucket: _dbA, ...actualRest } = byId[sid].metrics
+            const { price_state: _psB, display_bucket: _dbB, ...baseRest } = baseById[sid].metrics
+            assert.deepEqual(actualRest, baseRest, `${mode} unaffected ${sid} non-stage metrics drift`)
+            continue
+          }
           assert.deepEqual(byId[sid].metrics, baseById[sid].metrics, `${mode} unaffected ${sid} metrics drift`)
         }
       }
+    }
+
+    // 整張行情表全壞（2 市場 × 4 天）必停，不得當休市或完整日放行
+    for (const ac of ALL_QUOTE_ABORT_CASES) {
+      const mode = ac.id.replaceAll(':', '_')
+      const res = spawnSync('python3', ['-B', '-c', RUNNER_PY, path.resolve(podcastDir, '..'), workDir, mode, ac.id, 'note'], { encoding: 'utf8' })
+      assert.notEqual(res.status, 0, `${mode} all-unreadable quote table must abort`)
+      const output = `${res.stdout}\n${res.stderr}`
+      assert.ok(output.includes(ac.marketLabel), `${mode} missing market label in: ${output}`)
+      assert.ok(output.includes('註3') && output.includes('共 2 格'), `${mode} missing unreadable summary in: ${output}`)
     }
 
     // Negative controls: stripping markers on corrupted 權息 row MUST make checkers fail

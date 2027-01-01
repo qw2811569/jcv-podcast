@@ -1721,8 +1721,8 @@ def evaluate_quadrants_1_2(
     recent2_foreign_lots: float | None,
     recent2_trust_lots: float | None,
     q: float | None,
-    raw_return_pct: float,
-    end_close: float,
+    raw_return_pct: float | None,
+    end_close: float | None,
     issued_shares: float,
     liquidity_pass: bool,
     price_floor_pass: bool,
@@ -1759,13 +1759,16 @@ def evaluate_quadrants_1_2(
     share_ratio = weak_share_ratio(foreign_lots, trust_lots, issued_shares) if flows_ok else None
     weak_ntd = (
         min(abs(foreign_lots), abs(trust_lots)) * 1000.0 * end_close
-        if flows_ok else None
+        if flows_ok and end_close is not None else None
     )
-    raw_price_stage = "q1" if raw_return_pct <= 3.0 else "q2"
-    price_stage_basis = "legacy_raw_return_pct"
+    raw_price_stage = (
+        "UNKNOWN" if raw_return_pct is None
+        else ("q1" if raw_return_pct <= 3.0 else "q2")
+    )
+    price_stage_basis = "UNKNOWN" if raw_return_pct is None else "legacy_raw_return_pct"
     price_stage_return_pct: float | None = raw_return_pct
     if selection_policy is not None:
-        if not corporate_action_verified:
+        if raw_return_pct is None or not corporate_action_verified:
             price_stage_basis = "UNKNOWN"
             price_stage_return_pct = None
         elif corporate_action_present:
@@ -1781,7 +1784,7 @@ def evaluate_quadrants_1_2(
         price_stage = raw_price_stage
     elif q1_price_band_pass:
         price_stage = "q1"
-    elif price_stage_return_pct is None:
+    elif price_stage_return_pct is None or raw_return_pct is None:
         price_stage = "UNKNOWN"
     elif raw_return_pct > 3.0:
         price_stage = "q2"
@@ -1805,7 +1808,7 @@ def evaluate_quadrants_1_2(
             trust_lots=trust_lots,
             raw_return_pct=raw_return_pct,
         )
-        if flows_ok else Q2EntryGate(
+        if flows_ok and raw_return_pct is not None else Q2EntryGate(
             policy_version=Q2_ENTRY_POLICY_VERSION,
             entry_class=entry_class,
             rule_id=(
@@ -1852,8 +1855,9 @@ def evaluate_quadrants_1_2(
         "q2_trust_at_least_500": bool(flows_ok and trust_lots >= Q2_CONTINUATION_MIN_LOTS),
         "q2_continuation_lots_gate_pass": q2_continuation_lots_gate_pass,
         "entry_class": entry_class.value,
-        "q2_new_raw_return_gt_20": (
-            raw_return_pct > Q2_NEW_ENTRY_RAW_RETURN_THRESHOLD_PCT
+        "q2_new_raw_return_gt_20": bool(
+            raw_return_pct is not None
+            and raw_return_pct > Q2_NEW_ENTRY_RAW_RETURN_THRESHOLD_PCT
         ),
         "q2_entry_gate": q2_entry_gate.as_dict(),
         "q2_entry_gate_pass": q2_entry_gate.passed,
@@ -1870,7 +1874,7 @@ def evaluate_quadrants_3_4(
     recent2_foreign_lots: float | None,
     recent2_trust_lots: float | None,
     issued_shares: float,
-    raw_return_pct: float,
+    raw_return_pct: float | None,
     excess_pct_points: float | None,
     liquidity_pass: bool,
     price_floor_pass: bool,
@@ -1916,7 +1920,9 @@ def evaluate_quadrants_3_4(
             and recent2_foreign_lots * foreign_lots > 0
             and recent2_trust_lots * trust_lots > 0
         ),
-        "price_stuck_within_3pct": abs(raw_return_pct) <= 3.0,
+        "price_stuck_within_3pct": bool(
+            raw_return_pct is not None and abs(raw_return_pct) <= 3.0
+        ),
         "common_pass": common_pass,
         "weak_share_at_least_floor": (
             share_ratio is not None and share_ratio >= float(policy["q4_share_floor"])
@@ -2200,7 +2206,27 @@ def validate_exact_date(body: dict[str, Any], expected: date, source: str) -> No
         )
 
 
-OFFICIAL_NO_TRADE_CLOSE_MARKERS = frozenset({"", "--", "---"})
+OFFICIAL_NO_TRADE_MARKERS = frozenset({"", "--", "---"})
+
+
+def _parse_price_cell(
+    raw: Any,
+    *,
+    table: str,
+    field: str,
+    require_positive: bool = False,
+    allow_no_trade_marker: bool = False,
+) -> tuple[str, float | None, str | None]:
+    """Classify one daily quote cell as number, official no-trade marker, or unreadable."""
+    if allow_no_trade_marker and isinstance(raw, str) and raw.strip() in OFFICIAL_NO_TRADE_MARKERS:
+        return ("no_trade", None, None)
+    try:
+        val = _parse_official_number(raw, table=table, field=field, allow_negative=False)
+        if require_positive and not (val > 0):
+            raise DataAbort(f"表「{table}」欄「{field}」數值必須為正數：{raw!r}")
+        return ("number", val, None)
+    except DataAbort as exc:
+        return ("unreadable", None, str(exc))
 
 
 def _parse_price_rows(
@@ -2211,6 +2237,7 @@ def _parse_price_rows(
     close_idx: int,
     close_field: str,
     high_idx: int,
+    high_field: str,
     shares_idx: int,
     turnover_idx: int,
     shares_field: str,
@@ -2244,48 +2271,45 @@ def _parse_price_rows(
             }
             continue
         raw_close = row[close_idx] if close_idx < len(row) else _MISSING
-        if isinstance(raw_close, str) and raw_close.strip() in OFFICIAL_NO_TRADE_CLOSE_MARKERS:
+        close_kind, close, close_reason = _parse_price_cell(
+            raw_close, table=table, field=close_field,
+            require_positive=True, allow_no_trade_marker=True,
+        )
+        if close_kind == "no_trade":
             continue
         row_errors: list[dict[str, Any]] = []
-        close: float | None = None
-        try:
-            parsed_close = _parse_official_number(
-                raw_close, table=table, field=close_field, allow_negative=False
-            )
-            if not (parsed_close > 0):
-                raise DataAbort(f"表「{table}」欄「{close_field}」收盤價必須為正數：{raw_close!r}")
-            close = parsed_close
-        except DataAbort as exc:
+        if close_kind == "unreadable":
             entry = {
                 "file": source_file or table,
                 "date": day_iso,
                 "stock_id": stock_id,
                 "field": close_field,
                 "raw_value": "<missing>" if raw_close is _MISSING else raw_close,
-                "reason": str(exc),
+                "reason": close_reason or "",
             }
             row_errors.append(entry)
             if unreadable is not None:
                 unreadable.append(entry)
         parsed: dict[str, float | None] = {}
-        for out_key, col_idx, field_name in (
-            ("shares", shares_idx, shares_field),
-            ("turnover", turnover_idx, turnover_field),
+        for out_key, col_idx, field_name, req_pos, allow_marker in (
+            ("high", high_idx, high_field, True, True),
+            ("shares", shares_idx, shares_field, False, False),
+            ("turnover", turnover_idx, turnover_field, False, False),
         ):
             raw_cell = row[col_idx] if col_idx < len(row) else _MISSING
-            try:
-                parsed[out_key] = _parse_official_number(
-                    raw_cell, table=table, field=field_name, allow_negative=False
-                )
-            except DataAbort as exc:
-                parsed[out_key] = None
+            cell_kind, cell_val, cell_reason = _parse_price_cell(
+                raw_cell, table=table, field=field_name,
+                require_positive=req_pos, allow_no_trade_marker=allow_marker,
+            )
+            parsed[out_key] = cell_val
+            if cell_kind == "unreadable":
                 entry = {
                     "file": source_file or table,
                     "date": day_iso,
                     "stock_id": stock_id,
                     "field": field_name,
                     "raw_value": "<missing>" if raw_cell is _MISSING else raw_cell,
-                    "reason": str(exc),
+                    "reason": cell_reason or "",
                 }
                 row_errors.append(entry)
                 if unreadable is not None:
@@ -2293,7 +2317,7 @@ def _parse_price_rows(
         item: dict[str, Any] = {
             "name": str(row[1]).strip(),
             "close": close,
-            "high": number(row[high_idx]),
+            "high": parsed["high"],
             "shares": parsed["shares"],
             "turnover": parsed["turnover"],
             "exdiv_marker": ("X" in strip_html(row[exdiv_idx])) if exdiv_idx is not None else False,
@@ -2320,6 +2344,7 @@ def parse_twse_prices(
         close_idx=8,
         close_field="收盤價",
         high_idx=6,
+        high_field="最高價",
         shares_idx=2,
         turnover_idx=4,
         shares_field="成交股數",
@@ -2346,6 +2371,7 @@ def parse_tpex_prices(
         close_idx=2,
         close_field="收盤",
         high_idx=5,
+        high_field="最高",
         shares_idx=8,
         turnover_idx=9,
         shares_field="成交股數",
@@ -2525,24 +2551,30 @@ def fetch_price_day(
         "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes"
         f"?date={urllib.parse.quote(slash(day))}&response=json"
     )
-    def validate_market(body: dict[str, Any], label: str, parser: Callable[..., dict[str, Any]]) -> None:
+    def validate_market(body: dict[str, Any], label: str, cache_name: str, parser: Callable[..., dict[str, Any]]) -> None:
         validate_exact_date(body, day, label)
-        rows = parser(body)
+        check_unreadable: list[dict[str, Any]] = []
+        rows = parser(body, unreadable=check_unreadable, source_file=cache_name, day_iso=day.isoformat())
         if not any(r.get("price_verified", True) and r.get("close") is not None for r in rows.values()):
-            raise DataAbort(f"{date_label(day)} {label} 當日行情尚未完整；不得當休市或寫入 cache")
+            detail = _format_unreadable_summary(check_unreadable)
+            raise DataAbort(f"{date_label(day)} {label} 當日行情尚未完整；不得當休市或寫入 cache{detail}")
 
+    twse_cache = f"mi_{compact_day}.json"
+    tpex_cache = f"tpexq_{compact_day}.json"
     twse = fetcher.json(
-        "TWSE MI_INDEX", twse_url, f"mi_{compact_day}.json",
-        validator=(lambda body: validate_market(body, "TWSE MI_INDEX", parse_twse_prices)) if require_complete else None,
+        "TWSE MI_INDEX", twse_url, twse_cache,
+        validator=(lambda body: validate_market(body, "TWSE MI_INDEX", twse_cache, parse_twse_prices)) if require_complete else None,
         bypass_cache=require_complete,
     )
     tpex = fetcher.json(
-        "TPEx dailyQuotes", tpex_url, f"tpexq_{compact_day}.json",
-        validator=(lambda body: validate_market(body, "TPEx dailyQuotes", parse_tpex_prices)) if require_complete else None,
+        "TPEx dailyQuotes", tpex_url, tpex_cache,
+        validator=(lambda body: validate_market(body, "TPEx dailyQuotes", tpex_cache, parse_tpex_prices)) if require_complete else None,
         bypass_cache=require_complete,
     )
-    twse_rows = parse_twse_prices(twse, source_file=f"mi_{compact_day}.json", day_iso=day.isoformat())
-    tpex_rows = parse_tpex_prices(tpex, source_file=f"tpexq_{compact_day}.json", day_iso=day.isoformat())
+    twse_bad: list[dict[str, Any]] = []
+    tpex_bad: list[dict[str, Any]] = []
+    twse_rows = parse_twse_prices(twse, unreadable=twse_bad, source_file=twse_cache, day_iso=day.isoformat())
+    tpex_rows = parse_tpex_prices(tpex, unreadable=tpex_bad, source_file=tpex_cache, day_iso=day.isoformat())
     for body, label in ((twse, "TWSE MI_INDEX"), (tpex, "TPEx dailyQuotes")):
         actual = response_date(body)
         if actual is not None and actual != compact_day:
@@ -2555,6 +2587,13 @@ def fetch_price_day(
         raise DataAbort(f"{date_label(day)} 只有單一市場行情，拒絕不完整雙市場掃描")
     validate_exact_date(twse, day, "TWSE MI_INDEX")
     validate_exact_date(tpex, day, "TPEx dailyQuotes")
+    twse_has_valid = any(r.get("price_verified", True) and r.get("close") is not None for r in twse_rows.values())
+    tpex_has_valid = any(r.get("price_verified", True) and r.get("close") is not None for r in tpex_rows.values())
+    if not twse_has_valid or not tpex_has_valid:
+        bad_markets = (["TWSE MI_INDEX"] if not twse_has_valid else []) + (["TPEx dailyQuotes"] if not tpex_has_valid else [])
+        bad_cells = (twse_bad if not twse_has_valid else []) + (tpex_bad if not tpex_has_valid else [])
+        detail = _format_unreadable_summary(bad_cells)
+        raise DataAbort(f"{date_label(day)} {'、'.join(bad_markets)} 行情整張無任何有效列；拒絕繼續掃描{detail}")
     return {"上市": twse_rows, "上櫃": tpex_rows}
 
 
@@ -3491,6 +3530,10 @@ def _tpex_exdailyq_url(action_start: date, week_end: date) -> str:
     return f"https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?{params}"
 
 
+def _per_thousand_shares_to_ratio(per_thousand_shares: float) -> float:
+    return per_thousand_shares / 1000.0
+
+
 def _strict_official_non_negative(value: Any, label: str) -> float:
     return _parse_official_number(value, table="TPEx exDailyQ", field=label, allow_negative=False, label=label)
 
@@ -3574,31 +3617,28 @@ def parse_tpex_exdailyq_actions(
                 except DataAbort as num_exc:
                     row_field_errors.append((name, row[at[name]], str(num_exc)))
                     raise
-            if isolate_bad_rows and common:
-                parsed_nums: dict[str, float] = {}
-                for name in ("現金股利", "每仟股無償配股", "現金增資股數", "現金增資認購價", "原股東認購股數", "按持股比例仟股認購"):
-                    try:
-                        parsed_nums[name] = _read_num(name)
-                    except DataAbort:
-                        pass
-                if row_field_errors:
-                    for fname, raw_val, reason in row_field_errors:
-                        unreadable.append({
-                            "file": source_file or label, "date": event_day.isoformat(),
-                            "stock_id": code, "field": fname, "raw_value": raw_val, "reason": reason,
-                        })
-                    bad_stocks.add(code)
-                    bad_row_count += 1
-                    continue
-                cash = parsed_nums["現金股利"]
-                stock_ratio = parsed_nums["每仟股無償配股"] / 1000.0
-                sub_shares = parsed_nums["現金增資股數"]
-                sub_price = parsed_nums["現金增資認購價"]
-                orig_shares = parsed_nums["原股東認購股數"]
-                per_k_sub = parsed_nums["按持股比例仟股認購"]
-            else:
-                cash, stock_ratio = _read_num("現金股利"), _read_num("每仟股無償配股") / 1000.0
-                sub_shares, sub_price, orig_shares, per_k_sub = _read_num("現金增資股數"), _read_num("現金增資認購價"), _read_num("原股東認購股數"), _read_num("按持股比例仟股認購")
+            parsed_nums: dict[str, float] = {}
+            for name in ("現金股利", "每仟股無償配股", "現金增資股數", "現金增資認購價", "原股東認購股數", "按持股比例仟股認購"):
+                try:
+                    parsed_nums[name] = _read_num(name)
+                except DataAbort:
+                    if not (isolate_bad_rows and common):
+                        raise
+            if row_field_errors:
+                for fname, raw_val, reason in row_field_errors:
+                    unreadable.append({
+                        "file": source_file or label, "date": event_day.isoformat(),
+                        "stock_id": code, "field": fname, "raw_value": raw_val, "reason": reason,
+                    })
+                bad_stocks.add(code)
+                bad_row_count += 1
+                continue
+            cash = parsed_nums["現金股利"]
+            stock_ratio = _per_thousand_shares_to_ratio(parsed_nums["每仟股無償配股"])
+            sub_shares = parsed_nums["現金增資股數"]
+            sub_price = parsed_nums["現金增資認購價"]
+            orig_shares = parsed_nums["原股東認購股數"]
+            per_k_sub = parsed_nums["按持股比例仟股認購"]
             if sub_shares > 0 and orig_shares <= 0:
                 if isolate_bad_rows and common:
                     unreadable.append({
@@ -3610,7 +3650,7 @@ def parse_tpex_exdailyq_actions(
                     bad_row_count += 1
                     continue
                 raise DataAbort(f"{label} {code}:{event_day} 有現金增資股數但原股東認購股數為 0")
-            sub_ratio = (per_k_sub / 1000.0) * sub_shares / orig_shares if sub_shares > 0 else 0.0
+            sub_ratio = _per_thousand_shares_to_ratio(per_k_sub) * sub_shares / orig_shares if sub_shares > 0 else 0.0
             try:
                 cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
                     {
@@ -3814,20 +3854,21 @@ def fetch_corporate_actions(
                 continue
             detail_map = dict(zip(detail_fields, detail_row))
             detail_specs = (
-                ("(每股配發現金股利)除息", 1.0),
-                ("A. 按普通股股東持股比例每千股無償配股", 1000.0),
-                ("按股東持股比例每千股認購", 1000.0),
-                ("每股認購金額", 1.0),
+                ("(每股配發現金股利)除息", False),
+                ("A. 按普通股股東持股比例每千股無償配股", True),
+                ("按股東持股比例每千股認購", True),
+                ("每股認購金額", False),
             )
             parsed_detail: list[float] = []
             detail_ok = True
-            for fname, scale in detail_specs:
+            for fname, is_per_k in detail_specs:
                 raw_val = detail_map.get(fname, _MISSING)
                 try:
-                    parsed_detail.append(_parse_official_number(
+                    num_val = _parse_official_number(
                         raw_val, table="TWSE TWT49UDetail", field=fname,
                         allow_negative=False, allow_unit_suffix=True,
-                    ) / scale)
+                    )
+                    parsed_detail.append(_per_thousand_shares_to_ratio(num_val) if is_per_k else num_val)
                 except DataAbort as exc:
                     detail_ok = False
                     _record_bad_cell(
@@ -5469,7 +5510,9 @@ def evaluate_evidence_quadrants_3_4(
         recent2_foreign_lots=metrics["recent2_foreign_lots"],
         recent2_trust_lots=metrics["recent2_trust_lots"],
         issued_shares=float(metrics["issued_common_shares"]),
-        raw_return_pct=float(metrics["raw_return_pct"]),
+        raw_return_pct=(
+            None if metrics["raw_return_pct"] is None else float(metrics["raw_return_pct"])
+        ),
         excess_pct_points=(
             None if metrics["excess_pct_points"] is None else float(metrics["excess_pct_points"])
         ),
@@ -7180,11 +7223,23 @@ def main() -> int:
     # 被排除的非普通股要留紀錄：靜默剔除等於「我們宣稱掃了全市場」但沒說掃了什麼
     excluded_non_ordinary: list[dict[str, Any]] = []
     for market in ("上市", "上櫃"):
-        stock_ids = sorted(end_prices[market])
+        unreadable_price_stock_ids = {
+            sid
+            for day in price_history
+            for sid, prow in price_history[day][market].items()
+            if prow.get("price_verified") is False
+        }
+        stock_ids = sorted(set(end_prices[market]) | unreadable_price_stock_ids)
         for stock_id in stock_ids:
-            end_row = end_prices[market][stock_id]
+            end_row = end_prices[market].get(stock_id)
             start_row = start_prices[market].get(stock_id)
-            if not start_row or start_row.get("close") is None or end_row.get("close") is None:
+            has_unreadable_price = stock_id in unreadable_price_stock_ids
+            if not has_unreadable_price and (
+                not start_row
+                or start_row.get("close") is None
+                or not end_row
+                or end_row.get("close") is None
+            ):
                 continue
             company = companies[market].get(stock_id, {})
             # 母體只收普通股。四碼字形擋不掉 TDR（91xx 也是四碼），要看官方產業別。
@@ -7292,11 +7347,23 @@ def main() -> int:
                     tpex_events.get(stock_id, []), args.price_start, market_as_of_date
                 ))
 
-            start_close = float(start_row["close"])
-            end_close = float(end_row["close"])
-            raw_return = (end_close / start_close - 1) * 100
+            start_close: float | None = (
+                float(start_row["close"])
+                if start_row and start_row.get("close") is not None
+                else None
+            )
+            end_close: float | None = (
+                float(end_row["close"])
+                if end_row and end_row.get("close") is not None
+                else None
+            )
+            raw_return: float | None = (
+                (end_close / start_close - 1) * 100
+                if start_close is not None and end_close is not None
+                else None
+            )
             benchmark_return = float(benchmarks[market]["return_pct"])
-            if stock_action_data_ok:
+            if stock_action_data_ok and start_close is not None and end_close is not None:
                 adjusted_return: float | None = adjusted_total_return_pct(
                     start_close, end_close, corporate_actions
                 )
@@ -7307,10 +7374,12 @@ def main() -> int:
             regime = market_summary[market]["regime"]
 
             liquidity_pass = avg_daily_turnover is not None and avg_daily_turnover >= 50_000_000
-            price_floor_pass = end_close >= 5
-            if not stock_action_data_ok or alpha is None or adjusted_return is None:
+            price_floor_pass = end_close is not None and end_close >= 5
+            if not stock_action_data_ok or alpha is None or adjusted_return is None or raw_return is None:
                 price_gate_pass = False
-                price_gate_detail = "corporate_action_unreadable"
+                price_gate_detail = (
+                    "price_unreadable" if raw_return is None else "corporate_action_unreadable"
+                )
             elif regime == "修正週":
                 threshold = -6.0 if market == "上櫃" else -2.0
                 price_gate_pass = alpha > threshold
@@ -7366,6 +7435,9 @@ def main() -> int:
             if quadrant_12["price_stage"] == "q1":
                 price_state = "latent"
                 display_bucket = "latent"
+            elif raw_return is None:
+                price_state = "unknown"
+                display_bucket = "expressed"
             else:
                 price_state = "building" if raw_return <= 8 else "expressed"
                 display_bucket = "expressed"
@@ -7423,7 +7495,7 @@ def main() -> int:
                 # 來源蓋不滿回看窗：有查到事件就照還原但標 unknown（可能還有沒查到的），
                 # 完全沒查到更不能宣稱已驗。
                 ma20_adjust_verified = None
-            if stock_action_data_ok and closes and len(closes) == 20:
+            if stock_action_data_ok and price_window_verified and closes and len(closes) == 20:
                 adjusted_closes = []
                 # 台股除權息參考價（三類公司行動同一條公式）：
                 #   (前一日收盤 − 現金股利 + 認購率 × 認購價) ÷ (1 + 配股率 + 認購率)
@@ -7456,20 +7528,28 @@ def main() -> int:
                 # 卻仍輸出 ma20_adjust_verified=true，被 check-ma20-coverage 抓到
                 # 「月線高估 0.00 元」（因為根本沒有月線）。verified 必須綁到指標真的算出來。
                 ma20_adjust_verified = None
-            week_high = max(
-                (val for _, row in week_price_rows if (val := (row.get("high") or row.get("close"))) is not None),
-                default=end_close,
+            week_high: float | None = (
+                max(
+                    (val for _, row in week_price_rows if (val := (row.get("high") if row.get("high") is not None else row.get("close"))) is not None),
+                    default=end_close,
+                )
+                if price_window_verified
+                else None
             )
 
             stock_data_incomplete = (
                 not stock_flow_verified
                 or not stock_action_data_ok
                 or not volume_verified
+                or not price_window_verified
+                or start_close is None
+                or end_close is None
             )
             previous_streak = int((previous or {}).get("trigger_streak_weeks", 0))
             attempted_streak = previous_streak + 1 if previous else 1
             no_new_week_high = bool(
                 previous
+                and week_high is not None
                 and previous.get("week_high") is not None
                 and week_high <= float(previous["week_high"])
             )
@@ -7500,7 +7580,7 @@ def main() -> int:
                         "rule": "exit_3_week4_no_new_high",
                         "label": "第4週仍未創高",
                     })
-                if ma20 is not None and end_close < ma20:
+                if ma20 is not None and end_close is not None and end_close < ma20:
                     if ma20_adjust_verified is False or ma20_adjust_verified is None:
                         # 月線的除權息還原沒驗過就不准硬退：未還原的月線偏高，
                         # 「破月線」可能是假的（EP40 實測 21 檔上櫃是這種假跌破，
@@ -7594,7 +7674,7 @@ def main() -> int:
 
             row = {
                 "stock_id": stock_id,
-                "name": company.get("name") or end_row.get("name") or stock_id,
+                "name": company.get("name") or (end_row.get("name") if end_row else None) or stock_id,
                 "market": market,
                 "industry_code": industry_code,
                 "industry": industry,
@@ -7616,7 +7696,7 @@ def main() -> int:
                     "ma20_dividends_in_window": ma20_dividends,
                     "ma20_adjust_verified": ma20_adjust_verified,
                     "ma20_dates": [date_label(day) for day, _ in closes],
-                    "below_ma20": bool(ma20 is not None and end_close < ma20),
+                    "below_ma20": bool(ma20 is not None and end_close is not None and end_close < ma20),
                     "raw_return_pct": rounded(raw_return, 6),
                     "adjusted_return_pct": rounded(adjusted_return, 6),
                     "corporate_actions": corporate_actions,

@@ -116,13 +116,6 @@ const mergeCoverage = (windows) => {
   }
   return merged
 }
-const number = (value) => {
-  if (typeof value === 'boolean' || value == null) return null
-  const text = String(value).replace(/<[^>]*>/gu, '').replaceAll(',', '').trim()
-  if (['', '--', '---', '-', '尚未公告'].includes(text)) return null
-  const parsed = Number(text)
-  return Number.isFinite(parsed) ? parsed : null
-}
 const readJson = (file, label) => {
   if (!file || !fs.existsSync(file)) throw new Error(`${label}檔不存在：${file ?? '(missing path)'}`)
   try {
@@ -227,24 +220,23 @@ function loadTwseCalendar(calendar) {
     }
     if (!date || date < winStart || date > winEnd) throw new Error(`TWSE TWT49U data[${rowIndex}] 日期不合法或超窗`)
     if (!/^\d{4}$/u.test(stockId)) continue
-    const before = number(row[indexes['除權息前收盤價']])
-    const reference = number(row[indexes['除權息參考價']])
-    if (!(before > 0) || !(reference > 0)) {
-      if (isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
-      throw new Error(`TWSE ${stockId} ${weekdayDate(date)} before/reference 缺值或非正數`)
-    }
     let cash
     try {
+      const before = parseOfficialNumber(row[indexes['除權息前收盤價']], { table: 'TWSE TWT49U', field: '除權息前收盤價' })
+      const reference = parseOfficialNumber(row[indexes['除權息參考價']], { table: 'TWSE TWT49U', field: '除權息參考價' })
+      if (!(before > 0) || !(reference > 0)) {
+        throw new StrictNumberParseError(`TWSE ${stockId} ${weekdayDate(date)} before/reference 缺值或非正數`)
+      }
       cash = parseOfficialNumber(row[indexes['權值+息值']], { table: 'TWSE TWT49U', field: '權值+息值' })
+      addCalendarEvent(calendar, stockId, {
+        date,
+        cash,
+        ratio: reference / before,
+      })
     } catch (error) {
       if (error instanceof StrictNumberParseError && isDeclaredActionIncomplete(stockId)) { skippedIncompleteStocks.add(stockId); continue }
       throw error
     }
-    addCalendarEvent(calendar, stockId, {
-      date,
-      cash,
-      ratio: reference / before,
-    })
   }
   return { cachePath, rowCount: body.data.length, status: 'OK' }
 }

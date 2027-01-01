@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 from contextlib import ExitStack
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import hashlib
 import importlib.util
 import io
@@ -68,6 +69,13 @@ def _write_ledger(tmp: Path, events: dict | None = None) -> Path:
         "events": events or {},
     }, ensure_ascii=False), encoding="utf-8")
     return path
+
+
+class _FakeDateTime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        fixed = datetime(2026, 11, 6, 18, 0, 0, tzinfo=ZoneInfo("Asia/Taipei"))
+        return fixed.astimezone(tz) if tz is not None else fixed.replace(tzinfo=None)
 
 
 class _FakeFetcher:
@@ -389,6 +397,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": RuntimeError("network down"),
             })
             with ExitStack() as stack:
+                stack.enter_context(patch.object(SCAN, "datetime", _FakeDateTime))
                 stack.enter_context(patch.object(SCAN, "__file__", str(tools / "scan_biaotai.py")))
                 stack.enter_context(patch.object(SCAN, "parse_args", return_value=args))
                 stack.enter_context(patch.object(SCAN, "OfficialFetcher", return_value=fake_fetcher))
@@ -399,6 +408,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 stack.enter_context(patch.object(SCAN.time, "sleep"))
                 self.assertEqual(SCAN.main(), 0)
             payload = json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["metadata"]["generated_at_asia_taipei"], "2026-11-06T18:00:00+08:00")
             cov = payload["metadata"]["corporate_action_coverage"]
             self.assertIs(cov["tpex_covers_window"], False)
             self.assertEqual(cov["tpex_source"], "TPEx tpex_exright_prepost+ledger_unverified")
@@ -475,6 +485,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                     f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": RuntimeError("network down"),
                 })
                 with ExitStack() as stack:
+                    stack.enter_context(patch.object(SCAN, "datetime", _FakeDateTime))
                     stack.enter_context(patch.object(SCAN, "__file__", str(tools / "scan_biaotai.py")))
                     stack.enter_context(patch.object(SCAN, "parse_args", return_value=args))
                     stack.enter_context(patch.object(SCAN, "OfficialFetcher", return_value=fake_fetcher))
@@ -484,7 +495,9 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                     stack.enter_context(patch.object(SCAN, "fetch_company_maps", return_value={"上市": {}, "上櫃": {"9998": {"name": "假股乙", "industry_code": "24", "issued_common_shares": 1e9}}}))
                     stack.enter_context(patch.object(SCAN.time, "sleep"))
                     self.assertEqual(SCAN.main(), 0)
-                return json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+                doc = json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+                self.assertEqual(doc["metadata"]["generated_at_asia_taipei"], "2026-11-06T18:00:00+08:00")
+                return doc
 
         single_row = {"SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": "1151106", "CashDividend": "2.5", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}
         dup_row = {**single_row, "CashDividend": "2.50"}
@@ -517,6 +530,15 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
         ])
         py_url = SCAN._tpex_exdailyq_url(self.ACTION_START, self.WEEK_END)
         py_events, py_skipped = SCAN.parse_tpex_exdailyq_actions(body, self.ACTION_START, self.WEEK_END)
+        formal_errs: list[dict] = []
+        formal_bad: set[str] = set()
+        py_formal_events, py_formal_skipped = SCAN.parse_tpex_exdailyq_actions(
+            body, self.ACTION_START, self.WEEK_END,
+            unreadable=formal_errs, bad_stocks=formal_bad, source_file="tpex_exdailyq.json",
+        )
+        self.assertEqual(formal_errs, [])
+        self.assertEqual(formal_bad, set())
+        self.assertEqual([item["stock_id"] for item in py_formal_skipped], ["00999B"])
         collector_url = (Path(__file__).resolve().parents[1] / "tools" / "collect-reveal-scan.mjs").as_uri()
         js_script = (
             f"import fs from 'node:fs';"
@@ -542,14 +564,21 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             for code, evs in py_events.items()
             for ev in evs
         }
+        py_formal_flat = {
+            (code, ev["date"][:10]): ev
+            for code, evs in py_formal_events.items()
+            for ev in evs
+        }
         js_flat = {
             (ev["code"], ev["date"][:10]): ev
             for ev in js["actions"]
         }
         self.assertEqual(sorted(py_flat), sorted(js_flat))
+        self.assertEqual(sorted(py_formal_flat), sorted(js_flat))
         for key in py_flat:
             for field in ("cash_dividend", "stock_dividend_ratio", "subscription_ratio", "subscription_price"):
                 self.assertAlmostEqual(py_flat[key][field], js_flat[key][field], places=12, msg=f"{key}.{field}")
+                self.assertAlmostEqual(py_formal_flat[key][field], js_flat[key][field], places=12, msg=f"formal.{key}.{field}")
         self.assertEqual([item["stock_id"] for item in py_skipped], [item["stock_id"] for item in js["skipped"]])
         self.assertEqual([item["stock_id"] for item in py_skipped], ["00999B"])
 
@@ -663,6 +692,32 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             self.assertIn("前 5 格", msg)
             self.assertNotIn("SIXTH_OMITTED_MARKER", msg)
 
+    def test_fetch_price_day_historical_aborts_when_all_rows_unreadable(self) -> None:
+        twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
+        tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
+        day = date(2026, 8, 19)
+        fetcher = _FakeFetcher({
+            "mi_20260819.json": {
+                "stat": "OK", "date": "20260819",
+                "tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [
+                    ["9999", "假股甲", "5000000", "100", "500000000", "100", "101", "99", "註3", "+", "1"],
+                    ["9997", "假股丙", "5000000", "100", "500000000", "100", "101", "99", "註3", "+", "1"],
+                ]}],
+            },
+            "tpexq_20260819.json": {
+                "stat": "ok", "date": "20260819",
+                "tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [
+                    ["9998", "假股乙", "100", "0", "100", "101", "99", "100", "5000000", "500000000"],
+                ]}],
+            },
+        })
+        with self.assertRaises(SCAN.DataAbort) as ctx:
+            SCAN.fetch_price_day(fetcher, day, require_complete=False)
+        msg = str(ctx.exception)
+        self.assertIn("TWSE MI_INDEX", msg)
+        self.assertIn("註3", msg)
+        self.assertIn("共 2 格", msg)
+
     def test_parse_price_rows_close_markers_vs_unreadable(self) -> None:
         twse_fields = ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
         tpex_fields = ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "均價", "成交股數", "成交金額(元)"]
@@ -675,6 +730,17 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             r_tpex = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [["9998", "假股乙", marker, "0", "--", "--", "--", "--", "0", "0"]]}]}, unreadable=u_tpex, source_file="tpexq.json", day_iso="2026-08-19")
             self.assertEqual(r_tpex, {})
             self.assertEqual(u_tpex, [])
+            # 最高價是官方沒成交記號：照舊留該列、high=None、price_verified=True、不記壞格
+            uh_twse: list[dict] = []
+            rh_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "5000000", "100", "500000000", "100", marker, "99", "100", "+", "1"]]}]}, unreadable=uh_twse, source_file="mi.json", day_iso="2026-08-19")
+            self.assertIsNone(rh_twse["9999"]["high"])
+            self.assertIs(rh_twse["9999"]["price_verified"], True)
+            self.assertEqual(uh_twse, [])
+            uh_tpex: list[dict] = []
+            rh_tpex = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [["9998", "假股乙", "100", "0", "100", marker, "99", "100", "5000000", "500000000"]]}]}, unreadable=uh_tpex, source_file="tpexq.json", day_iso="2026-08-19")
+            self.assertIsNone(rh_tpex["9998"]["high"])
+            self.assertIs(rh_tpex["9998"]["price_verified"], True)
+            self.assertEqual(uh_tpex, [])
         for bad in ("註3", "尚未公告", "１００", "0", "-1", None):
             with self.subTest(bad=bad):
                 u_twse = []
@@ -694,6 +760,63 @@ class StrictOfficialNumbersTests(unittest.TestCase):
                 self.assertEqual(len(u_tpex), 1)
                 self.assertEqual(u_tpex[0]["field"], "收盤")
                 self.assertEqual(u_tpex[0]["raw_value"], bad)
+
+                # 最高價讀不懂：不可退回收盤價、price_verified=False、記壞格
+                uh_twse = []
+                rh_twse = SCAN.parse_twse_prices({"tables": [{"title": "每日收盤行情", "fields": twse_fields, "data": [["9999", "假股甲", "5000000", "100", "500000000", "100", bad, "99", "100", "+", "1"]]}]}, unreadable=uh_twse, source_file="mi.json", day_iso="2026-08-19")
+                self.assertIn("9999", rh_twse)
+                self.assertIsNone(rh_twse["9999"]["high"])
+                self.assertIs(rh_twse["9999"]["price_verified"], False)
+                self.assertEqual(len(uh_twse), 1)
+                self.assertEqual(uh_twse[0]["field"], "最高價")
+                self.assertEqual(uh_twse[0]["raw_value"], bad)
+
+                uh_tpex = []
+                rh_tpex = SCAN.parse_tpex_prices({"tables": [{"title": "上櫃股票行情", "fields": tpex_fields, "data": [["9998", "假股乙", "100", "0", "100", bad, "99", "100", "5000000", "500000000"]]}]}, unreadable=uh_tpex, source_file="tpexq.json", day_iso="2026-08-19")
+                self.assertIn("9998", rh_tpex)
+                self.assertIsNone(rh_tpex["9998"]["high"])
+                self.assertIs(rh_tpex["9998"]["price_verified"], False)
+                self.assertEqual(len(uh_tpex), 1)
+                self.assertEqual(uh_tpex[0]["field"], "最高")
+                self.assertEqual(uh_tpex[0]["raw_value"], bad)
+
+    def test_high_unreadable_vs_no_trade_marker_in_main(self) -> None:
+        clean_flows = lambda day, unreadable: {
+            "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+            "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+        }
+        prev_week = {
+            "episode": 69, "week_start": "2026-10-26", "week_end": "2026-10-30",
+            "signals": [{
+                "stock_id": "9999", "trigger": True, "exited": False,
+                "trigger_streak_weeks": 3, "total_buy_lots": 1000.0,
+                "price_state": "latent", "week_high": 105.0, "end_close": 100.0,
+            }],
+        }
+        # 官方沒成交記號：high=None、price_verified=True，week_high 照舊退回 close=100.0
+        def no_trade_high(prices, days):
+            prices[date(2026, 11, 4)]["上市"]["9999"]["high"] = None
+        rc, _, payload_ok = self._run_synthetic_main(ledger_events={}, flow_day_map=clean_flows, price_override=no_trade_high, history_weeks=[prev_week], app_raw=False)
+        self.assertEqual(rc, 0)
+        by_id_ok = {row["stock_id"]: row for row in payload_ok["evidence"]}
+        self.assertEqual(by_id_ok["9999"]["price"]["week_high"], 100.0)
+        self.assertNotEqual(by_id_ok["9999"]["status"]["label"], "資料不全")
+
+        # 最高價讀不懂：week_high=None、資料不全，第 4 週也不得誤判未創高退場
+        def bad_high(prices, days):
+            prices[date(2026, 11, 4)]["上市"]["9999"] = {
+                "name": "假股甲", "close": 100.0, "high": None, "shares": 1e7, "turnover": 1e9,
+                "price_verified": False,
+                "unreadable_cells": [{"file": "mi_20261104.json", "date": "2026-11-04", "stock_id": "9999", "field": "最高價", "raw_value": "註3", "reason": "bad"}],
+            }
+        rc, out, payload_bad = self._run_synthetic_main(ledger_events={}, flow_day_map=clean_flows, price_override=bad_high, history_weeks=[prev_week], app_raw=False)
+        self.assertEqual(rc, 0)
+        self.assertIn("讀不懂的格子：1", out)
+        by_id_bad = {row["stock_id"]: row for row in payload_bad["evidence"]}
+        self.assertIsNone(by_id_bad["9999"]["price"]["week_high"])
+        self.assertEqual(by_id_bad["9999"]["status"]["label"], "資料不全")
+        self.assertEqual(by_id_bad["9999"]["status"]["exit_reasons"], [])
+        self.assertEqual(payload_bad["exits"], [])
 
     def test_corporate_action_every_column_rejects_bad_values_and_keeps_valid_units(self) -> None:
         detail_fields = [
@@ -895,6 +1018,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             def fake_fetch_flow_day(fetcher, day, *, unreadable=None):
                 return flow_day_map(day, unreadable)
             with ExitStack() as stack:
+                stack.enter_context(patch.object(SCAN, "datetime", _FakeDateTime))
                 stack.enter_context(patch.object(SCAN, "__file__", str(tools / "scan_biaotai.py")))
                 stack.enter_context(patch.object(SCAN, "parse_args", return_value=args))
                 stack.enter_context(patch.object(SCAN, "OfficialFetcher", return_value=fake_fetcher))
@@ -915,7 +1039,9 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             md_path = root / "ep70/biaotai-scan.md"
             self._last_markdown = md_path.read_text(encoding="utf-8") if md_path.exists() else ""
             out_file = root / ("ep70/biaotai-raw-scan.json" if app_raw else "ep70/biaotai-scan.json")
-            return rc, buf.getvalue(), json.loads(out_file.read_text(encoding="utf-8"))
+            doc = json.loads(out_file.read_text(encoding="utf-8"))
+            self.assertEqual(doc["metadata"]["generated_at_asia_taipei"], "2026-11-06T18:00:00+08:00" if app_raw else "2026-11-06T18:00:00+08:00")
+            return rc, buf.getvalue(), doc
 
     def test_main_prints_zero_unreadable_and_handles_four_zero_sub_price_ledger_rows_without_abort(self) -> None:
         clean_flows = lambda day, unreadable: {

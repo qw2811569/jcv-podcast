@@ -479,7 +479,7 @@
     },
     {
       "path": "podcast/tools/check-ma20-coverage.mjs",
-      "sha256": "ebf10844048cd80a90bdd9a7e20f0812bee12f92cc3eba2ba5170275d98e69a0"
+      "sha256": "e0073b2b23660827aa1e0dadca88ef1e8caff34990786e5a4ee2b060e510daed"
     },
     {
       "path": "podcast/tools/check-market-pack.mjs",
@@ -1899,7 +1899,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "bdfdee631833728bd84fc1fd1076044269bca89d5591059a42f02055cd6239e5"
+      "sha256": "eaeccbec2db33194764c2ede85dff980cc672acccf042d3208ef1d235d28c42e"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
