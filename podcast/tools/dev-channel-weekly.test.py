@@ -926,7 +926,9 @@ class OldBatchResolution(unittest.TestCase):
         self.root=root=Path(temp.name)/'state';self.batch=root/'batches'/self.cutover.BATCH
         self.originals={};files=[]
         for name in self.DATA:
-            for rel,raw in ((name,('{"fixture":"'+name+'"}').encode()),(name+'.meta.json',('{"source":"'+name+'"}').encode())):
+            data_raw=('{"fixture":"'+name+'"}').encode()
+            meta_raw=json.dumps({'source':name,'sha256':self.mirror.digest(data_raw),'bytes':len(data_raw),'error':None}).encode()
+            for rel,raw in ((name,data_raw),(name+'.meta.json',meta_raw)):
                 path=root/'data-cache'/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
                 self.originals[rel]=raw
                 files.append({'relative_path':rel,'local_path':str(path.resolve()),'bytes':len(raw),'sha256':self.mirror.digest(raw),
@@ -1327,6 +1329,23 @@ class WeeklyRecoveryTests(unittest.TestCase):
                     self._run_with_real_write_kill(
                         lambda: w.collect(cut_root, '2026-11-04', self.deterministic_transport(days), now=clock),
                         kill_at=kill_at)
+                mid = w.mirror.pending_uploads(cut_root)
+                mid_gaps = {g['relative_path'] for g in mid.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL'}
+                cut_cache = cut_root / 'data-cache'
+                if cut_cache.exists():
+                    for f in sorted(cut_cache.rglob('*')):
+                        if not f.is_file() or f.name.endswith('.tmp'):
+                            continue
+                        rel = str(f.relative_to(cut_cache))
+                        if not w.mirror.requires_sidecar(rel):
+                            continue
+                        raw = f.read_bytes()
+                        if w.mirror.has_matching_sidecar(f, raw, w.mirror.digest(raw)):
+                            self.assertIn(rel, mid['pending'])
+                            self.assertNotIn(rel, mid_gaps)
+                        else:
+                            self.assertNotIn(rel, mid['pending'])
+                            self.assertIn(rel, mid_gaps)
                 resumed = w.collect(cut_root, '2026-11-04', self.deterministic_transport(days), now=clock)
                 self.assertIsNone(resumed['error'])
                 self.assertEqual(resumed['status'], baseline_result['status'])
@@ -1371,6 +1390,23 @@ class WeeklyRecoveryTests(unittest.TestCase):
                     self._run_with_real_write_kill(
                         lambda: w.collect(cut_root, tue, self.deterministic_transport(data), now=tue_clock),
                         kill_at=kill_at)
+                mid = w.mirror.pending_uploads(cut_root)
+                mid_gaps = {g['relative_path'] for g in mid.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL'}
+                cut_cache = cut_root / 'data-cache'
+                if cut_cache.exists():
+                    for f in sorted(cut_cache.rglob('*')):
+                        if not f.is_file() or f.name.endswith('.tmp'):
+                            continue
+                        rel = str(f.relative_to(cut_cache))
+                        if not w.mirror.requires_sidecar(rel):
+                            continue
+                        raw = f.read_bytes()
+                        if w.mirror.has_matching_sidecar(f, raw, w.mirror.digest(raw)):
+                            self.assertIn(rel, mid['pending'])
+                            self.assertNotIn(rel, mid_gaps)
+                        else:
+                            self.assertNotIn(rel, mid['pending'])
+                            self.assertIn(rel, mid_gaps)
                 resumed = w.collect(cut_root, tue, self.deterministic_transport(data), now=tue_clock)
                 self.assertIsNone(resumed['error'])
                 self.assertEqual(resumed['status'], 'WEEK_TO_DATE')
@@ -1712,7 +1748,19 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 raw_path = root / 'data-cache/twse/T86-20261102.json'
                 raw_path.parent.mkdir(parents=True, exist_ok=True)
                 raw_path.write_bytes(orphan_bytes)
-                w.mirror.pending_uploads(root)
+                orphan_state = w.mirror.pending_uploads(root)
+                self.assertNotIn('twse/T86-20261102.json', orphan_state['pending'])
+                self.assertTrue(any(
+                    g.get('error') == 'UNATTRIBUTED_ORIGINAL' and g.get('relative_path') == 'twse/T86-20261102.json'
+                    for g in orphan_state.get('gaps', [])
+                ))
+                # Seed legacy pre-JP-135 stale pending row to keep verifying JP-133 eviction cleanup.
+                orphan_state['pending']['twse/T86-20261102.json'] = {
+                    'relative_path': 'twse/T86-20261102.json', 'local_path': str(raw_path.resolve()),
+                    'bytes': len(orphan_bytes), 'sha256': orphan_sha,
+                    'mime': 'application/json', 'valid_original': True,
+                }
+                w.mirror.save(root / 'state/uploads.json', orphan_state)
                 self.assertIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
 
                 env_file = self.base / f'pending-orphan-{disable_alert}.env'
@@ -1800,7 +1848,19 @@ class WeeklyRecoveryTests(unittest.TestCase):
         raw_path = root / 'data-cache/twse/T86-20261102.json'
         raw_path.parent.mkdir(parents=True, exist_ok=True)
         raw_path.write_bytes(orphan_bytes)
-        w.mirror.pending_uploads(root)
+        orphan_state = w.mirror.pending_uploads(root)
+        self.assertNotIn('twse/T86-20261102.json', orphan_state['pending'])
+        self.assertTrue(any(
+            g.get('error') == 'UNATTRIBUTED_ORIGINAL' and g.get('relative_path') == 'twse/T86-20261102.json'
+            for g in orphan_state.get('gaps', [])
+        ))
+        # Seed legacy pre-JP-135 stale pending row to keep verifying JP-133 kill-after-pop recovery.
+        orphan_state['pending']['twse/T86-20261102.json'] = {
+            'relative_path': 'twse/T86-20261102.json', 'local_path': str(raw_path.resolve()),
+            'bytes': len(orphan_bytes), 'sha256': orphan_sha,
+            'mime': 'application/json', 'valid_original': True,
+        }
+        w.mirror.save(root / 'state/uploads.json', orphan_state)
         self.assertIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
 
         real_replace = os.replace
@@ -1841,6 +1901,68 @@ class WeeklyRecoveryTests(unittest.TestCase):
         self.assertEqual(list((root / 'data-cache').rglob('*.orphan-*')), [])
         self.assertTrue((root / 'data-cache/weekly/2026-11-02/through-2026-11-06.json').is_file())
         self.assertTrue((root / 'data-cache/weekly/2026-11-02/through-2026-11-06.md').is_file())
+
+
+    def test_weekly_collect_reports_unattributed_original_in_gaps_without_extra_alert(self):
+        day = '2026-11-02'
+        official = self.fake_pair(day)
+        orphan_rel = 'twse/MI_MARGN-20261102.json'
+        for disable_alert in (False, True):
+            with self.subTest(disable_alert=disable_alert):
+                root = self.base / f'weekly-unattributed-{disable_alert}'
+                orphan_path = root / 'data-cache' / orphan_rel
+                orphan_path.parent.mkdir(parents=True, exist_ok=True)
+                orphan_path.write_bytes(b'{"stat":"OK","partial":true')
+                env_file = self.base / f'weekly-unattributed-{disable_alert}.env'
+                env_file.write_text('TELEGRAM_BOT_TOKEN=999999:FAKE-TOKEN\nTELEGRAM_CHAT_ID=-100999\n', encoding='utf-8')
+                env_file.chmod(0o600)
+                env = {'PODCAST_ENV_FILE': str(env_file)}
+                if disable_alert:
+                    env['PODCAST_DISABLE_TELEGRAM_ALERT'] = '1'
+                sent = []
+                uploaded = []
+
+                def fake_send(*args, **kwargs):
+                    sent.append((args, kwargs))
+                    return {'outcome': 'sent', 'channel': 'telegram'}
+
+                def fake_run(cmd, **kwargs):
+                    manifest_path = Path(cmd[cmd.index('--manifest') + 1])
+                    receipt_path = Path(cmd[cmd.index('--receipt') + 1])
+                    manifest = w.mirror.load_state(manifest_path)
+                    rows = []
+                    for row in manifest['files']:
+                        uploaded.append(row['relative_path'])
+                        rows.append({**row, 'mime_type': row['mime'], 'readback_sha256': row['sha256'],
+                                     'file_id': 'id-' + row['relative_path'], 'parent_id': w.mirror.CACHE_ID})
+                    w.mirror.save(receipt_path, {'status': 'DONE', 'files': rows})
+                    return subprocess.CompletedProcess(cmd, 0)
+
+                clock = m.dt.datetime.fromisoformat('2026-11-02T18:30:00+08:00')
+                class FixedClock(m.dt.datetime):
+                    @classmethod
+                    def now(cls, tz=None):
+                        return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+
+                out = io.StringIO()
+                with patch.dict(w.mirror.telegram_alert.os.environ, env, clear=True), \
+                     patch.object(w.mirror.telegram_alert, 'send_message', side_effect=fake_send), \
+                     patch.object(w.mirror, 'require_development_host'), \
+                     patch.object(w.mirror, 'require_upload_cutover'), \
+                     patch.object(w.market, 'Transport', lambda: self.deterministic_transport({day: official})), \
+                     patch.object(w.dt, 'datetime', FixedClock), \
+                     patch('subprocess.run', side_effect=fake_run), \
+                     patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', day, '--upload']), \
+                     patch('sys.stdout', out):
+                    rc = w.main()
+                self.assertEqual(rc, 0)
+                payload = json.loads(out.getvalue())
+                gap_paths = [g['relative_path'] for g in payload.get('gaps', []) if g.get('error') == 'UNATTRIBUTED_ORIGINAL']
+                self.assertEqual(gap_paths, [orphan_rel])
+                self.assertNotIn(orphan_rel, uploaded)
+                self.assertIn('twse/MI_INDEX-20261102.json', uploaded)
+                self.assertIn('twse/T86-20261102.json', uploaded)
+                self.assertEqual(len(sent), 0)
 
 
 if __name__=='__main__':unittest.main()

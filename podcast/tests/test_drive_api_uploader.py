@@ -577,7 +577,23 @@ class MirrorDriveApiTest(unittest.TestCase):
         self.assertNoSecrets(self.stderr.getvalue() + ''.join(
             path.read_text() for path in batch.rglob('*') if path.is_file()))
 
-    FILES = {'twse/2026-12-08/T86-20261208.json': b'{"t86":1}\n', 'mops/2026-12-08/3711-E001.pdf': b'%PDF-1.4 x\n'}
+    @staticmethod
+    def _with_meta(files):
+        out = {}
+        for relative, raw in files.items():
+            out[relative] = raw
+            out[relative + '.meta.json'] = (json.dumps({
+                'source_endpoint': 'https://example.invalid/fixture',
+                'fetched_at': '2026-12-08T08:10:00+08:00',
+                'http_status': 200,
+                'bytes': len(raw),
+                'sha256': sha(raw),
+                'error': None,
+            }, ensure_ascii=False, indent=2) + '\n').encode()
+        return out
+
+    RAW_FILES = {'twse/2026-12-08/T86-20261208.json': b'{"t86":1}\n', 'mops/2026-12-08/3711-E001.pdf': b'%PDF-1.4 x\n'}
+    FILES = _with_meta.__func__(RAW_FILES)
 
     def test_new_batch_uploads_through_real_uploader_and_done_receipt_validates(self):
         root = self.state(self.FILES)
@@ -636,10 +652,10 @@ class MirrorDriveApiTest(unittest.TestCase):
             self.fake.reject_put = None
             resumed = self.mirror.resume_scheduled_upload(root, self.paths)
         self.assertDone(root, batch, resumed['upload'], self.FILES)
-        self.assertEqual([row['operation'] for row in resumed['upload']['files']], ['REUSED', 'CREATED'])
+        self.assertEqual([row['operation'] for row in resumed['upload']['files']], ['REUSED', 'CREATED', 'CREATED', 'CREATED'])
 
     def test_unknown_write_escalates_and_is_never_resent(self):
-        root = self.state({'twse/a.json': b'{"drop":1}'})
+        root = self.state(self._with_meta({'twse/a.json': b'{"drop":1}'}))
         batch = root / 'batches/20261208T091000000000+0800'
         batch.mkdir(parents=True)
         self.fake.drop_put = True
