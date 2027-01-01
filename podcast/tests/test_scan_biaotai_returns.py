@@ -785,7 +785,7 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             (root / "data").mkdir()
             shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
             shutil.copy(repo_root / "podcast/data/official-empty-means-zero-fields.json", root / "data/official-empty-means-zero-fields.json")
-            for name in ("friday-release-route.mjs", "workspace-roots.mjs"):
+            for name in ("friday-release-route.mjs", "workspace-roots.mjs", "sha256.mjs"):
                 shutil.copy(repo_root / "podcast/tools/lib" / name, tools / "lib" / name)
             (root / "data/tpex-corporate-actions.json").write_text(json.dumps({
                 "covered_from": "2026-06-30", "covered_to": "2026-10-30", "events": ledger_events,

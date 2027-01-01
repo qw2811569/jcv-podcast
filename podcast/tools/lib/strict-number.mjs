@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 
 const EMPTY_MEANS_ZERO_PATH = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
 
+/** @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>> | null} */
 let cachedEmptyMeansZeroFields = null
 
 /**
@@ -36,6 +37,7 @@ export function getOfficialEmptyMeansZeroFields() {
   if (entries.length === 0) {
     throw new Error(`空白代表 0 白名單不得為空：${EMPTY_MEANS_ZERO_PATH}`)
   }
+  /** @type {Record<string, Readonly<EmptyMeansZeroSpec>>} */
   const frozen = {}
   for (const [key, spec] of entries) {
     if (
