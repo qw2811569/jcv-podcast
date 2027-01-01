@@ -119,6 +119,11 @@ if mode == "busy":
     sys.exit(75)
 if mode == "no_receipt":
     sys.exit(int(cfg.get("rc", 0)))
+if mode == "bad_receipt_json":
+    out_dir = Path(cfg["receipts_dir"]) / args.target
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{{args.release}}.json").write_text("{{not-json", encoding="utf-8")
+    sys.exit(int(cfg.get("rc", 0)))
 
 out_dir = Path(cfg["receipts_dir"]) / args.target
 out_dir.mkdir(parents=True, exist_ok=True)
@@ -415,6 +420,48 @@ class ReplayGateTest(unittest.TestCase):
             env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
             self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
             self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
+
+    def test_timeout_short_stderr_not_duplicated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            marker = "SHORT_TIMEOUT_ERR"
+            env["mode"].write_text(json.dumps({
+                "mode": "timeout",
+                "receipts_dir": str(env["receipts"]),
+                "receipt": {},
+                "stderr": marker + "\n",
+            }))
+            proc = self._run_cli(env, env["sha_a"], sha_b, timeout="1")
+            self.assertEqual(proc.returncode, 75, f"out={proc.stdout} err={proc.stderr}")
+            self.assertEqual(proc.stdout.count(marker), 1, f"duplicated in stdout: {proc.stdout!r}")
+            self.assertEqual(proc.stderr.count(marker), 1, f"duplicated in stderr: {proc.stderr!r}")
+
+    def test_bad_receipt_json_exits_1_and_clears_unfinished(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            unfinished_file = env["state"] / f"unfinished-{env['sha_a']}-{sha_b}.json"
+            receipt_file = env["receipts"] / "formal-root" / f"{sha_b}.json"
+            for rc in (0, 1):
+                with self.subTest(rc=rc):
+                    unfinished_file.unlink(missing_ok=True)
+                    receipt_file.unlink(missing_ok=True)
+                    env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+                    self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+                    self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+                    self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 2)
+
+                    env["mode"].write_text(json.dumps({"mode": "bad_receipt_json", "rc": rc, "receipts_dir": str(env["receipts"]), "receipt": {}}))
+                    bad_proc = self._run_cli(env, env["sha_a"], sha_b)
+                    self.assertEqual(bad_proc.returncode, 1, f"out={bad_proc.stdout} err={bad_proc.stderr}")
+                    self.assertFalse(unfinished_file.exists(), "finished run with invalid receipt JSON must clear unfinished counter")
+
+                    receipt_file.unlink(missing_ok=True)
+                    env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+                    next_proc = self._run_cli(env, env["sha_a"], sha_b)
+                    self.assertEqual(next_proc.returncode, 75)
+                    self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
 
     def test_multi_commit_first_parent_chaining_amendment_and_off_mainline(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

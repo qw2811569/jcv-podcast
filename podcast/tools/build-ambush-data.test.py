@@ -3455,6 +3455,53 @@ class JP125PythonCutoverTest(unittest.TestCase):
         self.assertEqual(bad_cli.returncode, 2)
         self.assertTrue(bad_cli.stderr.startswith('STOPPED: --air-date 必須是星期五：2026-12-24'), bad_cli.stderr)
 
+        # Ported CLI arg cases from deleted build-ambush-data.test.mjs:978-996
+        # (1) --flag=value and repeated --holidays
+        captured = {}
+        def fake_build(**kwargs):
+            captured.update(kwargs)
+            return {
+                'prev_close_date': '2026-12-24',
+                'last_close_date': '2026-12-31',
+                'institutional_complete': True,
+                'files': {},
+            }
+        with patch.object(mod, 'build_ambush_data', side_effect=fake_build):
+            rc = mod.main([
+                '--air-date=2027-01-01', f'--out={self.root / "eq-out"}',
+                '--holidays=a.json', '--holidays', 'b.json',
+                '--feed-number=2', '--timeout=12.5', '--spacing', '1.5',
+            ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(captured['air_date'], '2027-01-01')
+        self.assertEqual(captured['out_dir'], str(self.root / 'eq-out'))
+        self.assertEqual(captured['holiday_files'], ['a.json', 'b.json'])
+        self.assertEqual(captured['feed_number'], 2)
+        self.assertEqual(captured['timeout'], 12.5)
+        self.assertEqual(captured['spacing'], 1.5)
+
+        eq_bad = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2026-12-24', f'--out={self.root / "eq-bad"}'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(eq_bad.returncode, 2)
+        self.assertTrue(eq_bad.stderr.startswith('STOPPED: --air-date 必須是星期五：2026-12-24'), eq_bad.stderr)
+
+        # (2) unknown flag & (3) missing required arg
+        unk_cli = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2027-01-01', f'--out={self.root / "unk"}', '--unknown-flag'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(unk_cli.returncode, 2)
+        self.assertIn('--unknown-flag', unk_cli.stderr)
+
+        miss_cli = subprocess.run(
+            [sys.executable, str(BUILDER), '--air-date=2027-01-01'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(miss_cli.returncode, 2)
+        self.assertIn('--out', miss_cli.stderr)
+
         # TWT49U corrupted non-key header names + falsy numeric revenue note (0, False vs '0')
         st = base_state()
         st['twt49u_override'] = {

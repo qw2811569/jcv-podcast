@@ -420,7 +420,7 @@ def _run_replay(
     replay_script: Path, receipts_dir: Path, target: str, prev_sha: str, sha: str,
     repo_dir: Path, python_bin: str, timeout_sec: float,
     reasons_for_run: dict[tuple[str, str, str | None, str | None], str],
-) -> tuple[int, dict[str, Any]]:
+) -> int:
     if replay_script.is_symlink() or not replay_script.is_file():
         raise RuntimeError(f"missing replay script: {replay_script}")
     receipt_path = receipts_dir / target / f"{sha}.json"
@@ -448,11 +448,16 @@ def _run_replay(
             except ProcessLookupError:
                 pass
             try:
-                rem_out, rem_err = proc.communicate(timeout=5)
+                out_after, err_after = proc.communicate(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.wait()
-                rem_out, rem_err = "", ""
-            tail = _tail_output(_to_str(exc.stdout) + _to_str(rem_out), _to_str(exc.stderr) + _to_str(rem_err))
+                out_after, err_after = exc.stdout, exc.stderr
+            else:
+                if not out_after and exc.stdout:
+                    out_after = exc.stdout
+                if not err_after and exc.stderr:
+                    err_after = exc.stderr
+            tail = _tail_output(_to_str(out_after), _to_str(err_after))
             detail = f"replay.py 超過 {timeout_sec:.1f}s" + (f"；{tail}" if tail else "")
             raise _ReplayUnfinished("超過時限", detail) from None
     finally:
@@ -472,7 +477,7 @@ def _run_replay(
     if not receipt_path.is_file():
         detail = f"replay.py 結束碼 {proc.returncode} 但未產出收據 {receipt_path}" + (f"；{tail}" if tail else "")
         raise _ReplayUnfinished("未產出收據", detail)
-    return proc.returncode, _read_json_regular(receipt_path, "replay receipt")
+    return proc.returncode
 
 
 def run_gate(args: argparse.Namespace) -> int:
@@ -523,13 +528,14 @@ def run_gate(args: argparse.Namespace) -> int:
     fresh_rc: int | None = None
     if receipt_data is None:
         try:
-            fresh_rc, receipt_data = _run_replay(
+            fresh_rc = _run_replay(
                 replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
                 args.python_bin, float(args.timeout_sec), merged_reasons,
             )
         except _ReplayUnfinished as exc:
             return _record_unfinished(unfinished_path, target, prev_sha, sha, exc)
         _clear_unfinished(unfinished_path)
+        receipt_data = _read_json_regular(receipt_path, "replay receipt")
         busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, None)
         if busy_rc is not None:
             return busy_rc
