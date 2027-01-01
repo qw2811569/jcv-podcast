@@ -951,14 +951,23 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
   ))
 }
 
-function adjustedReturn(startClose, endClose, events) {
+export function adjustedReturn(startClose, endClose, events) {
   let shares = 1
   let cashflow = 0
-  for (const event of events) {
+  for (const event of [...events].sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))) {
     const held = shares
-    cashflow += held * event.cash_dividend
-    cashflow -= held * event.subscription_ratio * event.subscription_price
-    shares = held * (1 + event.stock_dividend_ratio + event.subscription_ratio)
+    const validated = validateCorporateActionNumbers(
+      {
+        cash_dividend: parseOfficialNumber(event.cash_dividend, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
+        stock_dividend_ratio: parseOfficialNumber(event.stock_dividend_ratio, { table: 'corporate_action_event', field: 'stock_dividend_ratio', strictNumericType: true }),
+        subscription_ratio: parseOfficialNumber(event.subscription_ratio, { table: 'corporate_action_event', field: 'subscription_ratio', strictNumericType: true }),
+        subscription_price: parseOfficialNumber(event.subscription_price, { table: 'corporate_action_event', field: 'subscription_price', strictNumericType: true }),
+      },
+      { table: 'corporate_action_event', rawValues: event },
+    )
+    cashflow += held * validated.cash_dividend
+    cashflow -= held * validated.subscription_ratio * validated.subscription_price
+    shares = held * (1 + validated.stock_dividend_ratio + validated.subscription_ratio)
   }
   return round(((endClose * shares + cashflow) / startClose - 1) * 100)
 }

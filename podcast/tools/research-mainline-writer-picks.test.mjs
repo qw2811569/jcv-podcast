@@ -2753,6 +2753,7 @@ test('17. JP-92/JP-114 真 build-ambush-data.mjs 搭配兩年合一休市表，�
     'tools/lib/official-vm-transport.mjs',
     'tools/lib/postclose-step-result.mjs',
     'tools/lib/strict-number.mjs',
+    'data/official-empty-means-zero-fields.json',
     'tools/lib/research-mainline-strategy.mjs',
     ...fs.readdirSync(path.join(REPO_PODCAST, 'tools/lib/ambush-data')).map(n => `tools/lib/ambush-data/${n}`),
   ]

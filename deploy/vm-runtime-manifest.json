@@ -174,8 +174,16 @@
       "sha256": "583f053858fde70b951aa09d1aa84a3b0a2fa14fe8d152bbef9df62e56b2e0dc"
     },
     {
+      "path": "podcast/data/official-empty-means-zero-fields.json",
+      "sha256": "62cb1d0971e5caecdfa82e27f2b823e12ebdd5b27322cc07918957ddeb035930"
+    },
+    {
       "path": "podcast/data/ordinary-share-rule.json",
       "sha256": "29f3e870ed3f122b825065a753830045e431a1f40634d9e5f67d90afe934370d"
+    },
+    {
+      "path": "podcast/data/scanner-sources/scan_biaotai-pre-jp120.py",
+      "sha256": "7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52"
     },
     {
       "path": "podcast/data/scanner-sources/scan_biaotai-pre-r065.py",
@@ -623,7 +631,7 @@
     },
     {
       "path": "podcast/tools/collect-weekly-scorecard.mjs",
-      "sha256": "9041fbbdd55f649588b6bdc1519e0c52b125fb8a8be4dc3007c2307a53067bb6"
+      "sha256": "3f8d01cd8ae23d9faab276c5640b643fb9699812e1a89858f9b5a6c82a60a7f6"
     },
     {
       "path": "podcast/tools/collect-weekly-taiwan-watch-calendar.mjs",
@@ -771,7 +779,7 @@
     },
     {
       "path": "podcast/tools/lib/biaotai-formal-provenance.mjs",
-      "sha256": "8cac0ad0be26cbf3bf8f618f4c2e265ff0a997359c9eff06cb98fd399d7806d0"
+      "sha256": "17b0bc733d493c24767217409bce18520089bad3b8f4875c9a2b54296a198ed2"
     },
     {
       "path": "podcast/tools/lib/biaotai-preview-complete.mjs",
@@ -1503,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation.mjs",
-      "sha256": "b1ad4306fe444002c0f862d69d0f5567224f4d5cc51febab557c9d732b0745b2"
+      "sha256": "8bcd54b939337861e644d42d0ee483f325f833091effa5778cbf30aca63ab661"
     },
     {
       "path": "podcast/tools/lib/strategy-governance.mjs",
@@ -1511,7 +1519,7 @@
     },
     {
       "path": "podcast/tools/lib/strict-number.mjs",
-      "sha256": "95fcefc564a4dfa337827ea118c1ad9e80b844f999f514c3cb73d68d724b5d50"
+      "sha256": "89eeca3b884c57fe70850017e3238638e2c7a261e62011e56506957dd365bb40"
     },
     {
       "path": "podcast/tools/lib/telegram-channel-config.mjs",
@@ -1883,7 +1891,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "7c5a6df15d801be66234cb33791fc4218c1eb00d9a7f6b8377cd398c2abe1c52"
+      "sha256": "4c0043e185cefe99b44db3fbad9ae3eb454028739236a2d3b92d59a417e69f69"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

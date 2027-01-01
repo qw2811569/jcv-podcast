@@ -2084,6 +2084,7 @@ function installRealMarketPackTools(podcastDir, { t86Missing = ['2026-09-09'], t
   fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(podcastDir, 'node_modules'))
   fs.mkdirSync(path.join(podcastDir, 'data'), { recursive: true })
   fs.copyFileSync(path.resolve(import.meta.dirname, '../data/ordinary-share-rule.json'), path.join(podcastDir, 'data', 'ordinary-share-rule.json'))
+  fs.copyFileSync(path.resolve(import.meta.dirname, '../data/official-empty-means-zero-fields.json'), path.join(podcastDir, 'data', 'official-empty-means-zero-fields.json'))
   const cacheDir = path.join(podcastDir, '.cache', 'official')
   fs.mkdirSync(cacheDir, { recursive: true })
   const cache = (name, value) => fs.writeFileSync(path.join(cacheDir, `${name}.json`), JSON.stringify(value))

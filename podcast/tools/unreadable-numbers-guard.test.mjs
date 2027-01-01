@@ -513,12 +513,15 @@ test('lib/market-fetch：loadOfficialCorporateActions 窗內壞值必報錯，�
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp109-market-fetch-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const libDir = path.join(root, 'tools/lib')
+  const dataDir = path.join(root, 'data')
   const cacheDir = path.join(root, '.cache/official')
   fs.mkdirSync(libDir, { recursive: true })
+  fs.mkdirSync(dataDir, { recursive: true })
   fs.mkdirSync(cacheDir, { recursive: true })
   for (const name of ['market-fetch.mjs', 'strict-number.mjs', 'official-vm-transport.mjs', 'postclose-step-result.mjs']) {
     fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
   }
+  fs.copyFileSync(path.join(podcastDir, 'data/official-empty-means-zero-fields.json'), path.join(dataDir, 'official-empty-means-zero-fields.json'))
   const setCache = (key, body) => fs.writeFileSync(path.join(cacheDir, `${key}.json`), JSON.stringify(body))
   const runLoad = () => spawnSync(process.execPath, [
     '--input-type=module',
@@ -647,6 +650,7 @@ test('collect-market-pack：BFI82U／TPEx insti／FMTQIK／highlight／dailyQuot
       fs.copyFileSync(path.join(TOOLS, 'lib', name), path.join(libDir, name))
     }
     fs.copyFileSync(path.join(podcastDir, 'data/ordinary-share-rule.json'), path.join(dataDir, 'ordinary-share-rule.json'))
+    fs.copyFileSync(path.join(podcastDir, 'data/official-empty-means-zero-fields.json'), path.join(dataDir, 'official-empty-means-zero-fields.json'))
     const cache = (name, val) => fs.writeFileSync(path.join(cacheDir, `${name}.json`), JSON.stringify(val))
     const d = '20260817'
     const roc = '115/08/17'

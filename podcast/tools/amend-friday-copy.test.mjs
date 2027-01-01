@@ -99,6 +99,8 @@ test('崩潰留下 planned 收據時下游擋住；相同修訂續跑不覆寫�
 test('真實下游 CLI 讀到修訂版；所有圖卡 gate、release 及 inventory 拒絕壞鏈', async t=>{
  const f=fixture(t),a=f.accept();assert.equal(f.run(a).status,'AMENDED')
  fs.cpSync(import.meta.dirname,path.join(f.root,'tools'),{recursive:true})
+ fs.mkdirSync(path.join(f.root,'data'),{recursive:true})
+ fs.copyFileSync(path.resolve(import.meta.dirname,'../data/official-empty-means-zero-fields.json'),path.join(f.root,'data/official-empty-means-zero-fields.json'))
  fs.symlinkSync(path.resolve(import.meta.dirname,'../../node_modules'),path.join(f.root,'node_modules'),'dir')
  const names=['verify-published-calls','freeze-published-calls','check-card-qa','check-visual-signoff','check-card-process','check-card-source-alignment','check-ep-deliverables']
  for(const name of names)fs.copyFileSync(path.join(import.meta.dirname,`${name}.mjs`),path.join(f.root,'tools',`${name}.mjs`))

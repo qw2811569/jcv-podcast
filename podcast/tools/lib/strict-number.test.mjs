@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   OFFICIAL_EMPTY_MEANS_ZERO_FIELDS,
@@ -45,6 +47,13 @@ test('parseOfficialNumber：白名單欄位留空／undefined 回 0，且每筆�
     () => parseOfficialNumber(undefined, { table: 'TWSE TWT49UDetail', field: '每股認購金額', allowUnitSuffix: true }),
     /TWSE TWT49UDetail.*每股認購金額.*undefined/,
   )
+})
+
+test('OFFICIAL_EMPTY_MEANS_ZERO_FIELDS：與共用 JSON 完全一致', () => {
+  const sharedPath = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
+  const shared = JSON.parse(fs.readFileSync(sharedPath, 'utf8'))
+  assert.equal(shared.schema_version, 1)
+  assert.deepEqual(OFFICIAL_EMPTY_MEANS_ZERO_FIELDS, shared.fields)
 })
 
 test('parseOfficialNumber：白名單欄位碰到 null／--／註4／尚未公告 仍必須報錯', () => {

@@ -31,8 +31,9 @@ class AppRawTest(unittest.TestCase):
     def check_raw(self, prior_published):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp); root = repo/'podcast'; tools = root/'tools'
-            (tools/'lib').mkdir(parents=True); (root/'ep70').mkdir()
+            (tools/'lib').mkdir(parents=True); (root/'ep70').mkdir(); (root/'data').mkdir()
             shutil.copy(ROOT/'podcast/tools/scan_biaotai.py', tools/'scan_biaotai.py')
+            shutil.copy(ROOT/'podcast/data/official-empty-means-zero-fields.json', root/'data/official-empty-means-zero-fields.json')
             for name in ('friday-release-route.mjs', 'workspace-roots.mjs'):
                 shutil.copy(ROOT/'podcast/tools/lib'/name, tools/'lib'/name)
             config = b'{"recordingNotionWriter":"claude-app"}'

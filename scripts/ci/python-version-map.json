@@ -137,6 +137,10 @@
       "version": "both",
       "caller": "transitive import from podcast/tools/weekly-market-materials.py (also app-tools bundle (python3))"
     },
+    "podcast/data/scanner-sources/scan_biaotai-pre-jp120.py": {
+      "version": "both",
+      "caller": "archived pre-JP-120 scanner source for EP64..EP86 provenance"
+    },
     "podcast/data/scanner-sources/scan_biaotai-pre-r065.py": {
       "version": "3.14",
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"

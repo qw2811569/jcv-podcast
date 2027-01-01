@@ -4,8 +4,11 @@ import path from 'node:path'
 import test from 'node:test'
 
 const TOOLS_DIR = import.meta.dirname
+const REPO_ROOT = path.resolve(TOOLS_DIR, '../..')
 const SKIP_DIRS = new Set(['testlib', 'test-support', 'fixtures'])
 const SKIP_FILE_RE = /\.test\.(mjs|js)$|\.near-miss\.mjs$|\.fixtures\.mjs$/
+const SKIP_PY_FILE_RE = /(?:^|\/)test_[^/]+\.py$|(?:_test|\.test)\.py$/
+const SKIP_PY_PREFIX = 'podcast/data/scanner-sources/'
 
 const PARSER_NAMES = 'Number|num|number|strictNum|strictFinite|strictPositive|marketNumber|firstNumber|officialNonNegative|firstOfficialNumber|parseOfficialNumber|parseTwseDetailNumber|parseInt|parseFloat'
 const CALL_START_RE = new RegExp(`\\b(?:${PARSER_NAMES})\\s*\\(`, 'g')
@@ -151,6 +154,167 @@ test('掃描器自測：抓得出單行、跨行、parseOfficialNumber、別名�
   assert.equal(scanSource('const x = parseOfficialNumber(v, { table: "T", field: "f" })').length, 0)
   assert.equal(scanSource('// const x = Number(v) || 0').length, 0)
   assert.equal(scanSource('/* const x = num(v) ?? 0 */').length, 0)
+})
+
+// Python 正式清單（deploy/vm-runtime-manifest.json）只准減少的 ratchet 允許清單：
+// 僅限既有離線研究／排程計數器與非行情排序鍵；scan_biaotai.py 不得出現任何官方欄位補 0。
+const PY_ZERO_FALLBACK_RATCHET_MAX = 32
+const ALLOWED_PY_ZERO_FALLBACKS = [
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'metrics.get("foreign_lots", 0) > 0 and metrics.get("trust_lots", 0) > 0', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'metrics.get("foreign_lots", 0) > 0 or metrics.get("trust_lots", 0) > 0', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'metrics.get("recent2_foreign_lots", 0) > 0', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'and metrics.get("recent2_trust_lots", 0) > 0', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'metrics.get("q_weaker_side_over_adv", 0) >= 0.02', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'foreign = metrics.get("foreign_lots", 0)', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'trust = metrics.get("trust_lots", 0)', reason: '離線研究腳本既有欄位讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'float(local_metrics.get("foreign_lots") or 0)', reason: '離線研究腳本既有比對讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'float(local_metrics.get("trust_lots") or 0)', reason: '離線研究腳本既有比對讀取（待另案清理，ratchet 鎖住不得新增）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'leader_buckets.get("lt_-10", 0) + leader_buckets.get("-10_to_-3", 0)', reason: '分桶計數直方圖缺桶代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'leader_buckets.get("-3_to_3", 0)', reason: '分桶計數直方圖缺桶代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: 'leader_buckets.get("3_to_10", 0)', reason: '分桶計數直方圖缺桶代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: '+ leader_buckets.get("10_to_20", 0)', reason: '分桶計數直方圖缺桶代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: '+ leader_buckets.get("gt_20", 0)', reason: '分桶計數直方圖缺桶代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: "pooled['outcome_grade_counts'].get('draw', 0)", reason: '結果等級計數缺鍵代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: "q1['selected_composition']['market_counts'].get('上市', 0)", reason: '市場別計數缺鍵代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/analyze-pre-spike-chips.py', match: "q1['selected_n_by_week'].get(week.label, 0)", reason: '每週入選檔數計數缺鍵代表 0 筆（非官方金額）' },
+  { file: 'podcast/tools/build-ambush-data.py', match: 'ones = _ZH_DIGIT.get(right, 0) if right else 0', reason: '中文數字解析字典查表（非行情金額）' },
+  { file: 'podcast/tools/build-ambush-data.py', match: 'return 20 + _ZH_DIGIT.get(s[1:], 0)', reason: '中文數字解析字典查表（非行情金額）' },
+  { file: 'podcast/tools/build-ambush-data.py', match: "s.get('筆數', 0) == 0", reason: '來源紀錄筆數欄位檢查（非行情金額）' },
+  { file: 'podcast/tools/lib/drive-session/formal-reader.py', match: "sum(r.get('length', 0) for r in rows)", reason: '傳輸批次 byte 長度加總（非行情金額）' },
+  { file: 'podcast/tools/lib/finmind_research_guard.py', match: 'retry = _attempts.get(url, 0)', reason: 'HTTP 重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-drive.py', match: "attempt = previous.get('attempts', 0) + 1", reason: '任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-transcript.py', match: "failures = admission.get('attempts', 0)", reason: '轉錄任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-transcript.py', match: "attempt = previous.get('attempts', 0) + 1", reason: '轉錄任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-transcript.py', match: "attempts = state.get('attempts', 0) + 1", reason: '轉錄任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-transcript.py', match: "admission.get('attempts', 0) >= MAX_ATTEMPTS", reason: '轉錄任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/run-postrecord-transcript.py', match: "'attempts': admission.get('attempts', 0)", reason: '轉錄任務重試次數計數器（非行情金額）' },
+  { file: 'podcast/tools/scan_biaotai.py', match: "metadata.get('unreadable_cells_count', 0)", reason: '掃描紀錄讀不懂格數顯示預設 0（非官方金額）' },
+  { file: 'podcast/tools/scan_biaotai.py', match: 'previous_streak = int((previous or {}).get("trigger_streak_weeks", 0))', reason: '連續觸發週數計數（非官方金額）' },
+  { file: 'podcast/tools/scan_biaotai.py', match: 'int(item.get("episode", 0))', reason: '集數編號排序鍵（非官方金額）' },
+  { file: 'podcast/tools/scan_biaotai.py', match: 'week.get("episode", 0)', reason: '集數編號排序鍵（非官方金額）' },
+]
+
+const PY_PARSER_NAMES = 'number|first_number|_strict_official_non_negative|_parse_official_number|float|int|Decimal'
+const PY_CALL_START_RE = new RegExp(`\\b(?:${PY_PARSER_NAMES})\\s*\\(`, 'g')
+const PY_ASSIGN_RE = new RegExp(`^\\s*([A-Za-z_][\\w]*)\\s*=\\s*(?:${PY_PARSER_NAMES})\\s*\\(`)
+const PY_GET_ZERO_RE = /\.get\([^)]*,\s*0(?:\.0+)?\s*\)/g
+
+function stripPythonComments(source) {
+  return source.split('\n').map((line) => {
+    let quote = null
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i]
+      if (quote) {
+        if (ch === '\\') { i += 1; continue }
+        if (ch === quote) quote = null
+        continue
+      }
+      if (ch === "'" || ch === '"') { quote = ch; continue }
+      if (ch === '#') return line.slice(0, i)
+    }
+    return line
+  }).join('\n')
+}
+
+function scanPythonSource(source) {
+  const cleaned = stripPythonComments(source)
+  const rawLines = cleaned.split('\n')
+  const hits = []
+  const seen = new Set()
+  const addHit = (line, text) => {
+    const key = `${line}\0${text}`
+    if (seen.has(key)) return
+    seen.add(key)
+    hits.push({ line, text })
+  }
+
+  // Pass 1: 平衡括號解析函式呼叫做 or 0 / or 0.0 / .get(..., 0)
+  PY_CALL_START_RE.lastIndex = 0
+  let callMatch
+  while ((callMatch = PY_CALL_START_RE.exec(cleaned)) !== null) {
+    const openIdx = callMatch.index + callMatch[0].length - 1
+    const closeIdx = findMatchingCloseParen(cleaned, openIdx)
+    if (closeIdx === -1) continue
+    const inner = cleaned.slice(openIdx + 1, closeIdx)
+    const after = cleaned.slice(closeIdx + 1)
+    if (/\bor\s+0(?:\.0+)?\b|\.get\([^)]*,\s*0(?:\.0+)?\s*\)/.test(inner) || /^\s*or\s+0(?:\.0+)?\b/.test(after)) {
+      const line = lineNumberAt(cleaned, callMatch.index)
+      addHit(line, rawLines[line - 1].trim())
+    }
+  }
+
+  // Pass 2: 暫存變數相鄰 20 行内 `or 0` / `if v is None else 0`
+  // Pass 3: `.get(..., 0)` / `.get(..., 0.0)`
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const assign = rawLines[i].match(PY_ASSIGN_RE)
+    if (assign) {
+      const name = assign[1]
+      const useRe = new RegExp(
+        `\\b${name}\\s+or\\s+0(?:\\.0+)?\\b|\\b${name}\\s+if\\s+${name}\\s+is\\s+not\\s+None\\s+else\\s+0(?:\\.0+)?\\b|\\b0(?:\\.0+)?\\s+if\\s+${name}\\s+is\\s+None\\s+else\\s+${name}\\b`,
+      )
+      const limit = Math.min(rawLines.length, i + 20)
+      for (let j = i + 1; j < limit; j += 1) {
+        if (useRe.test(rawLines[j])) {
+          addHit(j + 1, rawLines[j].trim())
+          break
+        }
+      }
+    }
+    PY_GET_ZERO_RE.lastIndex = 0
+    if (PY_GET_ZERO_RE.test(rawLines[i])) {
+      addHit(i + 1, rawLines[i].trim())
+    }
+  }
+  return hits
+}
+
+function collectManifestPythonFiles() {
+  const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'deploy/vm-runtime-manifest.json'), 'utf8'))
+  return manifest.files
+    .map((row) => row.path)
+    .filter((rel) => rel.endsWith('.py') && !rel.startsWith(SKIP_PY_PREFIX) && !SKIP_PY_FILE_RE.test(rel))
+    .sort()
+}
+
+test('掃描器自測：抓得出 Python 的 or 0／跨行／first_number／float(.get)／.get(..., 0)／暫存變數，並忽略註解', () => {
+  assert.equal(scanPythonSource('x = number(v) or 0.0').length, 1)
+  assert.equal(scanPythonSource('x = first_number(\n  d.get("k"),\n) or 0.0').length, 1)
+  assert.equal(scanPythonSource('x = float(d.get("k") or 0.0)').length, 1)
+  assert.equal(scanPythonSource('x = row.get("cash", 0)').length, 1)
+  assert.equal(scanPythonSource('p = number(v)\ny = p or 0.0').length, 1)
+  assert.equal(scanPythonSource('p = number(v)\ny = 0.0 if p is None else p').length, 1)
+  assert.equal(scanPythonSource('p = number(v)\ny = p if p is not None else 0').length, 1)
+  assert.equal(scanPythonSource('x = _parse_official_number(v, table="T", field="f")').length, 0)
+  assert.equal(scanPythonSource('# x = number(v) or 0.0').length, 0)
+})
+
+test('正式清單 Python 不得出現未列白名單的「讀不懂變 0」（ratchet 只准減少）', () => {
+  assert.ok(
+    ALLOWED_PY_ZERO_FALLBACKS.length <= PY_ZERO_FALLBACK_RATCHET_MAX,
+    `ALLOWED_PY_ZERO_FALLBACKS 只能減少，目前 ${ALLOWED_PY_ZERO_FALLBACKS.length} > 上限 ${PY_ZERO_FALLBACK_RATCHET_MAX}`,
+  )
+  for (const entry of ALLOWED_PY_ZERO_FALLBACKS) {
+    assert.ok(typeof entry.reason === 'string' && entry.reason.trim().length > 0, `${entry.file} 缺允許理由`)
+  }
+  const matchedAllow = new Set()
+  const violations = []
+  for (const rel of collectManifestPythonFiles()) {
+    const hits = scanPythonSource(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'))
+    for (const hit of hits) {
+      const idx = ALLOWED_PY_ZERO_FALLBACKS.findIndex((entry) => entry.file === rel && hit.text.includes(entry.match))
+      if (idx >= 0) matchedAllow.add(idx)
+      else violations.push(`${rel}:${hit.line}: ${hit.text}`)
+    }
+  }
+  assert.deepEqual(
+    violations,
+    [],
+    `發現未列允許清單的 Python 讀不懂補 0 寫法：\n${violations.join('\n')}`,
+  )
+  const stale = ALLOWED_PY_ZERO_FALLBACKS
+    .map((entry, idx) => (matchedAllow.has(idx) ? null : `${entry.file}: ${entry.match}`))
+    .filter(Boolean)
+  assert.deepEqual(stale, [], `Python 允許清單存在已過期條目（請同步調降 ratchet 上限）：\n${stale.join('\n')}`)
 })
 
 test('正式程式不得出現未列白名單的「轉數字後補 0」', () => {

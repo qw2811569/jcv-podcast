@@ -33,6 +33,11 @@ function makeFixture() {
   })}\n`)
   // 門檻／原子文法的唯一定義，check-forecast-contracts 匯入它——少了它整支跑不起來
   fs.mkdirSync(path.join(podcastDir, 'tools/lib'), { recursive: true })
+  fs.mkdirSync(path.join(podcastDir, 'data'), { recursive: true })
+  fs.copyFileSync(
+    path.join(toolsDir, '../data/official-empty-means-zero-fields.json'),
+    path.join(podcastDir, 'data/official-empty-means-zero-fields.json'),
+  )
   for (const libFile of [
     'threshold-grammar.mjs',
     'strict-number.mjs',

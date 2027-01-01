@@ -1,0 +1,76 @@
+{
+  "_purpose": "官方規格明確定義「留空代表沒有（即 0）」的欄位白名單唯一宣告。Python（scan_biaotai.py）與 JS（tools/lib/strict-number.mjs）同讀這份，缺檔或格式損壞一律停，不得各養一份。",
+  "schema_version": 1,
+  "fields": {
+    "TPEx tpex_exright_prepost.StockDividendRatio": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TPEx 除權息表純除息／純現增時，配股率欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "TPEx tpex_exright_prepost.SubscriptionRatioToNewSharesIssued": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TPEx 除權息表無現金增資時，認購率欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "TPEx tpex_exright_prepost.SubscriptionPricePerShare": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TPEx 除權息表無現金增資時，認購價欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "TWSE TWT49UDetail.A. 按普通股股東持股比例每千股無償配股": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TWSE 除權明細純現增時，無償配股欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "TWSE TWT49UDetail.按股東持股比例每千股認購": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TWSE 除權明細無現金增資時，認購股數欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "TWSE TWT49UDetail.每股認購金額": {
+      "allowBlankString": true,
+      "allowUndefined": false,
+      "reason": "TWSE 除權明細無現金增資時，每股認購金額欄留空代表 0（缺欄／undefined 仍必報錯）"
+    },
+    "sector-board/v1.corporate_actions.stock_dividend_ratio": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "純現金股利事件物件未帶 stock_dividend_ratio（undefined）代表 0"
+    },
+    "sector-board/v1.corporate_actions.subscription_ratio": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "無現金增資事件物件未帶 subscription_ratio（undefined）代表 0"
+    },
+    "corporate_action_event.cash_dividend": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "內部公司行動物件省略未發生項（undefined）代表 0"
+    },
+    "corporate_action_event.stock_dividend_ratio": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "內部公司行動物件省略未發生項（undefined）代表 0"
+    },
+    "corporate_action_event.subscription_ratio": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "內部公司行動物件省略未發生項（undefined）代表 0"
+    },
+    "corporate_action_event.subscription_price": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "內部公司行動物件省略未發生項（undefined）代表 0"
+    },
+    "return-basis-scan.cash_dividend_per_share": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "一般報酬掃描未申報現金股利時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋"
+    },
+    "return-basis-scan.stock_dividend_ratio": {
+      "allowBlankString": false,
+      "allowUndefined": true,
+      "reason": "一般報酬掃描未申報配股率時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋"
+    }
+  }
+}

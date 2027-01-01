@@ -103,6 +103,7 @@ const DEPENDENCY_TIERS = [
     'data/forecast-roster.json',   // check-roster-coverage.mjs:20 top-level readFileSync，無護衛
     'data/stock-names.json',       // 同上，:21
     'data/ordinary-share-rule.json', // lib/ordinary-share.mjs 在 import 時讀
+    'data/official-empty-means-zero-fields.json', // lib/strict-number.mjs 與 scan_biaotai.py 在 load 時讀
     'tools/lib/audience-tone-contract.mjs',
     // audience-tone-contract、check-card-process、check-recording-ready、build-cowork-brief 都 top-level import 它。
     'tools/lib/forward-valuation-contract.mjs',

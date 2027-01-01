@@ -335,6 +335,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
             (root / "ep70").mkdir()
             (root / "data").mkdir()
             shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+            shutil.copy(repo_root / "podcast/data/official-empty-means-zero-fields.json", root / "data/official-empty-means-zero-fields.json")
             for name in ("friday-release-route.mjs", "workspace-roots.mjs"):
                 shutil.copy(repo_root / "podcast/tools/lib" / name, tools / "lib" / name)
             (root / "data/tpex-corporate-actions.json").write_text(json.dumps({
@@ -425,6 +426,7 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 (root / "ep70").mkdir()
                 (root / "data").mkdir()
                 shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+                shutil.copy(repo_root / "podcast/data/official-empty-means-zero-fields.json", root / "data/official-empty-means-zero-fields.json")
                 for name in ("friday-release-route.mjs", "workspace-roots.mjs"):
                     shutil.copy(repo_root / "podcast/tools/lib" / name, tools / "lib" / name)
                 (root / "data/tpex-corporate-actions.json").write_text(json.dumps({
@@ -550,6 +552,384 @@ class TpexExDailyQCoverageTests(unittest.TestCase):
                 self.assertAlmostEqual(py_flat[key][field], js_flat[key][field], places=12, msg=f"{key}.{field}")
         self.assertEqual([item["stock_id"] for item in py_skipped], [item["stock_id"] for item in js["skipped"]])
         self.assertEqual([item["stock_id"] for item in py_skipped], ["00999B"])
+
+
+class StrictOfficialNumbersTests(unittest.TestCase):
+    ACTION_START = date(2026, 7, 24)
+    WEEK_END = date(2026, 8, 21)
+
+    @staticmethod
+    def _twse_flow_row(code="9999", name="假股甲", foreign="1000", trust="2000", length=19):
+        row = ["0"] * length
+        row[0], row[1] = code, name
+        if length > 4:
+            row[4] = foreign
+        if length > 10:
+            row[10] = trust
+        return row
+
+    @staticmethod
+    def _tpex_flow_row(code="9998", name="假股乙", foreign="-1000", trust="3000", length=16):
+        row = ["0"] * length
+        row[0], row[1] = code, name
+        if length > 4:
+            row[4] = foreign
+        if length > 13:
+            row[13] = trust
+        return row
+
+    def test_flow_parsers_reject_unreadable_and_short_rows_without_zero_or_digit_extraction(self) -> None:
+        bad_values = ["", "   ", "--", "註3", None]
+        for bad in bad_values:
+            for side, kwargs, idx_len in (
+                ("foreign", {"foreign": bad}, 4),
+                ("trust", {"trust": bad}, 10),
+            ):
+                with self.subTest(market="TWSE", side=side, bad=bad):
+                    errs: list[dict] = []
+                    body = {"data": [self._twse_flow_row(code="9999", **kwargs)]}
+                    rows = SCAN.parse_twse_flows(body, unreadable=errs, source_file="t86_20260821.json", day_iso="2026-08-21")
+                    self.assertFalse(rows["9999"]["flow_verified"])
+                    self.assertIsNone(rows["9999"][f"{side}_lots"])
+                    self.assertNotEqual(rows["9999"][f"{side}_lots"], 0.0)
+                    self.assertNotEqual(rows["9999"][f"{side}_lots"], 3.0)
+                    self.assertEqual(len(errs), 1)
+                    self.assertEqual(errs[0]["file"], "t86_20260821.json")
+                    self.assertEqual(errs[0]["date"], "2026-08-21")
+                    self.assertEqual(errs[0]["stock_id"], "9999")
+                    self.assertEqual(errs[0]["raw_value"], bad)
+
+            for side, kwargs in (("foreign", {"foreign": bad}), ("trust", {"trust": bad})):
+                with self.subTest(market="TPEx", side=side, bad=bad):
+                    errs = []
+                    body = {"tables": [{"title": "三大法人買賣明細", "data": [self._tpex_flow_row(code="9998", **kwargs)]}]}
+                    rows = SCAN.parse_tpex_flows(body, unreadable=errs, source_file="tpexinsti_20260821.json", day_iso="2026-08-21")
+                    self.assertFalse(rows["9998"]["flow_verified"])
+                    self.assertIsNone(rows["9998"][f"{side}_lots"])
+                    self.assertEqual(len(errs), 1)
+                    self.assertEqual(errs[0]["stock_id"], "9998")
+                    self.assertEqual(errs[0]["raw_value"], bad)
+
+        # Short rows (missing cell)
+        twse_errs: list[dict] = []
+        twse_short = SCAN.parse_twse_flows({"data": [self._twse_flow_row(length=8)]}, unreadable=twse_errs, source_file="t86_short.json", day_iso="2026-08-21")
+        self.assertFalse(twse_short["9999"]["flow_verified"])
+        self.assertEqual(twse_short["9999"]["foreign_lots"], 1.0)
+        self.assertIsNone(twse_short["9999"]["trust_lots"])
+        self.assertEqual(twse_errs[0]["raw_value"], "<missing>")
+
+        tpex_errs: list[dict] = []
+        tpex_short = SCAN.parse_tpex_flows({"tables": [{"title": "三大法人買賣明細", "data": [self._tpex_flow_row(length=10)]}]}, unreadable=tpex_errs, source_file="tpex_short.json", day_iso="2026-08-21")
+        self.assertFalse(tpex_short["9998"]["flow_verified"])
+        self.assertEqual(tpex_short["9998"]["foreign_lots"], -1.0)
+        self.assertIsNone(tpex_short["9998"]["trust_lots"])
+        self.assertEqual(tpex_errs[0]["raw_value"], "<missing>")
+
+        # Absent row stays official_source_row_present=False and not counted as unreadable
+        absent = SCAN.institutional_flow_observation(day=date(2026, 8, 21), market="上市", stock_id="9997", market_rows=twse_short)
+        self.assertFalse(absent["official_source_row_present"])
+        self.assertEqual(absent["foreign_lots"], 0.0)
+        self.assertEqual(absent["trust_lots"], 0.0)
+
+    def test_fetch_flow_day_aborts_when_all_rows_unreadable(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td)
+            day = date(2026, 8, 21)
+            (cache / "t86_20260821.json").write_text(json.dumps({
+                "stat": "OK", "date": "20260821",
+                "data": [self._twse_flow_row(code="9999", foreign="註3", trust="--")],
+            }), encoding="utf-8")
+            (cache / "tpexinsti_20260821.json").write_text(json.dumps({
+                "stat": "ok", "date": "20260821",
+                "tables": [{"title": "三大法人買賣明細", "data": [self._tpex_flow_row(code="9998", foreign="1000", trust="2000")]}],
+            }), encoding="utf-8")
+            fetcher = SCAN.OfficialFetcher(cache)
+            with patch.object(SCAN.urllib.request, "urlopen", side_effect=RuntimeError("no network")), patch.object(SCAN.time, "sleep"):
+                with self.assertRaises(SCAN.DataAbort):
+                    SCAN.fetch_flow_day(fetcher, day)
+
+    def test_corporate_action_every_column_rejects_bad_values_and_keeps_valid_units(self) -> None:
+        detail_fields = [
+            "(每股配發現金股利)除息",
+            "A. 按普通股股東持股比例每千股無償配股",
+            "按股東持股比例每千股認購",
+            "每股認購金額",
+        ]
+        prepost_fields = [
+            "CashDividend",
+            "StockDividendRatio",
+            "SubscriptionRatioToNewSharesIssued",
+            "SubscriptionPricePerShare",
+        ]
+        valid_detail = {
+            "fields": detail_fields,
+            "data": [["0.12 元／股", "10.5 股", "98.92674000 股", "1,217 元／股"]],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            ledger = _write_ledger(Path(td))
+            fetcher = _FakeFetcher({
+                "twse_exright_20260724_20260821.json": {
+                    "stat": "OK",
+                    "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
+                    "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                },
+                "twse_exright_detail_9999_20260810.json": valid_detail,
+                "tpex_prepost.json": [{
+                    "SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": "1150724",
+                    "CashDividend": "1.5", "StockDividendRatio": "",
+                    "SubscriptionRatioToNewSharesIssued": "", "SubscriptionPricePerShare": "",
+                }],
+            })
+            listed, tpex, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=ledger)
+            self.assertAlmostEqual(listed["9999"][0]["cash_dividend"], 0.12, places=12)
+            self.assertAlmostEqual(listed["9999"][0]["stock_dividend_ratio"], 0.0105, places=12)
+            self.assertAlmostEqual(listed["9999"][0]["subscription_ratio"], 0.09892674, places=12)
+            self.assertAlmostEqual(listed["9999"][0]["subscription_price"], 1217.0, places=12)
+            self.assertEqual(tpex["9998"][0]["stock_dividend_ratio"], 0.0)
+            self.assertEqual(cov["unreadable_cells"], [])
+
+        # Corrupt every TWSE TWT49U pure cash cell
+        for bad in ("", "--", "註3", "<missing>"):
+            with self.subTest(table="TWT49U", bad=bad), tempfile.TemporaryDirectory() as td:
+                row = ["115年08月10日", "9999", bad, "息", ""] if bad != "<missing>" else ["115年08月10日", "9999"]
+                fields = ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"]
+                if bad == "<missing>":
+                    row = ["115年08月10日", "9999", "息", ""]
+                    fields = ["資料日期", "股票代號", "權/息", "詳細資料", "權值+息值"]
+                fetcher = _FakeFetcher({
+                    "twse_exright_20260724_20260821.json": {"stat": "OK", "fields": fields, "data": [row]},
+                    "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                })
+                listed, _, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+                self.assertNotIn("9999", listed)
+                self.assertIn("9999", cov["unverified_stocks"])
+                self.assertEqual(len(cov["unreadable_cells"]), 1)
+                self.assertEqual(cov["unreadable_cells"][0]["field"], "權值+息值")
+                self.assertEqual(cov["unreadable_cells"][0]["raw_value"], bad)
+
+        # Corrupt every TWSE TWT49UDetail column (blank allowed on 3 whitelisted cols only; missing/--/註3 always rejected)
+        for col_idx, fname in enumerate(detail_fields):
+            for bad in ("", "--", "註3", "<missing>"):
+                blank_allowed = fname != "(每股配發現金股利)除息"
+                with self.subTest(table="TWT49UDetail", field=fname, bad=bad), tempfile.TemporaryDirectory() as td:
+                    vals = ["0.12 元／股", "10 股", "0 股", "0 元／股"]
+                    d_fields = list(detail_fields)
+                    if bad == "<missing>":
+                        vals.pop(col_idx)
+                        d_fields.pop(col_idx)
+                    else:
+                        vals[col_idx] = bad
+                    fetcher = _FakeFetcher({
+                        "twse_exright_20260724_20260821.json": {
+                            "stat": "OK",
+                            "fields": ["資料日期", "股票代號", "權值+息值", "權/息", "詳細資料"],
+                            "data": [["115年08月10日", "9999", "0.12", "權息", "9999,20260810"]],
+                        },
+                        "twse_exright_detail_9999_20260810.json": {"fields": d_fields, "data": [vals]},
+                        "tpex_prepost.json": [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1150724", "CashDividend": "1", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                    })
+                    listed, _, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+                    if bad == "" and blank_allowed:
+                        self.assertIn("9999", listed)
+                        self.assertEqual(cov["unreadable_cells"], [])
+                    else:
+                        self.assertNotIn("9999", listed)
+                        self.assertIn("9999", cov["unverified_stocks"])
+                        self.assertTrue(any(c["field"] == fname and c["raw_value"] == bad for c in cov["unreadable_cells"]))
+
+        # Corrupt every TPEx prepost column
+        for fname in prepost_fields:
+            for bad in ("", "--", "註3", "<missing>"):
+                blank_allowed = fname != "CashDividend"
+                with self.subTest(table="tpex_prepost", field=fname, bad=bad), tempfile.TemporaryDirectory() as td:
+                    item = {
+                        "SecuritiesCompanyCode": "9998", "ExRrightsExDividendDate": "1150724",
+                        "CashDividend": "1.0", "StockDividendRatio": "0",
+                        "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0",
+                    }
+                    if bad == "<missing>":
+                        del item[fname]
+                    else:
+                        item[fname] = bad
+                    fetcher = _FakeFetcher({"twse_exright_20260724_20260821.json": _twse_empty(), "tpex_prepost.json": [item]})
+                    _, tpex, cov = SCAN.fetch_corporate_actions(fetcher, self.ACTION_START, self.WEEK_END, ledger_path=_write_ledger(Path(td)))
+                    if bad == "" and blank_allowed:
+                        self.assertIn("9998", tpex)
+                        self.assertEqual(cov["unreadable_cells"], [])
+                    else:
+                        self.assertNotIn("9998", tpex)
+                        self.assertIn("9998", cov["unverified_stocks"])
+                        self.assertTrue(any(c["field"] == fname and c["raw_value"] == bad for c in cov["unreadable_cells"]))
+
+    def _run_synthetic_main(self, *, ledger_events: dict, flow_day_map: dict, tpex_prepost: list[dict] | None = None):
+        repo_root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            root = repo / "podcast"
+            tools = root / "tools"
+            (tools / "lib").mkdir(parents=True)
+            (root / "ep70").mkdir()
+            (root / "data").mkdir()
+            shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+            shutil.copy(repo_root / "podcast/data/official-empty-means-zero-fields.json", root / "data/official-empty-means-zero-fields.json")
+            for name in ("friday-release-route.mjs", "workspace-roots.mjs"):
+                shutil.copy(repo_root / "podcast/tools/lib" / name, tools / "lib" / name)
+            (root / "data/tpex-corporate-actions.json").write_text(json.dumps({
+                "covered_from": "2026-06-30", "covered_to": "2026-10-30", "events": ledger_events,
+            }), encoding="utf-8")
+            config = b'{"recordingNotionWriter":"claude-app"}'
+            (repo / ".podcast-local.json").write_bytes(config)
+            entry = {"episode": 70, "air_date": "2026-11-06", "slot_type": "fri", "status": "in_production"}
+            (root / "episode-registry.json").write_text(json.dumps({"active_episode": "ep70", "episodes": {"ep70": entry}}))
+            route = {
+                "schema": "friday-release-route/v1", "episode": "ep70", "air_date": "2026-11-06",
+                "route": "app-owner-ruled", "adoption": "R075/G15-2026-11-02", "producer": "post-close-trigger",
+                "declared_at": "2026-11-06T08:30:00Z",
+                "registry_identity": {k: entry[k] for k in ("episode", "air_date", "slot_type")},
+                "configuration_scope": "route-fields/v1", "configuration_sha256": hashlib.sha256(config).hexdigest(),
+            }
+            (root / "ep70/friday-release-route.json").write_text(json.dumps(route))
+            calendar = b'{"synthetic_calendar_bytes":true}'
+            (root / "ep70/research-mainline-trading-calendar-2026-11-06.json").write_bytes(calendar)
+            history = tools / "history.json"
+            history.write_text(json.dumps({"schema_version": 1, "weeks": [], "called_in": {}}))
+            args = argparse.Namespace(
+                episode=70, week_start=date(2026, 11, 2), week_end=date(2026, 11, 6), price_start=date(2026, 10, 30),
+                company_profile_replay=None, company_profile_replay_intake_sha256=None, output_dir=None, app_raw=True,
+                app_calendar_sha256=hashlib.sha256(calendar).hexdigest(), selection_preflight=None,
+                policy=repo_root / "podcast/data/biaotai-policy-q34-r6-2026-08-09.json",
+                selection_policy=repo_root / "podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                episode_registry=root / "episode-registry.json", episode_types=repo_root / "podcast/tools/episode-types.json",
+                policy_ledger=tools / "ledger.jsonl", cache_dir=repo / "cache", refresh=False, history=history,
+                verified_closure_last_session=None, no_history_write=False, no_policy_ledger_write=False,
+            )
+            days = []
+            cursor = date(2026, 10, 1)
+            while cursor <= args.week_end:
+                if cursor.weekday() < 5:
+                    days.append(cursor)
+                cursor += timedelta(days=1)
+            action_start = days[-SCAN.MAX_LOOKBACK_DAYS]
+            prices = {
+                d: {
+                    "上市": {"9999": {"name": "假股甲", "close": 100.0, "high": 100.0, "shares": 1e7, "turnover": 1e9}},
+                    "上櫃": {"9998": {"name": "假股乙", "close": 100.0, "high": 100.0, "shares": 1e7, "turnover": 1e9}},
+                }
+                for d in days
+            }
+            fake_fetcher = _FakeFetcher({
+                f"twse_exright_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": _twse_empty(),
+                "tpex_prepost.json": tpex_prepost if tpex_prepost is not None else [{"SecuritiesCompanyCode": "9997", "ExRrightsExDividendDate": "1151102", "CashDividend": "0", "StockDividendRatio": "0", "SubscriptionRatioToNewSharesIssued": "0", "SubscriptionPricePerShare": "0"}],
+                f"tpex_exdailyq_{SCAN.compact(action_start)}_{SCAN.compact(args.week_end)}.json": RuntimeError("network down"),
+            })
+            buf = io.StringIO()
+            def fake_fetch_flow_day(fetcher, day, *, unreadable=None):
+                return flow_day_map(day, unreadable)
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(SCAN, "__file__", str(tools / "scan_biaotai.py")))
+                stack.enter_context(patch.object(SCAN, "parse_args", return_value=args))
+                stack.enter_context(patch.object(SCAN, "OfficialFetcher", return_value=fake_fetcher))
+                stack.enter_context(patch.object(SCAN, "fetch_price_history", return_value=(prices, {"market_as_of_date": "2026-11-06", "snapshot_sha256": "a" * 64})))
+                stack.enter_context(patch.object(SCAN, "fetch_flow_day", side_effect=fake_fetch_flow_day))
+                stack.enter_context(patch.object(SCAN, "fetch_benchmarks", return_value={m: {"start": 1000, "end": 1010, "return_pct": 1} for m in ("上市", "上櫃")}))
+                stack.enter_context(patch.object(SCAN, "fetch_company_maps", return_value={"上市": {"9999": {"name": "假股甲", "industry_code": "24", "issued_common_shares": 1e9}}, "上櫃": {"9998": {"name": "假股乙", "industry_code": "24", "issued_common_shares": 1e9}}}))
+                stack.enter_context(patch.object(SCAN.time, "sleep"))
+                stack.enter_context(patch.object(SCAN.sys, "stdout", buf))
+                rc = SCAN.main()
+            return rc, buf.getvalue(), json.loads((root / "ep70/biaotai-raw-scan.json").read_text(encoding="utf-8"))
+
+    def test_main_prints_zero_unreadable_and_handles_four_zero_sub_price_ledger_rows_without_abort(self) -> None:
+        clean_flows = lambda day, unreadable: {
+            "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+            "上櫃": {"9998": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+        }
+        rc, out, payload = self._run_synthetic_main(ledger_events={}, flow_day_map=clean_flows)
+        self.assertEqual(rc, 0)
+        self.assertIn("讀不懂的格子：0", out)
+        self.assertEqual(payload["metadata"]["unreadable_cells_count"], 0)
+        self.assertEqual(payload["validation"]["unreadable_cells_count"], 0)
+
+        # Simulated 4 cash-capital-increase rows with sub_price=0 (matching HA's 1/1 16:43 report)
+        bad_ledger = {
+            "9998": [
+                {"date": "2026-10-16", "cash": 0, "stock_ratio": 0, "sub_ratio": 0.225, "sub_price": 0},
+                {"date": "2026-10-19", "cash": 0, "stock_ratio": 0, "sub_ratio": 0.070, "sub_price": 0},
+                {"date": "2026-10-21", "cash": 0, "stock_ratio": 0, "sub_ratio": 0.280, "sub_price": 0},
+                {"date": "2026-10-23", "cash": 0, "stock_ratio": 0, "sub_ratio": 0.023, "sub_price": 0},
+            ]
+        }
+        rc, out, payload = self._run_synthetic_main(ledger_events=bad_ledger, flow_day_map=clean_flows)
+        self.assertEqual(rc, 0)
+        self.assertIn("讀不懂的格子：4", out)
+        by_id = {row["stock_id"]: row for row in payload["evidence"]}
+        self.assertIs(by_id["9998"]["price"]["corporate_action_verified"], False)
+        self.assertIsNone(by_id["9998"]["price"]["ma20_adjust_verified"])
+        self.assertIs(by_id["9999"]["price"]["corporate_action_verified"], True)
+        self.assertTrue(all(c["file"] == "tpex-corporate-actions.json" and c["field"] == "sub_price" and c["raw_value"] == 0 for c in payload["metadata"]["unreadable_cells"]))
+
+        # Single stock unreadable flow: main continues, other stock unaffected, bad stock has None lots & flow_verified=False
+        def bad_one_flow(day, unreadable):
+            if day == date(2026, 11, 6) and unreadable is not None:
+                unreadable.append({"file": "tpexinsti_20261106.json", "date": "2026-11-06", "stock_id": "9998", "field": "外資", "raw_value": "註3", "reason": "bad"})
+                return {
+                    "上市": {"9999": {"foreign_lots": 100.0, "trust_lots": 100.0, "flow_verified": True}},
+                    "上櫃": {"9998": {"foreign_lots": None, "trust_lots": 100.0, "flow_verified": False}},
+                }
+            return clean_flows(day, unreadable)
+
+        rc, out, payload = self._run_synthetic_main(ledger_events={}, flow_day_map=bad_one_flow)
+        self.assertEqual(rc, 0)
+        self.assertIn("讀不懂的格子：1", out)
+        by_id = {row["stock_id"]: row for row in payload["evidence"]}
+        self.assertIs(by_id["9998"]["gates"]["flow_verified"], False)
+        self.assertIsNone(by_id["9998"]["metrics"]["foreign_lots"])
+        self.assertIsNone(by_id["9998"]["metrics"]["weak_share_ratio"])
+        self.assertIs(by_id["9999"]["gates"]["flow_verified"], True)
+        self.assertEqual(by_id["9999"]["metrics"]["foreign_lots"], 500.0)
+
+        # Verify build_markdown includes unreadable count and detail table
+        md = SCAN.build_markdown({
+            "metadata": {
+                "episode": 70, "rule_source": "scan_biaotai.py", "rule_version": "test",
+                "week_start_zh": "a", "week_end_zh": "b", "price_start_zh": "c",
+                "policy_version": "p", "policy_sha256": "0" * 64,
+                "unreadable_cells_count": 1,
+                "unreadable_cells": [{"file": "t86.json", "date": "2026-11-06", "stock_id": "9998", "field": "外資", "raw_value": "註3"}],
+            },
+            "market_summary": {m: {"benchmark_return_pct": 0.0, "regime": "正常週", "evidence_count": 1, "trigger_count": 0} for m in ("上市", "上櫃")},
+            "main_ranking": [], "expressed_ranking": [], "flow_out_ranking": [], "divergence_ranking": [],
+            "divergence_shadow_ranking": [], "quadrant_34_candidate_counts": {"flow_out": 0, "divergence": 0},
+            "same_quadrant_cooldown": [], "overflow_display": [], "overflow": [], "exits": [],
+        })
+        self.assertIn("讀不懂的格子：1", md)
+        self.assertIn("註3", md)
+
+    def test_missing_shared_empty_means_zero_json_fails_closed(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "podcast"
+            tools = root / "tools"
+            lib = tools / "lib"
+            lib.mkdir(parents=True)
+            shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
+            shutil.copy(repo_root / "podcast/tools/lib/strict-number.mjs", lib / "strict-number.mjs")
+            (root / "data").mkdir()
+            shutil.copy(repo_root / "podcast/data/ordinary-share-rule.json", root / "data/ordinary-share-rule.json")
+            shutil.copy(repo_root / "podcast/data/sector-taxonomy.json", root / "data/sector-taxonomy.json")
+
+            py_res = subprocess.run(
+                ["python3", "-B", "-c", f"import importlib.util; s=importlib.util.spec_from_file_location('m', {str(tools / 'scan_biaotai.py')!r}); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(py_res.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", py_res.stdout + py_res.stderr)
+
+            js_res = subprocess.run(
+                ["node", "--input-type=module", "-e", f"await import({(lib / 'strict-number.mjs').as_uri()!r})"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(js_res.returncode, 0)
+            self.assertIn("official-empty-means-zero-fields.json", js_res.stdout + js_res.stderr)
 
 
 if __name__ == "__main__":

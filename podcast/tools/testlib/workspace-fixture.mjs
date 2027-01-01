@@ -55,6 +55,9 @@ export function scorecardVerifierFixture(cleanup) {
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.copyFileSync(path.join(import.meta.dirname, '..', name), target)
   }
+  const sharedEmptyTarget = path.join(podcast, 'data', 'official-empty-means-zero-fields.json')
+  fs.mkdirSync(path.dirname(sharedEmptyTarget), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, '../../data/official-empty-means-zero-fields.json'), sharedEmptyTarget)
   for (const ep of ['ep49', 'ep51', 'ep52', 'ep53']) fs.mkdirSync(path.join(podcast, ep))
   const config = path.join(repo, '.podcast-local.json')
   fs.writeFileSync(config, JSON.stringify({ workspaceRoot: f.workspace }))

@@ -39,6 +39,8 @@ function fixture(t) {
     const source = path.join(import.meta.dirname, name)
     if (fs.existsSync(source)) fs.copyFileSync(source, path.join(root, 'tools', name))
   }
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+  fs.copyFileSync(path.join(import.meta.dirname, '../data/official-empty-means-zero-fields.json'), path.join(root, 'data', 'official-empty-means-zero-fields.json'))
   for (const ep of ['ep73', 'ep75']) fs.mkdirSync(path.join(root, ep))
   const entry = (episode, air_date, status) => ({ episode, air_date, status, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, exception: null })
   write(path.join(root, 'episode-registry.json'), { schema_version: 1, active_episode: 'ep75', episodes: {

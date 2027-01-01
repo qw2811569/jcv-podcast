@@ -14,6 +14,39 @@
 //
 // 也就是：**修這個 bug 的人自己又寫了兩次**。所以它必須是一支共用函式，不是每處各寫一遍。
 
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const EMPTY_MEANS_ZERO_PATH = fileURLToPath(new URL('../../data/official-empty-means-zero-fields.json', import.meta.url))
+
+function loadOfficialEmptyMeansZeroFields() {
+  const parsed = JSON.parse(fs.readFileSync(EMPTY_MEANS_ZERO_PATH, 'utf8'))
+  if (parsed?.schema_version !== 1 || !parsed.fields || typeof parsed.fields !== 'object' || Array.isArray(parsed.fields)) {
+    throw new Error(`空白代表 0 白名單格式不合法：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  const entries = Object.entries(parsed.fields)
+  if (entries.length === 0) {
+    throw new Error(`空白代表 0 白名單不得為空：${EMPTY_MEANS_ZERO_PATH}`)
+  }
+  const frozen = {}
+  for (const [key, spec] of entries) {
+    if (
+      !spec || typeof spec !== 'object'
+      || typeof spec.allowBlankString !== 'boolean'
+      || typeof spec.allowUndefined !== 'boolean'
+      || typeof spec.reason !== 'string' || !spec.reason.trim()
+    ) {
+      throw new Error(`空白代表 0 白名單條目不合法：${key}`)
+    }
+    frozen[key] = Object.freeze({
+      allowBlankString: spec.allowBlankString,
+      allowUndefined: spec.allowUndefined,
+      reason: spec.reason,
+    })
+  }
+  return Object.freeze(frozen)
+}
+
 /** 只接受真正的 number 型別且有限；null／''／boolean／numeric string 一律回 null。
  * @param {unknown} value
  * @returns {number | null}
@@ -57,78 +90,7 @@ export const describeValue = (value) =>
  * 即使列在此表，碰到 `null`、`"--"`、`"尚未公告"`、`"註4"` 等仍一律報錯。
  * @type {Readonly<Record<string, Readonly<EmptyMeansZeroSpec>>>}
  */
-export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = Object.freeze({
-  'TPEx tpex_exright_prepost.StockDividendRatio': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表純除息／純現增時，配股率欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TPEx tpex_exright_prepost.SubscriptionRatioToNewSharesIssued': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表無現金增資時，認購率欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TPEx tpex_exright_prepost.SubscriptionPricePerShare': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TPEx 除權息表無現金增資時，認購價欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.A. 按普通股股東持股比例每千股無償配股': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細純現增時，無償配股欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.按股東持股比例每千股認購': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細無現金增資時，認購股數欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'TWSE TWT49UDetail.每股認購金額': Object.freeze({
-    allowBlankString: true,
-    allowUndefined: false,
-    reason: 'TWSE 除權明細無現金增資時，每股認購金額欄留空代表 0（缺欄／undefined 仍必報錯）',
-  }),
-  'sector-board/v1.corporate_actions.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '純現金股利事件物件未帶 stock_dividend_ratio（undefined）代表 0',
-  }),
-  'sector-board/v1.corporate_actions.subscription_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '無現金增資事件物件未帶 subscription_ratio（undefined）代表 0',
-  }),
-  'corporate_action_event.cash_dividend': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.subscription_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'corporate_action_event.subscription_price': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '內部公司行動物件省略未發生項（undefined）代表 0',
-  }),
-  'return-basis-scan.cash_dividend_per_share': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '一般報酬掃描未申報現金股利時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋',
-  }),
-  'return-basis-scan.stock_dividend_ratio': Object.freeze({
-    allowBlankString: false,
-    allowUndefined: true,
-    reason: '一般報酬掃描未申報配股率時省略欄位（undefined）代表 0；明確帶空字串、null 或不可解析文字仍必擋',
-  }),
-})
+export const OFFICIAL_EMPTY_MEANS_ZERO_FIELDS = loadOfficialEmptyMeansZeroFields()
 
 const STRICT_PLAIN_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u
 const STRICT_UNIT_NUMBER_RE = /^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s*(?:元[／/]股|股))?$/u
