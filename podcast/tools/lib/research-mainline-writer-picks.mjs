@@ -2085,16 +2085,12 @@ export function commitWriterPicksIssuance({
 
 // ---------------------------------------------------------------- writer-readable result file
 
-function isMissingAmbushSectionResult(result) {
+/** @param {any} result @returns {boolean} */
+export function isMissingAmbushSectionResult(result) {
   if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
-  return result.errors.some(err => {
-    if (String(err?.code ?? '') !== 'FORMAT') return false
-    const field = String(err.field ?? '')
-    const got = String(err.got ?? err.written ?? '')
-    if (field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(got)) return true
-    const text = `${field} ${got} ${err.expected ?? err.official ?? ''}`
-    return /偷偷埋伏/u.test(text) && /沒|缺|找不|無|missing/iu.test(text)
-  })
+  return result.errors.some(err => String(err?.code ?? '') === 'FORMAT'
+    && String(err?.field ?? '') === '## 偷偷埋伏'
+    && /^找到\s*0\s*段/u.test(String(err?.got ?? err?.written ?? '')))
 }
 
 export function formatAmbushResultMarkdown(result, now = new Date()) {
@@ -2294,7 +2290,9 @@ export function formatWriterPicksAlert(result) {
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
                 : isMissingAmbushSectionResult(result)
                   ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
-                  : SUCCESS_STATUSES.has(result.status)
+                  : result.status === 'VERIFY_FAILED'
+                    ? `韭菜之聲｜${ep} 偷偷埋伏有欄位沒填好`
+                    : SUCCESS_STATUSES.has(result.status)
                     ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
                     : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
   return { title, body: lines.join('\n') }

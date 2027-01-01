@@ -103,6 +103,13 @@ export async function resolveRawFirstMode(ctx) {
  * @param {{ prepareCowork: (ctx: PostCloseContext) => Promise<number> }} deps
  */
 export async function runReadOnlyRetry(ctx, { prepareCowork }) {
+  if (ctx.rawFirstMode === 'delivered') {
+    const registry = JSON.parse(fs.readFileSync(path.join(ctx.podcastDir, 'episode-registry.json'), 'utf8'))
+    if (registry?.episodes?.[ctx.activeEpisode]?.status === 'published') {
+      logLine(ctx, `${logStamp(new Date(), ctx.env)} RETRY_NOOP ${ctx.activeEpisode}：這集已上架，不用再做`)
+      throw new PostCloseExit(0)
+    }
+  }
   if (ctx.rawFirstMode === 'consumed-drift') {
     await blockRetry(
       ctx,

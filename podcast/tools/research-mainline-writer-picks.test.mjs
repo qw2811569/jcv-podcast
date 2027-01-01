@@ -1287,6 +1287,18 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交「偷偷埋伏」這一段/)
   }
 
+  // 4b) Section present with only a missing field (e.g. 本人說好) -> MUST NOT say 沒交
+  {
+    const f = setupReal(0, { review: buildReviewMd().replace(/^- 本人說好：.*\n/mu, '') })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.match(sent[0].title, /偷偷埋伏有欄位沒填好/)
+    assert.doesNotMatch(sent[0].title, /沒交/)
+    assert.doesNotMatch(sent[0].body, /沒交/)
+    assert.doesNotMatch(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交/)
+  }
+
   // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
   for (const who of ['', '寫稿對話', 'Codex，gpt-5']) {
     const f = setupReal(0, { review: buildReviewMd({ who }) })

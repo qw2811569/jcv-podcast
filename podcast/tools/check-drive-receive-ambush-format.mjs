@@ -9,7 +9,8 @@ import { sha256 } from './lib/sha256.mjs'
 import { isValidIsoDate } from './lib/calendar-date.mjs'
 import { rule } from './lib/shared-rules.mjs'
 import { parseResearchMainlineTradingCalendar, resolveResearchMainlineNextWeekTradingDays } from './lib/research-mainline-strategy.mjs'
-import { DEFAULT_AMBUSH_CHECKER_REL, resolveWriterCloseDates, validateWriterPickerAttribution } from './lib/research-mainline-writer-picks.mjs'
+import { DEFAULT_AMBUSH_CHECKER_REL, isMissingAmbushSectionResult, resolveWriterCloseDates, validateWriterPickerAttribution } from './lib/research-mainline-writer-picks.mjs'
+import { verifyDriveReceiptFile } from './lib/research-mainline-lineage.mjs'
 import { jobPaths } from './lib/research-mainline-inspect.mjs'
 
 /** @typedef {{ code: string, field: string, got: string, expected: string }} FormatError */
@@ -36,15 +37,16 @@ const loadCal = (year, baseCal) => {
 /** @param {FormatError[]} rawErrors @returns {{ total: number, lines: Array<{ text: string, n: number }> }} */
 function groupErrors(rawErrors) {
   const list = rawErrors.map(normErr)
-  const zero = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(e.got))
-  if (zero) return { total: 1, lines: [{ text: truncLine('1. 找不到「## 偷偷埋伏」這一段（空手也要交）'), n: 1 }] }
+  if (isMissingAmbushSectionResult({ status: 'VERIFY_FAILED', errors: list })) return { total: 1, lines: [{ text: truncLine('1. 找不到「## 偷偷埋伏」這一段（空手也要交）'), n: 1 }] }
   const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
   if (dup) return { total: 1, lines: [{ text: truncLine(`1. ${dup.got}「## 偷偷埋伏」，請只留 1 段`), n: 1 }] }
   /** @type {Map<string, FormatError[]>} */
   const byKey = new Map()
   /** @param {string} g */
   const isMissing = g => /^(?:缺欄|缺段|沒有表格)/u.test(g)
+  const missingFields = new Set(list.filter(e => e.code === 'FORMAT' && isMissing(e.got)).map(e => normField(e.field)))
   for (const item of list) {
+    if (item.got === '空白' && missingFields.has(normField(item.field))) continue
     const k = `${item.code}::${normField(item.field)}::${item.expected}`
     const prevs = byKey.get(k) ?? []
     if (prevs.some(p => p.got === item.got)) continue
@@ -75,9 +77,10 @@ export function checkRoundAmbushFormat({ podcastDir, receivedRoot, episode, revi
   const root = fs.realpathSync(podcastDir), recRoot = fs.realpathSync(receivedRoot), roundRel = `${episode}/r${revision}`
   const receiptRaw = readRegular(recRoot, `${roundRel}/receipt.json`)
   /** @type {any} */ const receipt = receiptRaw ? (() => { try { return JSON.parse(receiptRaw.toString('utf8')) } catch { return null } })() : null
-  const row = receipt?.episode === episode && receipt?.revision === revision ? (/** @type {any[]} */ (receipt.files ?? [])).find(f => f?.name === 'candidate-review.md') : null
-  const reviewRaw = row ? readRegular(recRoot, `${roundRel}/candidate-review.md`) : null
-  if (!reviewRaw || reviewRaw.length !== row.bytes || sha256(reviewRaw) !== row.sha256) return { status: 'TOOL_ERROR', error_code: 'REVIEW_INVALID' }
+  const verified = receipt?.episode === episode && receipt?.revision === revision
+    ? verifyDriveReceiptFile({ root: recRoot, roundRel, receipt, name: 'candidate-review.md', readFile: readRegular })
+    : null
+  if (!verified?.ok) return { status: 'TOOL_ERROR', error_code: 'REVIEW_INVALID' }
   let dates
   try {
     const selYear = Number(selectionDate.slice(0, 4)), calRaw = readRegular(root, jobPaths(episode, selectionDate).calendar)

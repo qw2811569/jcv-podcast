@@ -804,7 +804,8 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             msg1='第 1 輪偷偷埋伏有 2 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9991」，應該「有效代碼」'
             rc,res,_,_=run_case([r1],{1:{'status':'FORMAT_ERROR','count':2,'message':msg1}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',1))
-            self.assertEqual(json.loads(state_file.read_text()),{'message':msg1})
+            dl='\n要改的話，21:00 前把整份稿交成新的一輪'
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg1+dl})
             rc,res,_,_=run_case([r1],{1:{'status':'FORMAT_ERROR','count':2,'message':msg1}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'quiet',1))
             # 3. Newer round partial fix -> send updated once
@@ -812,12 +813,12 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             msg2='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.進場理由：寫了「空白」，應該「填寫理由」'
             rc,res,_,_=run_case([r1,r2],{2:{'status':'FORMAT_ERROR','count':1,'message':msg2}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',2))
-            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2})
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2+dl})
             # 4. Newer round all fixed -> quiet, last-sent untouched
             r3=put_rev(3,all3)
             rc,res,_,_=run_case([r1,r2,r3],{3:{'status':'FORMAT_OK','count':0,'message':''}})
             self.assertEqual((rc,len(sent)),(0,2))
-            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2})
+            self.assertEqual(json.loads(state_file.read_text()),{'message':msg2+dl})
             # 5. Tool error -> send once; recover with errors -> send format alert
             r4=put_rev(4,all3)
             rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'}})
@@ -825,7 +826,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertIn('第 4 輪：檢查格式的工具跑不起來（TOOL_TIMEOUT）',sent[-1][1])
             msg4='第 4 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9992」，應該「有效代碼」'
             rc,res,_,_=run_case([r1,r2,r3,r4],{4:{'status':'FORMAT_ERROR','count':1,'message':msg4}})
-            self.assertEqual((rc,len(sent)),(0,4)); self.assertEqual(sent[-1][1],f'{msg4}\n（16:00 檢查）')
+            self.assertEqual((rc,len(sent)),(0,4)); self.assertEqual(sent[-1][1],f'{msg4}\n要改的話，21:00 前把整份稿交成新的一輪\n（16:00 檢查）')
             # 6. No channel / disabled -> no save; restored -> send
             r5=put_rev(5,all3)
             msg5='第 5 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 入選1.代碼：寫了「9993」，應該「有效代碼」'
@@ -833,7 +834,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                 channel[0]=ch
                 rc,res,_,_=run_case([r1,r2,r3,r4,r5],{5:{'status':'FORMAT_ERROR','count':1,'message':msg5}})
                 self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,ch,4))
-                self.assertEqual(json.loads(state_file.read_text()),{'message':msg4})
+                self.assertEqual(json.loads(state_file.read_text()),{'message':msg4+dl})
             channel[0]='notified'
             rc,res,_,_=run_case([r1,r2,r3,r4,r5],{5:{'status':'FORMAT_ERROR','count':1,'message':msg5}})
             self.assertEqual((rc,res.get('ambush_notice'),len(sent)),(0,'notified',5))
@@ -940,15 +941,16 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                 if want_n in (1,3) and hhmm!='16:15' and hhmm!='16:20':
                     self.assertTrue(sent_rows()[-1]['body'].endswith(f'（{hhmm} 檢查）'))
             self.assertNotIn('檢查）',json.loads(state_file.read_text())['message'])
+            self.assertIn('要改的話，21:00 前把整份稿交成新的一輪',json.loads(state_file.read_text())['message'])
             # Blocker 1: deduped does NOT save state, next tick retries
             r1d=put_rev(2,all3)
             msg_d='第 2 輪偷偷埋伏有 1 處格式要改，不改會入不了帳\n1. [FORMAT] 本人說好：缺欄'
             res,_=run_at('2027-01-08T16:25:00+08:00',[r1d],{2:{'status':'FORMAT_ERROR','count':1,'message':msg_d}},ambush_alert=lambda t,b:'deduped')
             self.assertEqual(res.get('ambush_notice'),'deduped')
-            self.assertEqual(json.loads(state_file.read_text())['message'],msg_a)
+            self.assertEqual(json.loads(state_file.read_text())['message'],msg_a+'\n要改的話，21:00 前把整份稿交成新的一輪')
             res,_=run_at('2027-01-08T16:30:00+08:00',[r1d],{2:{'status':'FORMAT_ERROR','count':1,'message':msg_d}})
             self.assertEqual(res.get('ambush_notice'),'notified')
-            self.assertEqual(json.loads(state_file.read_text())['message'],msg_d)
+            self.assertEqual(json.loads(state_file.read_text())['message'],msg_d+'\n要改的話，21:00 前把整份稿交成新的一輪')
             # Major 1: r2 complete w/ error + r3 partial (title + review OK) -> reports r2; once r3 complete OK -> quiet
             sent_before=len(sent_rows())
             r3_part=put_rev(3,['title-and-description.md','candidate-review.md'],complete=False)
@@ -1202,5 +1204,65 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             raw_r10_doc=json.loads(raw_r10.stdout)
             self.assertTrue(all('入選 2' in e['field'] for e in raw_r10_doc['errors']),raw_r10_doc['errors'])
             self.assertNotIn('_title',json.dumps(raw_r10_doc['record'],ensure_ascii=False))
+            # Integration follow-up: Item 3 (deadline from window.end, omitted >= end, kept on published w/ format error),
+            # Item 4 (missing field emits FORMAT 缺欄 + COUNT 空白 -> count 1), Item 5 (duplicate receipt file -> REVIEW_INVALID)
+            deadline_end='20:30'
+            c_dl={**c,'window':{**c['window'],'end':deadline_end}}
+            self.assertEqual(m._ambush_deadline_line(dt.datetime.fromisoformat('2027-01-08T20:59:00+08:00'),'21:00'),'要改的話，21:00 前把整份稿交成新的一輪')
+            self.assertIsNone(m._ambush_deadline_line(dt.datetime.fromisoformat('2027-01-08T21:00:00+08:00'),'21:00'))
+            self.assertIsNone(m._ambush_deadline_line(dt.datetime.fromisoformat('2027-01-08T21:05:00+08:00'),'21:00'))
+            (podcast/'episode-registry.json').write_text(json.dumps({
+                'active_episode':ep,
+                'episodes':{ep:{'episode':67,'air_date':'2027-01-08','slot_type':'fri','status':'published'}},
+            }))
+            (Path(c['candidate_root'])/ep/'r5').mkdir(parents=True,exist_ok=True)
+            (Path(c['candidate_root'])/ep/'r5'/'delivery-state.json').write_text(json.dumps({'status':'DELIVERED','episode':ep,'revision':5,'complete':True}))
+            dl_alerts=[]
+            r_dl=put_rev_pub=rec/ep/'r6'; r_dl.mkdir(parents=True,exist_ok=True)
+            raw_dl=b'## test'
+            (r_dl/'candidate-review.md').write_bytes(raw_dl)
+            (r_dl/'receipt.json').write_text(json.dumps({'episode':ep,'revision':6,'complete':False,'files':[
+                {'name':'candidate-review.md','path':str(r_dl/'candidate-review.md'),'bytes':len(raw_dl),'sha256':hashlib.sha256(raw_dl).hexdigest()}
+            ]}))
+            sel_dl={'episode':ep,'selection_reason':'NO_UNAMBIGUOUS_COMPLETE_REVISION','selected_revision':None,'latest_seen_revision':6,'latest_complete_revision':None,'ready_receipts':[],
+                    'revisions':[{'revision':6,'receipt':str(r_dl/'receipt.json'),'complete':False}]}
+            class DriveDl:
+                def close(self): pass
+            m.run_tick(c_dl,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T20:00:00+08:00'),
+                       drive_factory=DriveDl,discover=lambda *a:sel_dl,deliver=lambda a:{'status':'DELIVERED'},
+                       format_checker=lambda *a:{'status':'FORMAT_ERROR','count':1,'message':'第 6 輪格式錯'},
+                       ambush_alert=lambda t,b:(dl_alerts.append(b) or 'notified'))
+            self.assertEqual(len(dl_alerts),1)
+            self.assertIn('已上架，第 6 輪原件已存',dl_alerts[0])
+            self.assertIn(f'要改的話，{deadline_end} 前把整份稿交成新的一輪',dl_alerts[0])
+            # Tool error only -> no deadline line
+            dl_err=[]
+            c_dl2={**c,'state_root':str(root/'state2')}
+            m.run_tick(c_dl2,root/'contract.json',now=dt.datetime.fromisoformat('2027-01-08T20:00:00+08:00'),
+                       drive_factory=DriveDl,discover=lambda *a:sel_dl,deliver=lambda a:{'status':'DELIVERED'},
+                       format_checker=lambda *a:{'status':'TOOL_ERROR','error_code':'TOOL_TIMEOUT'},
+                       ambush_alert=lambda t,b:(dl_err.append(b) or 'notified'))
+            self.assertNotIn('要改的話',dl_err[0])
+            # Item 4: missing 空手原因 (emits FORMAT 缺欄 + COUNT 空白) -> count 1, keep 缺欄 only
+            miss_cash=(
+                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+            )
+            out_cash=run_fmt(7,'2027-01-08',miss_cash)
+            self.assertEqual((out_cash['status'],out_cash['count']),('FORMAT_ERROR',1),out_cash)
+            self.assertIn('缺欄',out_cash['message'])
+            self.assertNotIn('空白',out_cash['message'])
+            # Item 5: duplicate candidate-review.md entry in receipt.json -> REVIEW_INVALID
+            d8=rec/ep/'r8'; d8.mkdir(parents=True,exist_ok=True)
+            raw8=b'dup'
+            (d8/'candidate-review.md').write_bytes(raw8)
+            row8={'name':'candidate-review.md','path':str(d8/'candidate-review.md'),'bytes':len(raw8),'sha256':hashlib.sha256(raw8).hexdigest()}
+            (d8/'receipt.json').write_text(json.dumps({'episode':ep,'revision':8,'complete':False,'files':[row8,row8]}))
+            p_dup_rec=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
+                                      '--episode',ep,'--revision','8','--air-date','2027-01-08'],capture_output=True,text=True,check=True)
+            self.assertEqual(json.loads(p_dup_rec.stdout),{'status':'TOOL_ERROR','error_code':'REVIEW_INVALID'})
 
 if __name__ == '__main__': unittest.main()

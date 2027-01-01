@@ -649,6 +649,9 @@ def probe_drive_login(contract, now, *, probe_path=None, drive_factory=None, tim
         pass
 
 
+def _ambush_deadline_line(local_dt, window_end):
+    return f'要改的話，{window_end} 前把整份稿交成新的一輪' if local_dt.time() < datetime.time.fromisoformat(window_end) else None
+
 def _is_valid_published_today(registry, episode, local_date):
     entry = (registry.get('episodes') or {}).get(episode) if isinstance(registry, dict) else None
     return isinstance(entry, dict) and entry.get('status') == 'published' and entry.get('air_date') == local_date and type(entry.get('episode')) is int and entry.get('episode') == int(episode[2:])
@@ -773,15 +776,20 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             check_revs = list(dict.fromkeys(rv for rv in (comp_review[-1]['revision'] if comp_review else None, with_review[-1]['revision'] if with_review else None) if rv is not None))
             max_delivered = _max_delivered_revision(contract['candidate_root'], episode) if is_published_today else -1
             parts = [f"已上架，第 {latest_files['revision']} 輪原件已存、不會換掉播出內容"] if is_published_today and latest_files and latest_files['revision'] > max_delivered else []
+            has_format_error = False
             for rv in (check_revs if is_friday else ()):
                 try: fmt = (format_checker or _check_ambush_format_cli)(contract, episode, rv, ep_entry.get('air_date', ''))
                 except Exception: fmt = {'status': 'TOOL_ERROR', 'error_code': 'EXCEPTION'}
                 st = fmt.get('status') if isinstance(fmt, dict) else None
                 if st == 'FORMAT_OK': continue
-                if st == 'FORMAT_ERROR' and isinstance(fmt.get('message'), str) and fmt['message']: parts.append(fmt['message'])
+                if st == 'FORMAT_ERROR' and isinstance(fmt.get('message'), str) and fmt['message']:
+                    has_format_error = True
+                    parts.append(fmt['message'])
                 else: parts.append(f"第 {rv} 輪：檢查格式的工具跑不起來（{(fmt.get('error_code') if st == 'TOOL_ERROR' else 'BAD_STATUS') or 'ERROR'}）")
             ambush_msg = '\n'.join(parts)
-            if len(ambush_msg) > 3800: ambush_msg = ambush_msg[:3790] + '\n…（其餘省略）'
+            if len(ambush_msg) > 3740: ambush_msg = ambush_msg[:3730] + '\n…（其餘省略）'
+            deadline_line = _ambush_deadline_line(local_dt, contract['window']['end']) if has_format_error else None
+            if deadline_line: ambush_msg = f'{ambush_msg}\n{deadline_line}'
             ambush_notice = _send_ambush_message(contract, episode, ambush_msg, checked_hhmm, send_alert=ambush_alert) if parts else 'quiet'
             if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
                 return {'status': 'NO_LATEST_COMPLETE', **({'ambush_notice': ambush_notice} if parts else {})}

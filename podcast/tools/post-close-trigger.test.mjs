@@ -551,6 +551,39 @@ test('重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 r
   assert.match(f.logText(), /RETRY_NOOP ep53/u)
 })
 
+test('JP-124 補一輪：已上架且 delivered 安靜結束（不重驗、不通知）；缺 brief 或未上架照舊', t => {
+  for (const [label, tgEnv] of [['tg-disabled', { PODCAST_DISABLE_TELEGRAM_ALERT: '1' }], ['tg-enabled', { PODCAST_DISABLE_TELEGRAM_ALERT: undefined }]]) {
+    // 1) published + delivered -> exit 0, no re-checks, no alert, witness preserved
+    const pub = makeFixture(t, RETRY_FAKE_NODE(), {
+      ...DELIVERED_EP53,
+      env: tgEnv,
+      registryEntry: { ...DELIVERED_EP53.registryEntry, status: 'published' },
+    })
+    assert.equal(pub.child.status, 0, `${label} pub: ${pub.child.stdout}${pub.child.stderr}`)
+    assert.deepEqual(pub.lines('invocations'), ['tools/check-post-close-witness.mjs --check --episode ep53'], label)
+    assert.equal(pub.witnessBytesAfter, pub.witnessBytesBefore, label)
+    assert.deepEqual(pub.alerts, [], label)
+    assert.match(pub.logText(), /RETRY_NOOP ep53：這集已上架，不用再做/u, label)
+
+    // 2) published + not delivered (no brief) -> runs normal path, never skips as already published
+    const undel = makeFixture(t, RETRY_FAKE_NODE(), {
+      ...WEDNESDAY_EP53,
+      env: tgEnv,
+      existingArtifacts: EXISTING_CANONICALS,
+      existingWitness: CURRENT_WITNESS,
+      registryEntry: { ...WEDNESDAY_EP53.registryEntry, status: 'published' },
+    })
+    assert.doesNotMatch(undel.logText(), /這集已上架，不用再做/u, label)
+    assert.ok(undel.lines('invocations').some(line => line.includes('check-editorial-intake.mjs')), label)
+
+    // 3) in_production + delivered -> runs full normal re-checks
+    const active = makeFixture(t, RETRY_FAKE_NODE(), { ...DELIVERED_EP53, env: tgEnv })
+    assert.equal(active.child.status, 0, `${label} active: ${active.child.stdout}${active.child.stderr}`)
+    assert.doesNotMatch(active.logText(), /這集已上架，不用再做/u, label)
+    assert.ok(active.lines('invocations').some(line => line.includes('check-cowork-brief.mjs')), label)
+  }
+})
+
 test('重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes', t => {
   const f = makeFixture(t, RETRY_FAKE_NODE(
     'if [[ "$1" == *check-cowork-brief.mjs ]]; then exit 6; fi',
