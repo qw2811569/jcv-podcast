@@ -1000,6 +1000,25 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('9989', off_final['excluded'])
         self.assertEqual(off_final['missing_ref_count'], 1)
 
+        # Bad FinMind prev_day close values ('', '--', None) are treated as missing (not TypeError).
+        for bad_close in ('', '--', None):
+            with self.subTest(bad_close=bad_close):
+                def fake_fm_bad_p(ds, **kw):
+                    if ds == 'TaiwanStockPriceAdj' and kw.get('start_date') == PREV_DAY:
+                        rows = [{'stock_id': c, 'close': 100.0, 'Trading_money': 1e8} for c in twse_codes + tpex_codes]
+                        rows[0]['close'] = bad_close
+                        return rows
+                    return []
+
+                fm_bad_wait = self.mod.patch_fm(fake_fm_bad_p, DAY, PREV_DAY, dict(off), final_round=False)
+                with self.assertRaisesRegex(self.mod.NotReady, '1 檔'):
+                    fm_bad_wait('TaiwanStockPriceAdj', start_date=DAY)
+
+                off_bad_final = dict(off)
+                fm_bad_drop = self.mod.patch_fm(fake_fm_bad_p, DAY, PREV_DAY, off_bad_final, final_round=True)
+                self.assertNotIn('9989', {r['stock_id'] for r in fm_bad_drop('TaiwanStockPriceAdj', start_date=DAY)})
+                self.assertEqual(off_bad_final['missing_ref_count'], 1)
+
     def test_finmind_missing_prev_day_normal_stock_waits_then_drops_on_final_round(self):
         urls = make_urls()
         twse_p, twse_d, tpex_p, tpex_d = self._standard_twse_tpex(5)
@@ -1037,6 +1056,25 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertNotIn('9989', d_raw_ids)
         self.assertIn('9989', off_final['excluded'])
         self.assertEqual(off_final['missing_ref_count'], 1)
+
+        # Bad FinMind prev_day close values ('', '--', None) are treated as missing (not TypeError).
+        for bad_close in ('', '--', None):
+            with self.subTest(bad_close=bad_close):
+                def fake_fm_bad_p(ds, **kw):
+                    if ds == 'TaiwanStockPriceAdj' and kw.get('start_date') == PREV_DAY:
+                        rows = [{'stock_id': c, 'close': 100.0, 'Trading_money': 1e8} for c in twse_codes + tpex_codes]
+                        rows[0]['close'] = bad_close
+                        return rows
+                    return []
+
+                fm_bad_wait = self.mod.patch_fm(fake_fm_bad_p, DAY, PREV_DAY, dict(off), final_round=False)
+                with self.assertRaisesRegex(self.mod.NotReady, '1 檔'):
+                    fm_bad_wait('TaiwanStockPriceAdj', start_date=DAY)
+
+                off_bad_final = dict(off)
+                fm_bad_drop = self.mod.patch_fm(fake_fm_bad_p, DAY, PREV_DAY, off_bad_final, final_round=True)
+                self.assertNotIn('9989', {r['stock_id'] for r in fm_bad_drop('TaiwanStockPriceAdj', start_date=DAY)})
+                self.assertEqual(off_bad_final['missing_ref_count'], 1)
 
     def test_finmind_base_uses_jcv_brain_fm_with_retry(self):
         twse_codes, tpex_codes = make_300_codes()
@@ -1247,6 +1285,9 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('18:45:00', r_fail.stdout)
         alerts = [json.loads(l) for l in alert_log.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(alerts), 1)
+        self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+        self.assertTrue(alerts[0]['body'].startswith('【測試】'), alerts[0])
+        self.assertNotIn('人工補跑', alerts[0]['body'])
         self.assertEqual([p.name for p in gdir_fail.iterdir() if p.name.startswith('族群名單-')], [])
 
         # Scenario C: Unresolved X waits until 18:45 final round, succeeds, logs missing_ref=1 and alerts with NO stock code
@@ -1280,7 +1321,10 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('missing_ref=1', r_x.stdout)
         alerts_c = [json.loads(l) for l in alert_log_c.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(alerts_c), 1)
+        self.assertTrue(alerts_c[0]['title'].startswith('【測試】'), alerts_c[0])
+        self.assertTrue(alerts_c[0]['body'].startswith('【測試】'), alerts_c[0])
         self.assertIn('缺參考價剔除 1 檔', alerts_c[0]['body'])
+        self.assertNotIn('人工補跑', alerts_c[0]['body'])
         self.assertNotIn(twse_codes[0], r_x.stdout + r_x.stderr + alerts_c[0]['body'])
 
         # Scenario D: Upload fails (SAME_NAME_DIFFERENT_BYTES) -> missing_ref=1 logged AND included in failure alert
@@ -1320,7 +1364,10 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('SAME_NAME_DIFFERENT_BYTES', r_d.stdout)
         alerts_d = [json.loads(l) for l in alert_log_d.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(alerts_d), 1)
+        self.assertTrue(alerts_d[0]['title'].startswith('【測試】'), alerts_d[0])
+        self.assertTrue(alerts_d[0]['body'].startswith('【測試】'), alerts_d[0])
         self.assertIn('缺參考價剔除 1 檔', alerts_d[0]['body'])
+        self.assertNotIn('人工補跑', alerts_d[0]['body'])
         self.assertNotIn(twse_codes[0], r_d.stdout + r_d.stderr + alerts_d[0]['body'])
 
         # Scenario E1: Attempt starts 18:40 and finishes after deadline (310s) with missing ref
@@ -1356,7 +1403,10 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('missing_ref=1', r_e.stdout)
         alerts_e = [json.loads(l) for l in alert_log_e.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(alerts_e), 1)
+        self.assertTrue(alerts_e[0]['title'].startswith('【測試】'), alerts_e[0])
+        self.assertTrue(alerts_e[0]['body'].startswith('【測試】'), alerts_e[0])
         self.assertIn('缺參考價剔除 1 檔', alerts_e[0]['body'])
+        self.assertNotIn('人工補跑', alerts_e[0]['body'])
         self.assertNotIn(twse_codes[0], alerts_e[0]['body'])
 
         # Scenario E2: Genuinely not ready crossing deadline -> only ONE catch-up attempt (attempt=2), then 1 alert
@@ -1424,7 +1474,10 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertEqual(r_f.returncode, 1)
         alerts_f = [json.loads(l) for l in alert_log_f.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(alerts_f), 1)
+        self.assertTrue(alerts_f[0]['title'].startswith('【測試】'), alerts_f[0])
+        self.assertTrue(alerts_f[0]['body'].startswith('【測試】'), alerts_f[0])
         self.assertIn('缺參考價剔除 1 檔', alerts_f[0]['body'])
+        self.assertNotIn('人工補跑', alerts_f[0]['body'])
         self.assertNotIn(twse_codes[0], r_f.stdout + r_f.stderr + alerts_f[0]['body'])
 
         # Scenario G: Error-agnostic catch-up on WAITING_INDEX_DATA crossing deadline
@@ -1479,6 +1532,159 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertEqual(r_h.returncode, 1)
         self.assertIn('ALARM_BUDGET_EXHAUSTED', r_h.stdout)
         self.assertEqual(len([l for l in alert_log_h.read_text(encoding='utf-8').splitlines() if l.strip()]), 1)
+
+    def test_timeout_expired_preserves_missing_ref_in_alert(self):
+        wg = load_module('wg_timeout_mod', WEEKLY_GROUPS)
+        slow_brain = self.tmp_dir / 'slow_brain.py'
+        slow_brain.write_text(
+            "import sys, time\n"
+            "print('官方除權息：1 檔沒有參考價', file=sys.stderr, flush=True)\n"
+            "time.sleep(5)\n",
+            encoding='utf-8',
+        )
+        env_file = self.tmp_dir / 'finmind.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = self.tmp_dir / 'registry.json'
+        reg.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        alert_log = self.tmp_dir / 'alerts-timeout.jsonl'
+        args = wg.build_parser().parse_args([
+            'list',
+            '--groups-dir', str(self.tmp_dir / 'groups-timeout'),
+            '--finmind-env-file', str(env_file),
+            '--registry', str(reg),
+            '--brain-script', str(slow_brain),
+            '--inbox-folder', 'fakeinboxtimeout12',
+            '--alert-log', str(alert_log),
+            '--day', DAY, '--now', f'{DAY}T18:45:00+08:00',
+        ])
+        clock = wg.Clock(args.now)
+        with mock.patch.object(wg, '_subproc_timeout', return_value=0.3):
+            rc = wg.cmd_list(args, clock, dt.date.fromisoformat(DAY))
+        self.assertEqual(rc, 1)
+        alerts = [json.loads(l) for l in alert_log.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts), 1)
+        self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+        self.assertTrue(alerts[0]['body'].startswith('【測試】'), alerts[0])
+        self.assertIn('子程式逾時', alerts[0]['body'])
+        self.assertIn('缺參考價剔除 1 檔', alerts[0]['body'])
+        self.assertNotIn('人工補跑', alerts[0]['body'])
+
+    def test_brain_failed_crossing_deadline_runs_one_catchup_final_round(self):
+        fail_brain = self.tmp_dir / 'fail_brain.py'
+        calls_file = self.tmp_dir / 'fail_brain_calls.jsonl'
+        fail_brain.write_text(
+            f"import json, pathlib, sys\n"
+            f"p = pathlib.Path({str(calls_file)!r})\n"
+            f"with p.open('a', encoding='utf-8') as fh:\n"
+            f"    fh.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+            f"print('boom', file=sys.stderr, flush=True)\n"
+            f"sys.exit(1)\n",
+            encoding='utf-8',
+        )
+        env_file = self.tmp_dir / 'finmind.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = self.tmp_dir / 'registry.json'
+        reg.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        alert_log = self.tmp_dir / 'alerts-bfail.jsonl'
+        r = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--groups-dir', str(self.tmp_dir / 'groups-bfail'),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--brain-script', str(fail_brain),
+                '--inbox-folder', 'fakeinboxbfail1234',
+                '--alert-log', str(alert_log),
+                '--day', DAY, '--now', f'{DAY}T18:40:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '310',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r.returncode, 1)
+        recorded = [json.loads(l) for l in calls_file.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(recorded), 2, recorded)
+        self.assertNotIn('--final-round', recorded[0])
+        self.assertIn('--final-round', recorded[1])
+        alerts = [json.loads(l) for l in alert_log.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts), 1)
+        self.assertTrue(alerts[0]['title'].startswith('【測試】'), alerts[0])
+        self.assertNotIn('人工補跑', alerts[0]['body'])
+
+    def test_subproc_timeout_clamps_to_remaining_alarm_budget(self):
+        wg = load_module('wg_clamp_mod', WEEKLY_GROUPS)
+        clock = wg.Clock(f'{DAY}T14:00:00+08:00', sim_work_sec=17700)
+        clock.advance_work()
+        # 18000 - 17700 - 60 = 240.0 (< 600 and < 300)
+        self.assertEqual(wg._subproc_timeout(clock, 18000.0, 600), 240.0)
+        self.assertEqual(wg._subproc_timeout(clock, 18000.0, 300), 240.0)
+
+        env_file = self.tmp_dir / 'finmind.env'
+        env_file.write_text(f'FINMIND_TOKEN="{FAKE_TOKEN}"\n', encoding='utf-8')
+        env_file.chmod(0o600)
+        reg = self.tmp_dir / 'registry.json'
+        reg.write_text(json.dumps({'episodes': {
+            'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'in_production'}
+        }}, ensure_ascii=False), encoding='utf-8')
+        args = wg.build_parser().parse_args([
+            'list',
+            '--groups-dir', str(self.tmp_dir / 'groups-clamp'),
+            '--finmind-env-file', str(env_file),
+            '--registry', str(reg),
+            '--inbox-folder', ALT_INBOX_ID,
+            '--alert-log', str(self.tmp_dir / 'alerts-clamp.jsonl'),
+            '--day', DAY, '--now', f'{DAY}T14:00:00+08:00',
+        ])
+        seen_timeouts = []
+
+        def fake_run(cmd, **kw):
+            seen_timeouts.append((cmd[3] if len(cmd) > 3 else '', kw.get('timeout')))
+            if 'groups' in cmd:
+                out_dir = Path(cmd[cmd.index('--out') + 1])
+                obj = {
+                    'version': '2026-12-31.1', 'ep': 'EP86', '基準日': DAY, '上週收盤': PREV_DAY,
+                    '大盤這週': 1.0, '產生時間': f'{DAY}T18:55:00+08:00',
+                    '新名單': {'會動': [], '偏強': [], '偏弱': []},
+                    '舊四格': {'偷偷埋伏（只過籌碼條件）': [], '追高別上': [], '流出要避': [], '看戲別當佈局': []},
+                    '法人算到': PREV_DAY, '候選備用': {'會動': [], '偏強': [], '偏弱': []},
+                    '對答案用': {'可比族群': {}}, 'sha': '',
+                }
+                obj['sha'] = hashlib.sha256(
+                    json.dumps(obj, ensure_ascii=False, sort_keys=True).encode('utf-8')
+                ).hexdigest()
+                (out_dir / f'族群名單-EP86-{DAY}.json').write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
+                (out_dir / f'族群名單-EP86-{DAY}.md').write_text(f"# EP86\n指紋 {obj['sha'][:12]}\n", encoding='utf-8')
+                return subprocess.CompletedProcess(cmd, 0, '', '')
+            manifest = json.loads(Path(cmd[cmd.index('--manifest') + 1]).read_text(encoding='utf-8'))
+            receipt_path = Path(cmd[cmd.index('--receipt') + 1])
+            receipt = {
+                'status': 'DONE',
+                'files': [
+                    {
+                        'relative_path': f['relative_path'],
+                        'parent_id': manifest['allowed_root'],
+                        'readback_sha256': f['sha256'],
+                        'operation': 'CREATED',
+                    }
+                    for f in manifest['files']
+                ],
+            }
+            receipt_path.write_text(json.dumps(receipt, ensure_ascii=False), encoding='utf-8')
+            return subprocess.CompletedProcess(cmd, 0, '', '')
+
+        clock_run = wg.Clock(f'{DAY}T14:00:00+08:00', sim_work_sec=0)
+        clock_run._current = clock_run.start + dt.timedelta(seconds=17700)
+        with mock.patch.object(wg.subprocess, 'run', side_effect=fake_run):
+            rc = wg.cmd_list(args, clock_run, dt.date.fromisoformat(DAY))
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(seen_timeouts), 2, seen_timeouts)
+        self.assertEqual(seen_timeouts[0][1], 240.0)
+        self.assertEqual(seen_timeouts[1][1], 240.0)
 
     def test_no_undefined_globals_static_check(self):
         src = OFFICIAL_SCRIPT.read_text(encoding='utf-8')

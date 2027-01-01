@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 import argparse
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 import threading
@@ -65,6 +66,16 @@ def _parse_float(val, ambush):
 def _parse_positive_float(val, ambush):
     v = _parse_float(val, ambush)
     return v if v is not None and v > 0 else None
+
+
+def _safe_pos_float(val):
+    if isinstance(val, bool) or val is None:
+        return None
+    try:
+        v = float(val)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) and v > 0 else None
 
 
 def _validate_loopback_base(base, flag_name):
@@ -420,10 +431,10 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
                     scales = {}
                     for row in p_rows:
                         code = str(row.get('stock_id') or '')
-                        fm_p = row.get('close')
-                        if code in p_raw and fm_p is not None and fm_p > 0:
+                        fm_p = _safe_pos_float(row.get('close'))
+                        if code in p_raw and fm_p is not None:
                             f = factors.get(code, 1.0)
-                            scales[code] = (p_raw[code] * f) / float(fm_p)
+                            scales[code] = (p_raw[code] * f) / fm_p
                     missing_fm_p = [
                         code for code in d_close
                         if code in p_raw and code not in scales
@@ -476,8 +487,9 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
                 for row in rows:
                     copied = dict(row)
                     scale = scales.get(str(copied.get('stock_id') or ''))
-                    if scale is not None and copied.get('close') is not None and copied['close'] > 0:
-                        copied['close'] = float(copied['close']) * scale
+                    raw_cl = _safe_pos_float(copied.get('close'))
+                    if scale is not None and raw_cl is not None:
+                        copied['close'] = raw_cl * scale
                     out.append(copied)
                 return out
             return fm(dataset, **params)

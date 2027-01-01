@@ -52,9 +52,27 @@ _MODULES = {}
 
 
 class SafeError(Exception):
-    def __init__(self, code, message, *, retryable=False):
+    def __init__(self, code, message, *, retryable=False, missing_ref=None):
         super().__init__(message)
-        self.code, self.message, self.retryable = code, message, retryable
+        self.code, self.message, self.retryable, self.missing_ref = code, message, retryable, missing_ref
+
+
+def _extract_missing_ref(stderr_val, stdout_val=''):
+    parts = []
+    for v in (stderr_val, stdout_val):
+        if isinstance(v, bytes):
+            parts.append(v.decode('utf-8', errors='replace'))
+        elif isinstance(v, str):
+            parts.append(v)
+    m = re.search(r'(\d+)\s*檔沒有參考價', '\n'.join(parts))
+    return int(m.group(1)) if m else None
+
+
+def _is_test_run(args):
+    return args.cmd == 'list' and any(
+        getattr(args, attr, None) is not None
+        for attr in ('inbox_folder', 'official_base', 'finmind_base')
+    )
 
 
 def _load(key, rel):
@@ -413,8 +431,13 @@ def run_brain(brain_script, cmd_args, token, tmp_home, clock, *, timeout_sec=600
     try:
         return subprocess.run([sys.executable, '-I', str(brain_script), *cmd_args],
                               capture_output=True, text=True, timeout=timeout_sec, env=env, check=False)
-    except subprocess.TimeoutExpired:
-        raise SafeError('BRAIN_TIMEOUT', '子程式逾時', retryable=True) from None
+    except subprocess.TimeoutExpired as err:
+        raise SafeError(
+            'BRAIN_TIMEOUT',
+            '子程式逾時',
+            retryable=True,
+            missing_ref=_extract_missing_ref(err.stderr, err.stdout),
+        ) from None
     except OSError:
         raise SafeError('BRAIN_LAUNCH_ERROR', '子程式無法啟動') from None
     finally:
@@ -621,10 +644,9 @@ def cmd_list(args, clock, run_date):
                             child_args.append('--final-round')
                         brain_timeout = _subproc_timeout(clock, args.alarm_budget_sec, 600)
                         proc = run_brain(args.brain_script, child_args, token, tmp_dir, clock, timeout_sec=brain_timeout)
-                        combined_out = (proc.stderr or '') + '\n' + (proc.stdout or '')
-                        m_ref = re.search(r'(\d+)\s*檔沒有參考價', combined_out)
-                        if m_ref:
-                            missing_ref = int(m_ref.group(1))
+                        found_ref = _extract_missing_ref(proc.stderr, proc.stdout)
+                        if found_ref is not None:
+                            missing_ref = found_ref
                         if proc.returncode != 0:
                             raise _classify_brain_error('list', (proc.stdout or '') + '\n' + (proc.stderr or ''))
                         tmp_json = tmp_dir / f'族群名單-{ep}-{base_str}.json'
@@ -644,9 +666,10 @@ def cmd_list(args, clock, run_date):
                 extra = f'local={local_state} drive={",".join(ops)}'
                 if missing_ref > 0:
                     exec_day = clock.now().date().isoformat()
+                    test_prefix = '【測試】' if _is_test_run(args) else ''
                     res = send_ops_alert(
-                        '每週族群名單已產出（含缺參考價剔除）',
-                        f'{ep}（執行 {exec_day}，基準 {base_str}）已產出並上傳，缺參考價剔除 {missing_ref} 檔。',
+                        f'{test_prefix}每週族群名單已產出（含缺參考價剔除）',
+                        f'{test_prefix}{ep}（執行 {exec_day}，基準 {base_str}）已產出並上傳，缺參考價剔除 {missing_ref} 檔。',
                         notification_root=args.notification_root,
                         alert_log=args.alert_log,
                         secret=token,
@@ -656,20 +679,23 @@ def cmd_list(args, clock, run_date):
                           result='DONE', extra=extra)
                 return 0
         except SafeError as err:
+            if err.missing_ref is not None:
+                missing_ref = err.missing_ref
             if err.retryable and clock.now() < deadline_dt:
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
                 if clock.wait_next(deadline_dt, args.retry_interval_sec, args.clock_step_sec):
                     continue
-            if err.retryable and clock.now() >= deadline_dt and not ran_final_round:
+            if clock.now() >= deadline_dt and not ran_final_round and err.code != 'ALARM_BUDGET_EXHAUSTED':
                 log_event(attempt_ts, 'list', ep=ep, day=base_str, attempt=attempt, result=err.code)
                 continue
             exec_day = clock.now().date().isoformat()
-            hint = manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
+            test_prefix = '【測試】' if _is_test_run(args) else ''
+            hint = '' if test_prefix else manual_rerun_hint(args, base_str, typhoon_hint=(err.code == 'WAITING_INDEX_DATA'))
             note = '（不拿前一天頂替）' if err.retryable else ''
             ref_note = f'（缺參考價剔除 {missing_ref} 檔）' if missing_ref > 0 else ''
             _emit_alert_and_log(attempt_ts, args, ep=ep, day_str=base_str, attempt=attempt, code=err.code,
-                                title='每週族群名單未產出',
-                                body=f'{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。{hint}', token=token)
+                                title=f'{test_prefix}每週族群名單未產出',
+                                body=f'{test_prefix}{ep}（執行 {exec_day}，基準 {base_str}）{err.message}{note}{ref_note}。{hint}', token=token)
             return 1
 
 
