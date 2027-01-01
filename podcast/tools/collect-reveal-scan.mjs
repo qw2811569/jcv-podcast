@@ -24,8 +24,11 @@ import {
   podcastDir as defaultPodcastDir,
   rocToIso,
   twseCorporateActionTable,
+  TWSE_NO_DATA_STATUS,
   ymd,
 } from './lib/market-fetch.mjs'
+import { rule } from './lib/shared-rules.mjs'
+const MARKET_CALENDAR_CONTRACT_VERSION = rule('versions.market_calendar_contract')
 import {
   describeValue,
   parseOfficialNumber,
@@ -45,7 +48,6 @@ const CALENDAR_LOOKBACK_DAYS = 14
 const PINNED_FETCH_ATTEMPTS = 3
 const PINNED_FETCH_BACKOFF_MS = [500, 1_500]
 const BENCHMARK_NAME = '發行量加權股價報酬指數'
-const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
 const TPEX_PREPOST_DATASET = 'TPEx tpex_exright_prepost'
 const TPEX_EXDAILYQ_DATASET = 'TPEx exDailyQ'
 const TPEX_ACTION_DATASETS = new Set([TPEX_PREPOST_DATASET, TPEX_EXDAILYQ_DATASET])
@@ -404,7 +406,7 @@ export function sealTradingCalendar(calendar) {
 export function deriveWindowsFromPinnedCalendar(lock, calendar) {
   const { observation, price } = validateLock(lock)
   if (
-    calendar?.contract_version !== 'dual-market-session-calendar-v1'
+    calendar?.contract_version !== MARKET_CALENDAR_CONTRACT_VERSION
     || calendar?.fetch_policy !== 'force_refresh'
     || !Array.isArray(calendar.observations)
     || !calendar.observations.length
@@ -642,7 +644,7 @@ async function collectPinnedCalendar(lock, fetcher) {
     tpex_source_sha256: day.tpex.raw_sha256,
   }))
   const calendar = {
-    contract_version: 'dual-market-session-calendar-v1',
+    contract_version: MARKET_CALENDAR_CONTRACT_VERSION,
     source_policy: 'TWSE MI_INDEX + TPEx dailyQuotes exact returned-date/nonempty-table intersection',
     fetch_policy: 'force_refresh',
     observations,

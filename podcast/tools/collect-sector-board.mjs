@@ -35,6 +35,8 @@ import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
 import { parseOfficialNumber } from './lib/strict-number.mjs'
+import { rule } from './lib/shared-rules.mjs'
+const SECTOR_BOARD_SCHEMA = rule('versions.sector_board')
 
 recordPostcloseStepResult({})
 
@@ -382,7 +384,7 @@ const board = {
 }
 
 const scan = {
-  schema_version: 'sector-board/v1', episode,
+  schema_version: SECTOR_BOARD_SCHEMA, episode,
   window: {
     kind: sessionDates.length === 1 ? 'single_day' : 'multi_day',
     baseline_date: baseline,

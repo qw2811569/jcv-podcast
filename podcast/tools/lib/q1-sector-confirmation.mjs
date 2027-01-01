@@ -1,10 +1,12 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
+import { rule } from './shared-rules.mjs'
 
-export const A2_SELECTION_POLICY_VERSION = 'a2-provisional-r1-2026-08-15'
-export const A3_SELECTION_POLICY_VERSION = 'a3-sector-first-r1-2026-08-23'
-export const A3_RULE_VERSION = 'v5.2-a3-sector-first-r1-2026-08-23'
+export const A2_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a2')
+export const A3_SELECTION_POLICY_VERSION = rule('versions.selection_policy_a3')
+export const A3_RULE_VERSION = rule('versions.biaotai_rule_a3')
+const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
 export const EXPECTED_TAXONOMY_SHA256 =
   'f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43'
 export const MICRO_PP_SCALE = 1_000_000
@@ -27,7 +29,7 @@ const EXPECTED_A3_PRICE_STAGE = {
 }
 
 const EXPECTED_Q1_DAILY_ACCUMULATION = {
-  contract_version: 'q1-daily-one-side-buy-v1',
+  contract_version: rule('versions.q1_daily_one_side_buy'),
   selection_gate: true,
   scope: 'q1_only',
   rule: 'foreign_lots > 0 or trust_lots > 0 on every actual trading day',
@@ -40,7 +42,7 @@ const EXPECTED_Q1_DAILY_ACCUMULATION = {
 }
 
 const EXPECTED_A3_SECTOR_CONTRACT = {
-  contract_version: 'q1-sector-confirmation-v1',
+  contract_version: rule('versions.q1_sector_confirmation'),
   mode: 'leave_candidate_out_peer_price_confirmation_before_a2_rank',
   universe_source: 'full_frozen_evidence',
   taxonomy: {
@@ -338,8 +340,8 @@ export function validateA3SelectionPolicy(selectionPolicy) {
     errors.push('A3 不得改動 Q3 canonical semantics')
   }
   if (selectionPolicy.selected_prefix_preflight?.contract_version !==
-        'selected-prefix-preflight-v1') {
-    errors.push('A3 必須沿用 selected-prefix-preflight-v1')
+        SELECTED_PREFIX_PREFLIGHT_CONTRACT) {
+    errors.push(`A3 必須沿用 ${SELECTED_PREFIX_PREFLIGHT_CONTRACT}`)
   }
   if (!exactObject(selectionPolicy.adoption, {
     owner_override_episode: 48,

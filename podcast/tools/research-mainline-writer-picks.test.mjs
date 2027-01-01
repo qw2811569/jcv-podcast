@@ -2751,6 +2751,8 @@ idx_path.write_text(json.dumps(idx))
 test('17. JP-92 真 build-ambush-data.py 搭配兩年合一休市表，不卡休市表而停在抓收盤連線', async t => {
   const f = makeTempPodcast(t, { episode: 'ep84', airDate: '2026-12-25', policyVersion: 'v4', revealEpisode: 'ep85', revealAirDate: '2027-01-01' })
   writeFile(f.root, DEFAULT_AMBUSH_DATA_BUILDER_REL, fs.readFileSync(path.join(REPO_PODCAST, DEFAULT_AMBUSH_DATA_BUILDER_REL)))
+  writeFile(f.root, 'tools/lib/shared_rules.py', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared_rules.py')))
+  writeFile(f.root, 'tools/lib/shared-rules.json', fs.readFileSync(path.join(REPO_PODCAST, 'tools/lib/shared-rules.json')))
   const realYearsBytes = fs.readFileSync(path.join(REPO_PODCAST, 'tools/fixtures/twse-holiday-schedule/years-2026-2027.json'))
   const calRef = writeFile(f.root, 'ep84/research-mainline-trading-calendar-2026-12-25.json', realYearsBytes)
   const { ensureAmbushData } = await import('./lib/research-mainline-writer-picks.mjs')

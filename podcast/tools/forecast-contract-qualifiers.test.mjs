@@ -65,6 +65,8 @@ function makeFixture() {
     'q1-sector-confirmation.mjs',
     'strategy-governance.mjs',
     'workspace-roots.mjs',
+    'shared-rules.mjs',
+    'shared-rules.json',
 
     'friday-release-markers.mjs',
   ]) {

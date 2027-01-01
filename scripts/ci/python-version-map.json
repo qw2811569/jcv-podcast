@@ -246,6 +246,10 @@
       "version": "3.14",
       "caller": "mac-mini / CLI python3 (Homebrew 3.14.5)"
     },
+    "podcast/tools/lib/shared_rules.py": {
+      "version": "both",
+      "caller": "podcast/tools/build-ambush-data.py"
+    },
     "podcast/tools/lib/transcript-drive-adapter.py": {
       "version": "both",
       "caller": "transitive import from deploy/prod-controller/controller.py, podcast/tools/run-postrecord-drive.py (also mac-mini / CLI python3 (Homebrew 3.14.5))"

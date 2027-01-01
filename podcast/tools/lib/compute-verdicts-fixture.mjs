@@ -31,6 +31,8 @@ export const COMPUTE_VERDICTS_FIXTURE_FILES = [
   'tools/lib/research-mainline-price-evidence.mjs',
   'tools/lib/reveal-daily-contract.mjs',
   'tools/lib/market-fetch.mjs',
+  'tools/lib/shared-rules.mjs',
+  'tools/lib/shared-rules.json',
   'tools/lib/official-vm-transport.mjs',
   'tools/lib/postclose-step-result.mjs',
   'tools/lib/input-tolerance.mjs',
@@ -80,6 +82,10 @@ export function inspectFixtureImports(root, entries = COMPUTE_VERDICTS_FIXTURE_F
         const target = path.resolve(path.dirname(file), specifier)
         const relative = path.relative(root, target)
         if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('依賴超出 fixture：' + specifier)
+        if (!target.endsWith('.mjs')) {
+          if (!fs.existsSync(target)) throw new Error('缺少非 mjs 依賴：' + relative)
+          continue
+        }
         visit(target)
       }
     }

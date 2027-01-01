@@ -15,6 +15,8 @@ const modules = [
   'lib/disclosure-stock-name.mjs',
   'lib/biaotai-seat-policy.mjs',
   'lib/q1-sector-confirmation.mjs',
+  'lib/shared-rules.mjs',
+  'lib/shared-rules.json',
   'lib/strategy-governance.mjs',
   'lib/workspace-roots.mjs',
   'preflight-new-call.mjs',

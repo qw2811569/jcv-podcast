@@ -248,6 +248,7 @@
   "podcast/tools/notion-recording-delivery.test.mjs": {"group": "fast"},
   "podcast/tools/notion-stdio-client.test.mjs": {"group": "rest"},
   "podcast/tools/official-transport-integration.test.mjs": {"group": "fast"},
+  "podcast/tools/one-rule-one-place.test.mjs": {"group": "fast"},
   "podcast/tools/owner-ruled-card-retro.test.mjs": {"group": "fast"},
   "podcast/tools/owner-ruled-card.test.mjs": {"group": "fast"},
   "podcast/tools/parent-friday-transcript.test.mjs": {"group": "rest"},

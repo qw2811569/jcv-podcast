@@ -6,6 +6,8 @@ import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
 import { validateHybridQuadrantSelection } from './hybrid-quadrant-selection.mjs'
+import { rule } from './shared-rules.mjs'
+const SELECTED_PREFIX_PREFLIGHT_CONTRACT = rule('versions.selected_prefix_preflight')
 
 export const FORMAL_SCANNER_INPUT_HASH_KEY = 'producer:scan_biaotai.py'
 export const EP50_FORMAL_TRANSITION_CONTRACT_VERSION = 'ep50-formal-provenance-transition-v1'
@@ -752,10 +754,10 @@ export function validateFormalScannerProvenance({
   if (finalization.selection_week_end !== scan?.metadata?.selection_week_end) {
     throw new Error('selection-finalization.selection_week_end 與 scan 不一致')
   }
-  if (receipt.contract_version !== 'selected-prefix-preflight-v1' || receipt.gate !== 'PASS' ||
-      scan?.selection_preflight?.contract_version !== 'selected-prefix-preflight-v1' ||
+  if (receipt.contract_version !== SELECTED_PREFIX_PREFLIGHT_CONTRACT || receipt.gate !== 'PASS' ||
+      scan?.selection_preflight?.contract_version !== SELECTED_PREFIX_PREFLIGHT_CONTRACT ||
       scan?.selection_preflight?.gate !== 'PASS') {
-    throw new Error('scan／finalized receipt 必須都是 selected-prefix-preflight-v1 PASS')
+    throw new Error(`scan／finalized receipt 必須都是 ${SELECTED_PREFIX_PREFLIGHT_CONTRACT} PASS`)
   }
 
   const finalizedRoster = receiptRoster(receipt, 'finalized receipt roster')

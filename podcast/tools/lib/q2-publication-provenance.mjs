@@ -2,7 +2,8 @@
 // 本人確認證明「卡有發出」，recorded_at 是「何時得知」，不得當 source_published_at。
 // 兩語言同一份語義由 podcast/tests/fixtures/q2-provenance-parity.json 對帳：同一份 baseline bytes，
 // JS（本檔）與 Python（validate_policy_week_record）都必須得到表上寫死的結論（Codex R11 H6）。
-export const Q2_PUBLICATION_PROVENANCE_CONTRACT = 'q2-publication-provenance/v2'
+import { rule } from './shared-rules.mjs'
+export const Q2_PUBLICATION_PROVENANCE_CONTRACT = rule('versions.q2_publication_provenance')
 const Q2_OWNER_EVIDENCE = new Set(['owner_confirmed_exact_ledger', 'owner_confirmed_reviewed_post'])
 const Q2_PROOF_REF_ROLES = new Set(['owner_confirmation', 'card_html', 'card_asset'])
 export const Q2_V2_BASELINE_FIELDS = [

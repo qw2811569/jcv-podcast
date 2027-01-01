@@ -19,6 +19,8 @@ import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } fr
 import { recordPostcloseStepResult } from './postclose-step-result.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
+export const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
+
 const HERE = path.dirname(new URL(import.meta.url).pathname)
 export const podcastDir = path.resolve(HERE, '../..')
 const RAW_DIR = path.join(podcastDir, 'data/raw')
@@ -428,7 +430,7 @@ export function adjustedTotalReturnPct(startClose, endClose, events = []) {
 
 // TWT49U 查無事件時可能只回 stat。不能套用 cache 層較寬的「查無資料」判定。
 export function twseCorporateActionTable(json, label = 'TWSE TWT49U') {
-  if (json?.stat === '很抱歉，沒有符合條件的資料!') {
+  if (json?.stat === TWSE_NO_DATA_STATUS) {
     if (json.data !== undefined && (!Array.isArray(json.data) || json.data.length)) {
       throw new Error(`${label} stat=NO_DATA 卻有 data 或格式不合法`)
     }

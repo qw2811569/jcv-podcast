@@ -8,6 +8,8 @@ import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { cardWindowClosure } from './lib/market-closure.mjs'
+import { rule } from './lib/shared-rules.mjs'
+const MARKET_CALENDAR_CONTRACT_VERSION = rule('versions.market_calendar_contract')
 
 export const POLICY_PATH = 'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -111,7 +113,7 @@ export function validateScanTradingSessions(scan, n) {
   }
   let expected = weekdays
   if (calendar !== undefined) {
-    if (calendar?.contract_version !== 'dual-market-session-calendar-v1'
+    if (calendar?.contract_version !== MARKET_CALENDAR_CONTRACT_VERSION
       || calendar.selection_slot_date !== dateKey(m.week_end)
       || !Array.isArray(calendar.observations)) fail(`scan market calendar ep${n}`)
     const payload = { ...calendar }
