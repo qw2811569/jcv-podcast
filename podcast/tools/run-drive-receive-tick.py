@@ -682,19 +682,19 @@ def _check_ambush_format_cli(contract, episode, revision, selection_date):
     except subprocess.TimeoutExpired: return {'status': 'TOOL_ERROR', 'error_code': 'TIMEOUT'}
     except Exception: return {'status': 'TOOL_ERROR', 'error_code': 'BAD_JSON'}
 
-def _send_ambush_message(contract, episode, message, *, send_alert=None):
+def _send_ambush_message(contract, episode, message, checked_hhmm, *, send_alert=None):
     if not message: return 'quiet'
     state_file = safe(Path(contract['state_root'])/'ambush-last-sent'/(episode + '.json'))
     try: last = json.loads(state_file.read_bytes()).get('message') if state_file.is_file() else None
     except Exception: last = None
     if last == message: return 'quiet'
-    title = f'韭菜之聲｜{episode.upper()} 收件格式檢查'
+    title, body = f'韭菜之聲｜{episode.upper()} 收件格式檢查', f'{message}\n（{checked_hhmm} 檢查）'
     try:
-        action = send_alert(title, message) if send_alert is not None else json.loads(subprocess.run(
-            [contract['node_binary'], str(safe(contract['podcast_dir'])/'tools/send-ops-alert.mjs'), title, message],
+        action = send_alert(title, body) if send_alert is not None else json.loads(subprocess.run(
+            [contract['node_binary'], str(safe(contract['podcast_dir'])/'tools/send-ops-alert.mjs'), title, body],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20, check=True).stdout).get('action', 'send_failed')
     except Exception: action = 'send_failed'
-    if action in ('notified', 'deduped'):
+    if action == 'notified':
         state_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         tmp = state_file.with_name(f'.{state_file.name}.{os.getpid()}.tmp')
         tmp.write_text(json.dumps({'message': message}, ensure_ascii=False) + '\n', encoding='utf-8')
@@ -762,22 +762,27 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             revisions = selection.get('revisions', [])
             if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
                 return {'status': 'NO_LATEST_COMPLETE'}
-            local_date = now.astimezone(ZoneInfo(contract['window']['timezone'])).date().isoformat()
+            local_dt = now.astimezone(ZoneInfo(contract['window']['timezone']))
+            local_date, checked_hhmm = local_dt.date().isoformat(), local_dt.strftime('%H:%M')
             ep_entry = (registry.get('episodes') or {}).get(episode)
             is_friday = isinstance(ep_entry, dict) and ep_entry.get('slot_type') == 'fri'
             is_published_today = _is_valid_published_today(registry, episode, local_date)
             rev_files = [(r, _receipt_files(r['receipt'])) for r in sorted((r for r in revisions if isinstance(r, dict) and type(r.get('revision')) is int and r['revision'] >= 0 and isinstance(r.get('receipt'), str)), key=lambda r: r['revision'])]
             with_files = [r for r, fs in rev_files if fs]
             with_review = [r for r, fs in rev_files if any(isinstance(f, dict) and f.get('name') == 'candidate-review.md' for f in fs)]
-            latest_files, latest_review = (with_files[-1] if with_files else None), (with_review[-1] if with_review else None)
+            latest_files = with_files[-1] if with_files else None
+            sel_rev = revision if isinstance(revision, int) and any(r['revision'] == revision for r in with_review) else None
+            check_revs = list(dict.fromkeys(rv for rv in (sel_rev, with_review[-1]['revision'] if with_review else None) if rv is not None))
             max_delivered = _max_delivered_revision(contract['candidate_root'], episode) if is_published_today else -1
             parts = [f"已上架，第 {latest_files['revision']} 輪原件已存、不會換掉播出內容"] if is_published_today and latest_files and latest_files['revision'] > max_delivered else []
-            if is_friday and latest_review is not None:
-                try: fmt = (format_checker or _check_ambush_format_cli)(contract, episode, latest_review['revision'], ep_entry.get('air_date', ''))
+            for rv in (check_revs if is_friday else ()):
+                try: fmt = (format_checker or _check_ambush_format_cli)(contract, episode, rv, ep_entry.get('air_date', ''))
                 except Exception: fmt = {'status': 'TOOL_ERROR', 'error_code': 'EXCEPTION'}
-                if fmt.get('status') == 'TOOL_ERROR': parts.append(f"第 {latest_review['revision']} 輪：檢查格式的工具跑不起來（{fmt.get('error_code', 'ERROR')}）")
+                if fmt.get('status') == 'TOOL_ERROR': parts.append(f"第 {rv} 輪：檢查格式的工具跑不起來（{fmt.get('error_code', 'ERROR')}）")
                 elif fmt.get('status') == 'FORMAT_ERROR' and fmt.get('message'): parts.append(fmt['message'])
-            ambush_notice = _send_ambush_message(contract, episode, '\n'.join(parts), send_alert=ambush_alert) if parts else 'quiet'
+            ambush_msg = '\n'.join(parts)
+            if len(ambush_msg) > 3800: ambush_msg = ambush_msg[:3790] + '\n…（其餘省略）'
+            ambush_notice = _send_ambush_message(contract, episode, ambush_msg, checked_hhmm, send_alert=ambush_alert) if parts else 'quiet'
             selected = [r for r in revisions if r['revision'] == revision]
             newer = [r for r in revisions if revision is None or r['revision'] > revision]
             if revision is not None:

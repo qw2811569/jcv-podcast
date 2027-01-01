@@ -127,7 +127,7 @@
     },
     {
       "path": "podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py",
-      "sha256": "924b57da170a0fca3b6ca5caadf17101670a898d774c4c0f56f7cb4640a709df"
+      "sha256": "61405acb88e18046933c460c7953e99f8b35019294ae574ab986dc7a905c0d21"
     },
     {
       "path": "podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json",
@@ -427,7 +427,7 @@
     },
     {
       "path": "podcast/tools/check-drive-receive-ambush-format.mjs",
-      "sha256": "cd44f3a19849bb4ffe0e894c69a0ff9d2b20605b37ee4303136ddb630b64bdbc"
+      "sha256": "be41cf858e7bd2d6bfac077b125b1e832f8829268f99cf49bbd39b7b94661180"
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
@@ -1411,7 +1411,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "4fe876f936d9be31b4cd1e2f26d77d2cec6aef3d5eb12d4c2b9ec14c5098974f"
+      "sha256": "d6f83b51fb265c2971b0b6de29b510b270b6cd534b8d300417c722559f83984b"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1827,7 +1827,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "cec5ce5399258c5eb48011bbaebc0a63422ef201f5261b2829b129ab99626271"
+      "sha256": "0dc2ee2bd8e99b9d1181fd53fe9a724b378db7c0bdf985c1608643d8a89bdb3d"
     },
     {
       "path": "podcast/tools/run-mac-health-lane.sh",

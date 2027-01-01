@@ -3630,11 +3630,18 @@ test('JP-124 R3: v1.0.2/v1.0.3 原模式逐 byte 相同與次週交易日共用�
   fs.writeFileSync(scriptPath, '本週講到假股甲、假股乙。\n', 'utf8')
   fs.writeFileSync(reviewPath, '# 無此段落\n', 'utf8')
   fs.writeFileSync(picksPath, JSON.stringify({
-    結果: '空手', 誰選的: '寫稿對話', 模型: 'claude-test-model', 本人說好: '2027-01-01 17:30', 空手原因: '本週空手',
-    候選池: [{ 代號: '9991', 怎麼找到的: '下週有法說或公告', 完整研究過: '是', 原因: '法說追蹤' }], 入選: [],
+    結果: '選股', 誰選的: '寫稿對話', 模型: 'claude-test-model', 本人說好: '2027-01-01 17:30', 空手原因: '',
+    候選池: [
+      { 代號: '9991', 怎麼找到的: '下週有法說或公告', 完整研究過: '是', 原因: '法說追蹤' },
+      { 代號: '9992', 怎麼找到的: '同一條供應鏈', 完整研究過: '是', 原因: '同業比較' },
+    ],
+    入選: [{
+      代號: '9991', 入選理由: '假理由', 下週催化: '法說', 催化日期: '2027-01-06',
+      催化出處: 'https://example.invalid/mops/9991', 和同業比: '優於 9992', 失效條件: '跌破季線',
+    }],
   }, null, 2))
   const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
-  const out2 = path.join(f.root, 'out2.md'), out3 = path.join(f.root, 'out3.md')
+  const out2 = path.join(f.root, 'out-v102'), out3 = path.join(f.root, 'out-v103')
   for (const args of [
     ['查', '--data', dataDir, '9991', '--同業'],
     ['查', '--data', dataDir, '--事件'],
@@ -3649,10 +3656,13 @@ test('JP-124 R3: v1.0.2/v1.0.3 原模式逐 byte 相同與次週交易日共用�
   }
   const w2 = spawnSync('python3', ['-I', v102Path, '寫出', '--data', dataDir, '--picks', picksPath, '--out', out2, '--script', scriptPath, '--全套'], { env })
   const w3 = spawnSync('python3', ['-I', v103Path, '寫出', '--data', dataDir, '--picks', picksPath, '--out', out3, '--script', scriptPath, '--全套'], { env })
-  assert.equal(w3.status, w2.status)
-  assert.deepEqual(w3.stdout, w2.stdout)
+  assert.equal(w2.status, 0, w2.stdout.toString('utf8') + w2.stderr.toString('utf8'))
+  assert.equal(w3.status, 0, w3.stdout.toString('utf8') + w3.stderr.toString('utf8'))
+  assert.equal(w3.stdout.toString('utf8').replaceAll(out3, '<OUT>'), w2.stdout.toString('utf8').replaceAll(out2, '<OUT>'))
   assert.deepEqual(w3.stderr, w2.stderr)
-  if (fs.existsSync(out2) || fs.existsSync(out3)) assert.deepEqual(fs.readFileSync(out3), fs.readFileSync(out2))
+  for (const fname of ['偷偷埋伏.md', '偷偷埋伏-圖卡.json']) {
+    assert.deepEqual(fs.readFileSync(path.join(out3, fname)), fs.readFileSync(path.join(out2, fname)), `${fname} bytes mismatch`)
+  }
 
   for (const selDate of ['2026-10-16', '2027-01-01']) {
     const cal = selDate.startsWith('2026-') ? f.priorCal : f.calendar

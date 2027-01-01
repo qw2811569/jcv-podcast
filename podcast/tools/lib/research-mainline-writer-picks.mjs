@@ -161,6 +161,22 @@ export function resolveWriterCloseDates({ selectionDate, calendar, priorYearCale
   }
 }
 
+/**
+ * @param {unknown} pickerChannel
+ * @param {unknown} pickerModel
+ */
+export function validateWriterPickerAttribution(pickerChannel, pickerModel) {
+  const channel = String(pickerChannel ?? '').trim()
+  const model = String(pickerModel ?? '').trim()
+  if (RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(channel) && model) return null
+  const rawGot = !channel && !model ? '（空白）' : !model ? channel : `${channel}，${model}`
+  return {
+    code: 'FORMAT', field: '誰選的', got: rawGot, expected: '寫稿對話，模型名 或 排程任務，模型名',
+    written: rawGot, official: '寫稿對話，模型名 或 排程任務，模型名',
+    message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
+  }
+}
+
 // ---------------------------------------------------------------- drive-received loader
 
 const STRICT_ISO_MS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{2})$/u
@@ -1278,26 +1294,14 @@ export function runAmbushPicksChecker({
       unverified,
     }
   }
-  if (!RESEARCH_MAINLINE_V4_PICKER_CHANNELS.includes(parsed.picker_channel) || !parsed.picker_model) {
-    const rawGot = !parsed.picker_channel && !parsed.picker_model
-      ? '（空白）'
-      : !parsed.picker_model
-        ? parsed.picker_channel
-        : `${parsed.picker_channel}，${parsed.picker_model}`
+  const pickerError = validateWriterPickerAttribution(parsed.picker_channel, parsed.picker_model)
+  if (pickerError) {
     return {
       ok: false,
       status: 'VERIFY_FAILED',
       code: 'VERIFY_FAILED',
       tool_ref: toolRef,
-      errors: [{
-        code: 'FORMAT',
-        field: '誰選的',
-        got: rawGot,
-        expected: '寫稿對話，模型名 或 排程任務，模型名',
-        written: rawGot,
-        official: '寫稿對話，模型名 或 排程任務，模型名',
-        message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
-      }],
+      errors: [pickerError],
       unverified,
       record: payload.record,
     }
