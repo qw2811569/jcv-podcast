@@ -265,7 +265,7 @@ def parse_review_text(text, data, format_only=False):
                 rm = dict(zip(hdrs, cells))
                 errs.extend(err('FORMAT', '候選池[{}].{}'.format(ri, f), '空白', '不可空白') for f in ('名稱', '市場', '這週漲跌') if f in rm and not rm[f])
                 pool.append({'代號': rm.get('代號', ''), '怎麼找到的': rm.get('怎麼找到的', ''), '完整研究過': rm.get('完整研究過', ''),
-                             '原因': norm_nl(rm.get('選或不選的原因', '')), '_given': {k: rm.get(k, '') for k in ('名稱', '市場', '這週漲跌')}})
+                             '原因': norm_nl(rm.get('選或不選的原因', '')), '_row': ri, '_given': {k: rm.get(k, '') for k in ('名稱', '市場', '這週漲跌')}})
         elif re.match(r'^入選\s*\d+$', title):
             kv, pv, lv = read_close_kv(bullets(body, title), data['meta'], title, errs)
             errs.extend(err('FORMAT', '{}.{}'.format(title, k), '缺欄', '必填欄位') for k in PICK_G + PICK_J if k not in kv)
@@ -359,7 +359,7 @@ def validate_doc_format(doc, parse_errs, prev_close_date, last_close_date, windo
     rt, pool, picks, picked_by, model, approved, ereason = validate_header_format(doc, errs)
     pool_map = {}
     for i, it in enumerate(pool, 1):
-        validate_pool_item_format(it, '候選池[{}]'.format(i), pool_map, errs, format_only=True)
+        validate_pool_item_format(it, '候選池[{}]'.format(it.get('_row', i)), pool_map, errs, format_only=True)
     validate_pool_sources(pool, errs)
     for i, it in enumerate(picks, 1):
         validate_pick_item_format(it, '入選{}'.format(i), pool_map, window_days, errs, format_only=True)

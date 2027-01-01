@@ -1526,6 +1526,19 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(items['weekly-groups-grade']['expected'], '2027-01-08')
         self.assertEqual(items['weekly-groups-grade']['status'], 'ok')
 
+    def test_weekly_groups_rejects_corrupt_utf8_bytes(self):
+        self._install_real_2026_2027_calendars()
+        self.groups.mkdir(parents=True, exist_ok=True)
+        (self.groups / '族群名單-EP88-2027-01-08.json').write_bytes(
+            '{"基準日":"2027-01-08","名稱":"假族群甲"}'.encode().replace('甲'.encode(), b'\xe7\x94'))
+        (self.groups / '族群名單-EP88-2027-01-08.md').write_bytes(b'# EP88\n')
+        (self.groups / 'grades.jsonl').write_bytes(
+            '{"結算日":"2027-01-08","名稱":"假族群甲"}\n'.encode().replace('甲'.encode(), b'\xe7\x94'))
+        items = self.execute('2027-01-08T19:20:00+08:00')
+        self.assertNotEqual(items['weekly-groups']['status'], 'ok')
+        self.assertIn('名單 JSON 無法讀取', items['weekly-groups']['detail'])
+        self.assertNotEqual(items['weekly-groups-grade']['status'], 'ok')
+
 
 if __name__ == '__main__':
     unittest.main()

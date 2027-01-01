@@ -127,7 +127,7 @@
     },
     {
       "path": "podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py",
-      "sha256": "d1d134ea6ccdc82a39f2829513f1703923beaa72b71b6275aab416b1d2abcb8c"
+      "sha256": "216af028fc3ae683d1895f74e3ae8dbcc1347ad6279d007fd7f641f1251e2ec3"
     },
     {
       "path": "podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json",
@@ -1715,7 +1715,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "893ff4af93abdfc76d0f172c367265af706488f64d3d95267568816b46be908f"
+      "sha256": "aef8ab2a2076472051fe490fb287aad02c23f6e01657218140ba65c33d0d9059"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
