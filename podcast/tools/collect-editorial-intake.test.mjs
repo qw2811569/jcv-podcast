@@ -476,14 +476,18 @@ test('JP-128 R5 重 2：04-07 跨週盤後走真 collector 入口，未變動的
 
     const requested = []
     let phase = 'preclose'
+    const monthFixtures = {
+      '116-03': { year: 2027, month: 3 },
+      '116-04': { year: 2027, month: 4 },
+    }
     st.mock.method(globalThis, 'fetch', async (_url, init) => {
       const form = new URLSearchParams(init.body)
       const market = form.get('TYPEK')
-      const year = Number(form.get('year')) + 1911
-      const month = Number(form.get('month'))
-      const key = `${phase}:${market}:${form.get('year')}-${form.get('month')}`
+      const ymKey = `${form.get('year')}-${form.get('month')}`
+      const { year, month } = monthFixtures[ymKey]
+      const key = `${phase}:${market}:${ymKey}`
       requested.push(key)
-      const wantRow = (phase === 'preclose' || includeRowOnPostclose) && market === 'sii' && form.get('month') === '04'
+      const wantRow = (phase === 'preclose' || includeRowOnPostclose) && market === 'sii' && ymKey === '116-04'
       const html = wantRow ? confRowHtml : emptyMonthHtml
       const events = parseMopsConferenceHtml(html, { market })
       const raw = sha256Bytes(canonicalJson({ market, year, month, html_sha256: sha256Bytes(html), events }))

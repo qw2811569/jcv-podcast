@@ -109,6 +109,9 @@ export async function collectPostclose(ctx, phase, args) {
       ctx.bothMarketsNoData = false
       return 0
     }
+    if (result.stepResult?.both_markets_no_data === true) {
+      ctx.bothMarketsNoData = true
+    }
     if (attempt > 1 && result.deadlineKilled) {
       ctx.collectKind = PENDING_KINDS.has(prevKind) ? prevKind : 'TIMEOUT'
       logLine(ctx, `RETRY_BUDGET phase=${phase} kind=${ctx.collectKind} attempt=${attempt} killed=1`)
@@ -121,9 +124,7 @@ export async function collectPostclose(ctx, phase, args) {
       stepResult: result.stepResult,
     })
     ctx.collectKind = classified.kind
-    if (result.stepResult?.both_markets_no_data === true) {
-      ctx.bothMarketsNoData = true
-    } else if (SINGLE_MARKET_PENDING_KINDS.has(classified.kind)) {
+    if (result.stepResult?.both_markets_no_data !== true && SINGLE_MARKET_PENDING_KINDS.has(classified.kind)) {
       ctx.bothMarketsNoData = false
     }
     if (classified.missingResult) {

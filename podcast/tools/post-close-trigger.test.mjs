@@ -3915,6 +3915,15 @@ test('JP-128 R4 重 1：週三（2027-01-06）與週五（2027-01-08）前兩次
       expectHint: true,
     },
     {
+      name: 'written-then-killed',
+      priorBothNoData: false,
+      sleep: true,
+      writeBeforeSleep: true,
+      status: 'PENDING_OFFICIAL_DATA',
+      kindRe: /TWSE_NOT_PUBLISHED/u,
+      expectHint: true,
+    },
+    {
       name: 'single-market',
       payload: (today) => stepResultPayloadForMarker(`MARKET_PACK_FAILURE TPEX_NOT_PUBLISHED ${today}`),
       status: 'PENDING_OFFICIAL_DATA',
@@ -3934,9 +3943,14 @@ test('JP-128 R4 重 1：週三（2027-01-06）與週五（2027-01-08）前兩次
           ...stepResultPayloadForMarker(`MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED ${c.options.today}`),
           both_markets_no_data: true,
         }
-        const thirdAttempt = m.sleep
-          ? 'sleep 20'
-          : `${writeStepResultShell(m.payload(c.options.today))}\n  exit 1`
+        const priorPayload = m.priorBothNoData === false
+          ? stepResultPayloadForMarker(`MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED ${c.options.today}`)
+          : bothPayload
+        const thirdAttempt = m.writeBeforeSleep
+          ? `${writeStepResultShell(bothPayload)}\n    sleep 20`
+          : m.sleep
+            ? 'sleep 20'
+            : `${writeStepResultShell(m.payload(c.options.today))}\n  exit 1`
         const fake = `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 case "$1" in
@@ -3944,7 +3958,7 @@ case "$1" in
   ${c.failScript})
     echo try >> attempts
     if [ "$(wc -l < attempts)" -le 2 ]; then
-      ${writeStepResultShell(bothPayload)}
+      ${writeStepResultShell(priorPayload)}
       echo 'MARKET_PACK_FAILURE TWSE_NOT_PUBLISHED ${c.options.today}' >&2
       exit 1
     fi
@@ -3969,7 +3983,7 @@ exit 0
         const sent = f.lines('sent').map((line) => JSON.parse(line))
         assert.equal(sent.length, 1, f.logText())
         assert.match(sent[0].body, m.kindRe)
-        if (m.name === 'deadline-killed') {
+        if (m.name === 'deadline-killed' || m.name === 'written-then-killed') {
           assert.match(f.logText(), /POSTCLOSE_DEADLINE_KILLED/u)
           assert.match(f.logText(), /kind=TWSE_NOT_PUBLISHED attempt=3 killed=1/u)
         }
