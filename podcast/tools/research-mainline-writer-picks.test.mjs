@@ -1284,7 +1284,9 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
     assert.equal(res.status, 'VERIFY_FAILED')
     assert.match(sent[0].title, /沒交「偷偷埋伏」這一段/)
-    assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交「偷偷埋伏」這一段/)
+    const missingMd = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(missingMd, /- 結果：沒過（沒交這一段）/)
+    assert.match(missingMd, /沒交「偷偷埋伏」這一段/)
   }
 
   // 4b) Section present with only a missing field (e.g. 本人說好) -> MUST NOT say 沒交
@@ -1297,6 +1299,21 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.doesNotMatch(sent[0].title, /沒交/)
     assert.doesNotMatch(sent[0].body, /沒交/)
     assert.doesNotMatch(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交/)
+  }
+
+  // 4c) miss_cash (delete only 空手原因) -> deduped to 1 line and 有交，差 1 欄
+  {
+    const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] }).replace(/^- 空手原因：.*\n/mu, '') })
+    const { sent, notify } = makeFakeNotify()
+    const res = await runWriterPicks({ podcastDir: f.root, mode: 'scheduled', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+    assert.equal(res.status, 'VERIFY_FAILED')
+    assert.match(sent[0].title, /偷偷埋伏有欄位沒填好/)
+    const errLines = sent[0].body.split('\n').filter(l => l.includes('｜寫了：'))
+    assert.equal(errLines.length, 1, sent[0].body)
+    assert.match(errLines[0], /\[FORMAT\].*缺欄/)
+    const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
+    assert.match(md, /- 結果：沒過（有交，差 1 欄）/)
+    assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
   }
 
   // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務
@@ -1355,10 +1372,15 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
         }],
       }),
     })
-    const { notify } = makeFakeNotify()
+    const { sent, notify } = makeFakeNotify()
     const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
     assert.equal(res.status, shouldPass ? 'VERIFIED_OK' : 'VERIFY_FAILED', `${code} ${pct}`)
-    if (!shouldPass) assert.ok(res.errors.some(e => e.code === 'PRICE'))
+    if (!shouldPass) {
+      assert.ok(res.errors.some(e => e.code === 'PRICE'))
+      assert.doesNotMatch(sent[0].title, /沒填好/)
+      assert.match(sent[0].title, /偷偷埋伏異常（VERIFY_FAILED）/)
+      assert.match(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /- 結果：沒過（數字核對不合 \d+ 處）/)
+    }
   }
 
   // 8) v1.0.1 --全套: deleting financials CSV blocks formal verification even if light CSV exists

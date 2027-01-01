@@ -9,19 +9,17 @@ import { sha256 } from './lib/sha256.mjs'
 import { isValidIsoDate } from './lib/calendar-date.mjs'
 import { rule } from './lib/shared-rules.mjs'
 import { parseResearchMainlineTradingCalendar, resolveResearchMainlineNextWeekTradingDays } from './lib/research-mainline-strategy.mjs'
-import { DEFAULT_AMBUSH_CHECKER_REL, isMissingAmbushSectionResult, resolveWriterCloseDates, validateWriterPickerAttribution } from './lib/research-mainline-writer-picks.mjs'
+import { DEFAULT_AMBUSH_CHECKER_REL, resolveWriterCloseDates, validateWriterPickerAttribution } from './lib/research-mainline-writer-picks.mjs'
+import { groupErrors, normErr } from './lib/ambush-format-errors.mjs'
 import { verifyDriveReceiptFile } from './lib/research-mainline-lineage.mjs'
 import { jobPaths } from './lib/research-mainline-inspect.mjs'
 
-/** @typedef {{ code: string, field: string, got: string, expected: string }} FormatError */
+/** @typedef {import('./lib/ambush-format-errors.mjs').FormatError} FormatError */
 /** @typedef {{ status: 'FORMAT_OK', count: 0, message: '' } | { status: 'FORMAT_ERROR', count: number, message: string } | { status: 'TOOL_ERROR', error_code: string }} CheckResult */
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
-const MAX_LINES = 12, MAX_LINE_CHARS = 300, MAX_BODY_CHARS = 3400
+const MAX_LINES = 12, MAX_BODY_CHARS = 3400
 const CLI_ERROR_CODES = new Set(['ARGUMENTS_REQUIRED', 'INVALID_REVISION', 'INVALID_DATE'])
-/** @param {unknown} f */ const normField = f => String(f ?? '').trim().replace(/^偷偷埋伏\./u, '').replace(/^入選\s+(\d+)\./u, '入選$1.')
-/** @param {any} e @returns {FormatError} */ const normErr = e => ({ code: String(e?.code ?? 'FORMAT'), field: String(e?.field ?? '未知欄位'), got: String(e?.got ?? '—'), expected: String(e?.expected ?? '—') })
-/** @param {string} s */ const truncLine = s => { const cs = Array.from(s); return cs.length > MAX_LINE_CHARS ? `${cs.slice(0, MAX_LINE_CHARS - 1).join('')}…` : s }
 /** @param {string} root @param {string} rel @returns {Buffer | null} */
 const readRegular = (root, rel) => { const full = path.resolve(root, rel); return (full === root || full.startsWith(`${root}${path.sep}`)) && fs.existsSync(full) && fs.realpathSync(full) === full && fs.statSync(full).isFile() ? fs.readFileSync(full) : null }
 /** @param {number} year @param {any} baseCal */
@@ -32,44 +30,6 @@ const loadCal = (year, baseCal) => {
   const parsed = parseResearchMainlineTradingCalendar(bytes)
   if (!parsed.years.includes(year)) throw new Error('CALENDAR_ERROR')
   return parsed
-}
-
-/** @param {FormatError[]} rawErrors @returns {{ total: number, lines: Array<{ text: string, n: number }> }} */
-function groupErrors(rawErrors) {
-  const list = rawErrors.map(normErr)
-  if (isMissingAmbushSectionResult({ status: 'VERIFY_FAILED', errors: list })) return { total: 1, lines: [{ text: truncLine('1. 找不到「## 偷偷埋伏」這一段（空手也要交）'), n: 1 }] }
-  const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
-  if (dup) return { total: 1, lines: [{ text: truncLine(`1. ${dup.got}「## 偷偷埋伏」，請只留 1 段`), n: 1 }] }
-  /** @type {Map<string, FormatError[]>} */
-  const byKey = new Map()
-  /** @param {string} g */
-  const isMissing = g => /^(?:缺欄|缺段|沒有表格)/u.test(g)
-  const missingFields = new Set(list.filter(e => e.code === 'FORMAT' && isMissing(e.got)).map(e => normField(e.field)))
-  for (const item of list) {
-    if (item.got === '空白' && missingFields.has(normField(item.field))) continue
-    const k = `${item.code}::${normField(item.field)}::${item.expected}`
-    const prevs = byKey.get(k) ?? []
-    if (prevs.some(p => p.got === item.got)) continue
-    if (item.got === '空白' && prevs.some(p => isMissing(p.got))) continue
-    const next = isMissing(item.got) ? [...prevs.filter(p => p.got !== '空白'), item] : [...prevs, item]
-    byKey.set(k, next)
-  }
-  const unique = [...byKey.values()].flat()
-  /** @type {Array<FormatError & { kind: string | null, sub?: string, idxs: number[], label: string }>} */
-  const groups = []
-  /** @type {Map<string, number>} */
-  const idxMap = new Map()
-  for (const e of unique) {
-    const m = /^(候選池)\[(\d+)\]\.(.+)$/u.exec(normField(e.field)) ?? /^(入選)(\d+)\.(.+)$/u.exec(normField(e.field))
-    if (!m) { groups.push({ ...e, kind: null, idxs: [], label: e.field }); continue }
-    const gk = JSON.stringify([e.code, m[1], m[3], e.got, e.expected]), hit = idxMap.get(gk)
-    if (hit !== undefined) { if (!groups[hit].idxs.includes(Number(m[2]))) groups[hit].idxs.push(Number(m[2])) }
-    else { idxMap.set(gk, groups.length); groups.push({ ...e, kind: m[1], sub: m[3], idxs: [Number(m[2])], label: e.field }) }
-  }
-  return { total: unique.length, lines: groups.map((g, i) => ({
-    text: truncLine(`${i + 1}. [${g.code}] ${g.kind && g.idxs.length > 1 ? `${g.kind}第 ${g.idxs.sort((a, b) => a - b).join('、')} 檔．${g.sub}` : g.label}：寫了「${g.got}」，應該「${g.expected}」`),
-    n: g.kind ? g.idxs.length : 1,
-  })) }
 }
 
 /** @param {{ podcastDir: string, receivedRoot: string, episode: string, revision: number, selectionDate: string, checkerToolPath?: string | null, pythonBin?: string, env?: NodeJS.ProcessEnv }} opts @returns {CheckResult} */

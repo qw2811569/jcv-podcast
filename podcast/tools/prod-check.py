@@ -158,6 +158,28 @@ def data(path):
     return decode(read(path))
 
 
+def emergency_closures_for(base, year):
+    path = base / 'tools/lib/emergency-closures.json'
+    if not (path.is_symlink() or any(p.is_symlink() for p in path.parents) or path.exists()):
+        return set(), None
+    try:
+        raw = read(path)
+    except OSError:
+        return None, '臨時停市表無效'
+    doc = {} if not raw or '\ufffd' in raw else decode(raw)
+    closures = doc.get('closures')
+    if doc.get('schema') != 'jcv.podcast.emergency-closures.v1' or not isinstance(closures, dict):
+        return None, '臨時停市表無效'
+    extra = set()
+    for k, entry in closures.items():
+        d, last = iso_day(k), iso_day(obj(entry).get('last_complete_session'))
+        if not d or not last or last >= d:
+            return None, '臨時停市表無效'
+        if d.year == year:
+            extra.add(d)
+    return extra, None
+
+
 def calendar_for(root, year):
     # A pre-install audit may point at an older runtime without the calendar.
     for base in (root, ROOT / 'podcast'):
@@ -172,7 +194,11 @@ def calendar_for(root, year):
                 if (all(d and d.year == year for d in dates)
                         and all(d in dates for d in days if d.year == year and d.weekday() >= 5)
                         and any(d not in dates for d in days if d.year == year)):
-                    return dates, None
+                    extra, ec_err = emergency_closures_for(base, year)
+                    if ec_err:
+                        return None, ec_err
+                    dates |= extra
+                    return (dates, None) if any(d not in dates for d in days if d.year == year) else (None, '臨時停市表無效')
             return None, f'交易日曆無效 {year}'
     return None, f'缺交易日曆 {year}'
 

@@ -1596,6 +1596,50 @@ class ProductionCheck(unittest.TestCase):
         self.assertIn('名單 JSON 無法讀取', items['weekly-groups']['detail'])
         self.assertNotEqual(items['weekly-groups-grade']['status'], 'ok')
 
+    def test_calendar_for_reads_shared_emergency_closures(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('prod_check_mod', SCRIPT)
+        pc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pc)
+        self._install_real_2026_2027_calendars()
+        ec_path = self.root / 'tools/lib/emergency-closures.json'
+        # Absent file behaves as before.
+        absent_audit = pc.Audit(self.base, self.logs, self.state, pc.timestamp('2027-01-15T19:20:00+08:00'), self.groups)
+        self.assertEqual(pc.week_last_trading_day(absent_audit.calendar, date(2027, 1, 15)), date(2027, 1, 15))
+        # Real emergency-closures.json covers 2026-10-23 (last trading day 2026-10-22).
+        src_ec = Path(__file__).resolve().parent / 'lib/emergency-closures.json'
+        ec_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_ec, ec_path)
+        real_audit = pc.Audit(self.base, self.logs, self.state, pc.timestamp('2026-10-23T19:20:00+08:00'), self.groups)
+        self.assertTrue(real_audit.closed(date(2026, 10, 23)))
+        self.assertEqual(pc.week_last_trading_day(real_audit.calendar, date(2026, 10, 23)), date(2026, 10, 22))
+        # Synthetic emergency closure on 2027-01-15 -> Friday 19:20 outputs for 2027-01-14 pass.
+        write(ec_path, {
+            'schema': 'jcv.podcast.emergency-closures.v1',
+            'closures': {
+                '2027-01-15': {
+                    'last_complete_session': '2027-01-14',
+                    'reason': '測試停市',
+                    'announcement_url': None,
+                    'evidence': 'synthetic',
+                    'market_data_only': False,
+                },
+            },
+        })
+        self._write_groups_pair(89, '2027-01-14')
+        self._write_grades([{'結算日': '2027-01-14'}])
+        items = self.execute('2027-01-15T19:20:00+08:00')
+        for key in ('weekly-groups', 'weekly-groups-grade'):
+            self.assertEqual(items[key]['status'], 'ok', items[key])
+            self.assertEqual(items[key]['expected'], '2027-01-14', items[key])
+        # Corrupt / invalid emergency-closures.json -> 臨時停市表無效.
+        for bad in ('{bad', '{"schema":"wrong","closures":{}}',
+                    '{"schema":"jcv.podcast.emergency-closures.v1","closures":{"2027-01-15":{"last_complete_session":"2027-01-15"}}}'):
+            ec_path.write_text(bad, encoding='utf-8')
+            bad_items = self.execute('2027-01-15T19:20:00+08:00')
+            self.assertEqual(bad_items['weekly-groups']['status'], 'empty', bad)
+            self.assertEqual(bad_items['weekly-groups']['detail'], '臨時停市表無效', bad)
+
 
 if __name__ == '__main__':
     unittest.main()

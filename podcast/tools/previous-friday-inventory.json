@@ -415,6 +415,7 @@
     "tools/ig-patrol-shortcode.mjs",
     "tools/init-reveal-adjudication.mjs",
     "tools/lane-health-watch.mjs",
+    "tools/lib/ambush-format-errors.mjs",
     "tools/lib/audience-tone-contract.mjs",
     "tools/lib/author-resume-authority.mjs",
     "tools/lib/biaotai-disclosure.mjs",

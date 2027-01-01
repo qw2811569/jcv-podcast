@@ -1264,5 +1264,17 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             p_dup_rec=subprocess.run(['node',str(checker_cli),'--podcast-dir',str(podcast),'--received-root',str(rec),
                                       '--episode',ep,'--revision','8','--air-date','2027-01-08'],capture_output=True,text=True,check=True)
             self.assertEqual(json.loads(p_dup_rec.stdout),{'status':'TOOL_ERROR','error_code':'REVIEW_INVALID'})
+            # Pkg round 2 case 1: delete only 誰選的 (FORMAT 缺欄 + （空白）) -> count 1
+            miss_who=(
+                '## 偷偷埋伏\n- 結果：空手\n- 本人說好：還沒\n- 空手原因：沒有合適標的\n'
+                '### 候選池\n|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+            )
+            out_who=run_fmt(9,'2027-01-08',miss_who)
+            self.assertEqual((out_who['status'],out_who['count']),('FORMAT_ERROR',1),out_who)
+            self.assertIn('缺欄',out_who['message'])
+            self.assertNotIn('空白',out_who['message'])
 
 if __name__ == '__main__': unittest.main()

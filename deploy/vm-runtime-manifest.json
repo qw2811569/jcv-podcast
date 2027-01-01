@@ -435,7 +435,7 @@
     },
     {
       "path": "podcast/tools/check-drive-receive-ambush-format.mjs",
-      "sha256": "08ec0d23f9772eb129da90945bc986f695533373d22aceb433cb17ca752f45b1"
+      "sha256": "7716313ecacd69415d6becbdf8bcc2d4a29a77c5b96b0d2345c3695b6148f23a"
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
@@ -744,6 +744,10 @@
     {
       "path": "podcast/tools/lib/acceptance-identity.mjs",
       "sha256": "24e35434426fb80a694cdab61ffe5b28a99a103b9abbb6f49cfce8bc7bafbc4b"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-format-errors.mjs",
+      "sha256": "d8d2bc324dbf06e53c435338e3f5b463cb15c56ccc55c3f9071e4e220672a0ed"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1407,7 +1411,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "e129caabcf5497a4febf8226c4306f4df899dc244223edfa92c4e103897aee1d"
+      "sha256": "7fdd1277f77f249160eb2aec4547e19664a22ee442c0062d1024ef73e22e3fb6"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1715,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/prod-check.py",
-      "sha256": "e5f6800430c9a0eb767cdb2e8f11efd4d072180fb6de8ed4f8f6195ae1fbb241"
+      "sha256": "c240863a1250a2ccf86d30bfa9c91ff71276bd0b410d943d9c7d9585d23175db"
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",

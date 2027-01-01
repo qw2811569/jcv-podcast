@@ -37,6 +37,7 @@ import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainlin
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
+import { isMissingAmbushSectionErrors, organizeAmbushErrors } from './ambush-format-errors.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
@@ -2087,10 +2088,7 @@ export function commitWriterPicksIssuance({
 
 /** @param {any} result @returns {boolean} */
 export function isMissingAmbushSectionResult(result) {
-  if (result?.status !== 'VERIFY_FAILED' || !Array.isArray(result.errors)) return false
-  return result.errors.some(err => String(err?.code ?? '') === 'FORMAT'
-    && String(err?.field ?? '') === '## 偷偷埋伏'
-    && /^找到\s*0\s*段/u.test(String(err?.got ?? err?.written ?? '')))
+  return result?.status === 'VERIFY_FAILED' && isMissingAmbushSectionErrors(result.errors)
 }
 
 export function formatAmbushResultMarkdown(result, now = new Date()) {
@@ -2100,6 +2098,7 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
   const modeLabel = result.early_manual_issue
     ? '人工提早入帳（21:05 前）'
     : (result.mode === 'issue' ? '發行入帳（21:05 後）' : '核對（不發行）')
+  const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
   let outcomeLabel = '沒過'
   let ledgerLabel = '未入帳'
   if (result.status === 'ISSUED') {
@@ -2119,8 +2118,10 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     outcomeLabel = '核對過了，但「本人說好」還是「還沒」'
     ledgerLabel = '未入帳（已到 21:05 後發行時段，因「本人說好」仍是「還沒」，程式不會自動入帳；請本人確認後補上「本人說好：YYYY-MM-DD HH:MM」並重交新一輪）'
   } else if (isMissingAmbushSectionResult(result)) {
-    outcomeLabel = '沒交「偷偷埋伏」這一段'
-    ledgerLabel = '未入帳（這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+    outcomeLabel = '沒過（沒交這一段）'
+    ledgerLabel = '未入帳（沒交「偷偷埋伏」這一段：這輪 candidate-review.md 沒有「## 偷偷埋伏」段落；即使本週決定空手，仍須寫這一段並填「結果：空手」與空手原因）'
+  } else if (result.status === 'VERIFY_FAILED' && organized?.total) {
+    outcomeLabel = organized.allFormat ? `沒過（有交，差 ${organized.total} 欄）` : `沒過（數字核對不合 ${organized.total} 處）`
   } else if (result.status === 'DATA_UNAVAILABLE') {
     outcomeLabel = '料抓不到、沒核對'
     ledgerLabel = '未入帳（這不是寫稿端寫錯，程式問題）'
@@ -2174,15 +2175,11 @@ export function formatAmbushResultMarkdown(result, now = new Date()) {
     '',
   ]
 
-  if (result.errors?.length) {
+  if (organized?.errors.length) {
     lines.push('## 問題明細', '')
-    for (const err of result.errors) {
-      const code = err.code ?? 'FORMAT'
-      const field = err.field ?? '未知欄位'
-      const got = err.got ?? err.written ?? '—'
-      const expected = err.expected ?? err.official ?? '—'
-      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
-        ? `｜原因：${err.message}`
+    for (const { code, field, got, expected, message } of organized.errors) {
+      const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${message}`
         : ''
       lines.push(`- [${code}] 欄位「${field}」：寫了「${got}」／應該「${expected}」${extraCause}`)
     }
@@ -2241,15 +2238,12 @@ export function writeAmbushResultReport(podcastDir, result, now = new Date()) {
 export function formatWriterPicksAlert(result) {
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
   const roundTag = result.revision != null ? ` r${result.revision}` : ''
+  const organized = result.errors?.length ? organizeAmbushErrors(result.errors) : null
   const lines = []
-  if (result.errors?.length) {
-    for (const err of result.errors) {
-      const code = err.code ?? 'FORMAT'
-      const field = err.field ?? code
-      const got = err.got ?? err.written ?? '—'
-      const expected = err.expected ?? err.official ?? '—'
-      const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
-        ? `｜原因：${err.message}`
+  if (organized?.errors.length) {
+    for (const { code, field, got, expected, message } of organized.errors) {
+      const extraCause = message && (!CHECKER_SELF_EXPLAINING_CODES.has(code) || got === '—')
+        ? `｜原因：${message}`
         : ''
       lines.push(`${ep}${roundTag}｜[${code}] ${field}｜寫了：${got}｜應該：${expected}${extraCause}`)
     }
@@ -2290,7 +2284,7 @@ export function formatWriterPicksAlert(result) {
                 ? `韭菜之聲｜${ep} 已入帳後又收到新一輪 r${result.post_issue_revision}`
                 : isMissingAmbushSectionResult(result)
                   ? `韭菜之聲｜${ep} 沒交「偷偷埋伏」這一段`
-                  : result.status === 'VERIFY_FAILED'
+                  : result.status === 'VERIFY_FAILED' && organized?.allFormat
                     ? `韭菜之聲｜${ep} 偷偷埋伏有欄位沒填好`
                     : SUCCESS_STATUSES.has(result.status)
                     ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
