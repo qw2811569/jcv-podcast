@@ -18,17 +18,20 @@ import {
   reconcileCoworkHandoffReceipt,
   reportAutomaticReconcile,
   tryAutomaticReconcile,
+  writeProducerCoworkHandoffReceipt,
 } from './cowork-handoff-receipt.mjs'
+import * as receiptStore from './cowork-handoff-receipt-store.mjs'
 
 const HANDOFF_TOOL = path.join(import.meta.dirname, '..', 'run-cowork-handoff.mjs')
 const GUARD_TOOL = path.join(import.meta.dirname, '..', 'cowork-session-guard.mjs')
-const PRODUCER_WRITER = path.join(import.meta.dirname, 'write-cowork-handoff-receipt.py')
+const PRODUCER_WRITER = path.join(import.meta.dirname, 'cowork-handoff-receipt-store.mjs')
+const LEGACY_PYTHON_WRITER = path.join(import.meta.dirname, 'write-cowork-handoff-receipt.py')
 const HANDOFF_MJS = path.join(import.meta.dirname, 'post-close', 'handoff.mjs')
 
-// producer 的 python writer。它跟 reconcile 是同一個檔案的兩個真實 writer，
+// producer writer（Node 子程序）。它跟 reconcile 是同一個檔案的兩個真實 writer，
 // 所以併發相關的測試一律真的把它 spawn 起來，不用 stub 假裝。
 const runProducer = (fixture, { runId, prepareRc = 0, checkRc = 0, episode = null } = {}) => spawnSync(
-  '/usr/bin/python3',
+  process.execPath,
   [PRODUCER_WRITER, fixture.receiptPath, episode ?? fixture.episode, String(prepareRc), String(checkRc), runId],
   { encoding: 'utf8' },
 )
@@ -600,22 +603,189 @@ test('receiptPathFor 指的就是 producer 那一份，且與 raw witness 不是
 
 
 // ---------------------------------------------------------------------------
-// 兩個真實 writer：producer 的 python writer 與本檔的 reconcile。
+// 兩個真實 writer：producer writer（cowork-handoff-receipt-store.mjs）與 reconcile。
 // 下面這幾條一律真的把兩支程序跑起來，從**被測程序外面**看結果，不用注入假裝交錯。
 // ---------------------------------------------------------------------------
 
-test('兩個 writer 的鎖名與 history 佈局逐字相同，且 trigger 真的呼叫那支 writer', () => {
-  const python = fs.readFileSync(PRODUCER_WRITER, 'utf8')
-  for (const [name, value] of [
-    ['RECEIPT_LOCK_DIRNAME', RECEIPT_LOCK_DIRNAME],
-    ['HISTORY_DIRNAME', HISTORY_DIRNAME],
-    ['HISTORY_OBJECTS_DIRNAME', HISTORY_OBJECTS_DIRNAME],
-    ['HISTORY_INDEX_BASENAME', HISTORY_INDEX_BASENAME],
-  ]) {
-    assert.ok(python.includes(`${name} = "${value}"`), `python writer 的 ${name} 與 mjs 那側不同`)
+test('兩個 writer 共用同一份常數與鎖模組，舊 .py 已移除，handoff.mjs 直接呼叫函式', () => {
+  assert.equal(fs.existsSync(LEGACY_PYTHON_WRITER), false, 'write-cowork-handoff-receipt.py 應該已移除')
+  assert.equal(receiptStore.RECEIPT_LOCK_DIRNAME, RECEIPT_LOCK_DIRNAME)
+  assert.equal(receiptStore.HISTORY_DIRNAME, HISTORY_DIRNAME)
+  assert.equal(receiptStore.HISTORY_OBJECTS_DIRNAME, HISTORY_OBJECTS_DIRNAME)
+  assert.equal(receiptStore.HISTORY_INDEX_BASENAME, HISTORY_INDEX_BASENAME)
+  const handoffSource = fs.readFileSync(HANDOFF_MJS, 'utf8')
+  assert.match(handoffSource, /from '\.\.\/cowork-handoff-receipt-store\.mjs'/u)
+  assert.match(handoffSource, /writeProducerCoworkHandoffReceipt\(/u)
+  assert.doesNotMatch(handoffSource, /write-cowork-handoff-receipt\.py/u)
+})
+
+test('新舊對照（假集數 ep99）：JS producer 產出除時間欄位外與刪前 Python 固定樣本逐位元組相同', (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-golden-')))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const postClose = path.join(root, '.tmp', 'post-close')
+  fs.mkdirSync(postClose, { recursive: true })
+  const targetPath = path.join(postClose, 'cowork-handoff-latest.json')
+
+  const priorObj = {
+    schema_version: 'post-close-cowork-handoff/v1',
+    episode: 'ep99',
+    run_id: '20260910T090000Z-PRIOR',
+    checked_at: '2026-09-10T09:00:00Z',
+    status: 'BLOCKED',
+    status_scope: 'research-input-handoff-only',
+    prepare_exit_code: 1,
+    check_exit_code: -1,
+    current_delivery_state: 'NOT_RECONCILED',
+    current_observed_at: null,
+    brief_path: 'ep99/cowork/brief.research.json',
+    cowork_execution_verified: false,
+    history_archive: {
+      dir: '.tmp/post-close/cowork-handoff-history',
+      index: '.tmp/post-close/cowork-handoff-history/index.jsonl',
+      note: 'history[] 只是指標；被取代那一份的原始 bytes 在 dir/objects/<sha256>.json',
+    },
+    history: [{
+      archived_at: '2026-09-09T09:00:00Z',
+      sha256: '0'.repeat(64),
+      bytes: 123,
+      path: `.tmp/post-close/cowork-handoff-history/objects/${'0'.repeat(64)}.json`,
+      archived_by: 'producer:20260909T090000Z-SEED',
+    }],
   }
-  // 常數相等只是必要條件；真正的證據是下面那兩條真併發測試。這條擋的是「改了一邊忘了另一邊」。
-  assert.match(fs.readFileSync(HANDOFF_MJS, 'utf8'), /tools\/lib\/write-cowork-handoff-receipt\.py/u)
+  const priorBytes = Buffer.from(`${JSON.stringify(priorObj, null, 2)}\n`, 'utf8')
+  const priorSha = digestOf(priorBytes)
+  assert.equal(priorSha, '833c99113b6067a641fe4f17bf55b913be02898005a7b0d2cbc54a5f7155280a')
+  assert.equal(priorBytes.length, 1063)
+  fs.writeFileSync(targetPath, priorBytes)
+
+  // 刪掉 write-cowork-handoff-receipt.py 前用 /usr/bin/python3 實跑 ep99 假資料抓下來的固定樣本
+  const pythonGoldenReceipt = "{\n  \"schema_version\": \"post-close-cowork-handoff/v1\",\n  \"episode\": \"ep99\",\n  \"run_id\": \"20260911T092923Z-GOLDEN\",\n  \"checked_at\": \"2027-01-01T00:12:41.548109Z\",\n  \"status\": \"RESEARCH_INPUT_READY\",\n  \"status_scope\": \"research-input-handoff-only\",\n  \"prepare_exit_code\": 0,\n  \"check_exit_code\": 0,\n  \"current_delivery_state\": \"NOT_RECONCILED\",\n  \"current_observed_at\": null,\n  \"brief_path\": \"ep99/cowork/brief.research.json\",\n  \"cowork_execution_verified\": false,\n  \"history_archive\": {\n    \"dir\": \".tmp/post-close/cowork-handoff-history\",\n    \"index\": \".tmp/post-close/cowork-handoff-history/index.jsonl\",\n    \"note\": \"history[] 只是指標；被取代那一份的原始 bytes 在 dir/objects/<sha256>.json\"\n  },\n  \"history\": [\n    {\n      \"archived_at\": \"2026-09-09T09:00:00Z\",\n      \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n      \"bytes\": 123,\n      \"path\": \".tmp/post-close/cowork-handoff-history/objects/0000000000000000000000000000000000000000000000000000000000000000.json\",\n      \"archived_by\": \"producer:20260909T090000Z-SEED\"\n    },\n    {\n      \"archived_at\": \"2027-01-01T00:12:41.547875Z\",\n      \"sha256\": \"833c99113b6067a641fe4f17bf55b913be02898005a7b0d2cbc54a5f7155280a\",\n      \"bytes\": 1063,\n      \"path\": \".tmp/post-close/cowork-handoff-history/objects/833c99113b6067a641fe4f17bf55b913be02898005a7b0d2cbc54a5f7155280a.json\",\n      \"archived_by\": \"producer:20260911T092923Z-GOLDEN\"\n    }\n  ]\n}\n"
+  const pythonGoldenIndex = "{\"archived_at\": \"2027-01-01T00:12:41.547875Z\", \"sha256\": \"833c99113b6067a641fe4f17bf55b913be02898005a7b0d2cbc54a5f7155280a\", \"bytes\": 1063, \"path\": \".tmp/post-close/cowork-handoff-history/objects/833c99113b6067a641fe4f17bf55b913be02898005a7b0d2cbc54a5f7155280a.json\", \"archived_by\": \"producer:20260911T092923Z-GOLDEN\", \"episode\": \"ep99\", \"run_id\": \"20260910T090000Z-PRIOR\"}\n"
+  const pythonGoldenBlockedReceipt = "{\n  \"schema_version\": \"post-close-cowork-handoff/v1\",\n  \"episode\": \"ep99\",\n  \"run_id\": \"20260911T092923Z-BLOCKED\",\n  \"checked_at\": \"2027-01-01T00:12:41.585976Z\",\n  \"status\": \"BLOCKED\",\n  \"status_scope\": \"research-input-handoff-only\",\n  \"prepare_exit_code\": 1,\n  \"check_exit_code\": -1,\n  \"current_delivery_state\": \"NOT_RECONCILED\",\n  \"current_observed_at\": null,\n  \"brief_path\": \"ep99/cowork/brief.research.json\",\n  \"cowork_execution_verified\": false,\n  \"history_archive\": {\n    \"dir\": \".tmp/post-close/cowork-handoff-history\",\n    \"index\": \".tmp/post-close/cowork-handoff-history/index.jsonl\",\n    \"note\": \"history[] 只是指標；被取代那一份的原始 bytes 在 dir/objects/<sha256>.json\"\n  },\n  \"history\": []\n}\n"
+
+  const maskTimes = (text) => text
+    .replace(/"checked_at": "[^"]+"/gu, '"checked_at": "<TS>"')
+    .replace(/"archived_at": "2027-01-01T[^"]+"/gu, '"archived_at": "<TS>"')
+
+  const rc = writeProducerCoworkHandoffReceipt({
+    targetPath,
+    episode: 'ep99',
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: '20260911T092923Z-GOLDEN',
+    now: new Date('2027-01-01T00:12:41.548Z'),
+  })
+  assert.equal(rc, 0)
+  assert.equal(maskTimes(fs.readFileSync(targetPath, 'utf8')), maskTimes(pythonGoldenReceipt))
+  assert.deepEqual(
+    fs.readFileSync(path.join(postClose, HISTORY_DIRNAME, HISTORY_OBJECTS_DIRNAME, `${priorSha}.json`)),
+    priorBytes,
+  )
+  assert.equal(
+    maskTimes(fs.readFileSync(path.join(postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME), 'utf8')),
+    maskTimes(pythonGoldenIndex),
+  )
+
+  const freshDir = path.join(fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-golden-b-'))), '.tmp', 'post-close')
+  t.after(() => fs.rmSync(path.dirname(path.dirname(freshDir)), { recursive: true, force: true }))
+  const freshTarget = path.join(freshDir, 'cowork-handoff-latest.json')
+  const blockedRc = writeProducerCoworkHandoffReceipt({
+    targetPath: freshTarget,
+    episode: 'ep99',
+    prepareExitCode: 1,
+    checkExitCode: -1,
+    runId: '20260911T092923Z-BLOCKED',
+    now: new Date('2027-01-01T00:12:41.585Z'),
+  })
+  assert.equal(blockedRc, 0)
+  assert.equal(maskTimes(fs.readFileSync(freshTarget, 'utf8')), maskTimes(pythonGoldenBlockedReceipt))
+})
+
+test('producer writer 壞情況：舊收據非 JSON、history 非陣列、symlink、歷史檔被改、目錄不可寫', (t) => {
+  // 1. 舊收據不是 JSON：原始 bytes 照存、index 的 episode/run_id 為 null、新收據正常寫出
+  const badJson = makeFixture(t)
+  const badBytes = Buffer.from('{ 這不是 JSON\n', 'utf8')
+  fs.writeFileSync(badJson.receiptPath, badBytes)
+  const badJsonRes = runProducer(badJson, { runId: 'AFTER-BAD-JSON' })
+  assert.equal(badJsonRes.status, 0, badJsonRes.stderr)
+  assert.deepEqual(historyObjectBytes(badJson, digestOf(badBytes)), badBytes)
+  const badJsonIdx = fs.readFileSync(path.join(badJson.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME), 'utf8').trim()
+  assert.equal(JSON.parse(badJsonIdx).episode, null)
+  assert.equal(JSON.parse(badJsonIdx).run_id, null)
+  assert.equal(readJson(badJson.receiptPath).history.length, 1)
+
+  // 2. history 不是陣列：照常存檔舊 bytes，新收據 history 只接新的指標
+  const badHist = makeFixture(t, { receipt: { episode: 'ep55', run_id: 'BAD-HIST', history: { not: 'array' } } })
+  const badHistBytes = fs.readFileSync(badHist.receiptPath)
+  const badHistRes = runProducer(badHist, { runId: 'AFTER-BAD-HIST' })
+  assert.equal(badHistRes.status, 0, badHistRes.stderr)
+  assert.deepEqual(historyObjectBytes(badHist, digestOf(badHistBytes)), badHistBytes)
+  const badHistOut = readJson(badHist.receiptPath)
+  assert.equal(Array.isArray(badHistOut.history), true)
+  assert.equal(badHistOut.history.length, 1)
+  assert.equal(badHistOut.history[0].sha256, digestOf(badHistBytes))
+
+  // 3. 目標是 symlink：拒絕（exit 2）且不碰連結目標
+  const symlinkCase = makeFixture(t)
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-prod-sym-')))
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }))
+  const decoy = path.join(outside, 'decoy.json')
+  fs.writeFileSync(decoy, '{"keep":true}\n')
+  fs.rmSync(symlinkCase.receiptPath)
+  fs.symlinkSync(decoy, symlinkCase.receiptPath)
+  const symRes = runProducer(symlinkCase, { runId: 'SYM-RUN' })
+  assert.equal(symRes.status, 2, symRes.stderr)
+  assert.match(symRes.stderr, /COWORK_HANDOFF_RECEIPT_REFUSED.*symlink/u)
+  assert.equal(fs.readFileSync(decoy, 'utf8'), '{"keep":true}\n')
+
+  // 4. 歷史檔內容被改過（hash 不符）：拒絕（exit 2）、不覆寫收據、鎖已放掉
+  const tampered = makeFixture(t)
+  const orig = fs.readFileSync(tampered.receiptPath)
+  const origSha = digestOf(orig)
+  fs.mkdirSync(historyObjectsDir(tampered), { recursive: true })
+  fs.writeFileSync(path.join(historyObjectsDir(tampered), `${origSha}.json`), '{"tampered":true}\n')
+  const tamperedRes = runProducer(tampered, { runId: 'TAMPERED-RUN' })
+  assert.equal(tamperedRes.status, 2, tamperedRes.stderr)
+  assert.match(tamperedRes.stderr, /COWORK_HANDOFF_RECEIPT_REFUSED.*hash 不符/u)
+  assert.deepEqual(fs.readFileSync(tampered.receiptPath), orig)
+  assert.equal(fs.existsSync(path.join(tampered.postClose, RECEIPT_LOCK_DIRNAME)), false)
+
+  // 5. .tmp/post-close 目錄不可寫：建鎖失敗 → exit 2 + COWORK_HANDOFF_RECEIPT_REFUSED
+  if (process.getuid?.() !== 0) {
+    const roDir = makeFixture(t)
+    fs.chmodSync(roDir.postClose, 0o555)
+    try {
+      const roErrors = []
+      const roRc = writeProducerCoworkHandoffReceipt({
+        targetPath: roDir.receiptPath, episode: roDir.episode, prepareExitCode: 0, checkExitCode: 0, runId: 'RO-DIR',
+        onErrorLine: (line) => roErrors.push(line),
+      })
+      assert.equal(roRc, 2)
+      assert.match(roErrors.join('\n'), /COWORK_HANDOFF_RECEIPT_REFUSED/u)
+    } finally {
+      fs.chmodSync(roDir.postClose, 0o755)
+    }
+
+    // 6. history/objects 不可寫（但 .tmp/post-close 可寫）：IO 例外回 1，鎖已釋放，原收據未動
+    const roObj = makeFixture(t)
+    const roObjOrig = fs.readFileSync(roObj.receiptPath)
+    const objDir = historyObjectsDir(roObj)
+    fs.mkdirSync(objDir, { recursive: true })
+    fs.chmodSync(objDir, 0o555)
+    try {
+      const roObjErrors = []
+      const roObjRc = writeProducerCoworkHandoffReceipt({
+        targetPath: roObj.receiptPath, episode: roObj.episode, prepareExitCode: 0, checkExitCode: 0, runId: 'RO-OBJ',
+        onErrorLine: (line) => roObjErrors.push(line),
+      })
+      assert.equal(roObjRc, 1)
+      assert.ok(roObjErrors.length >= 1)
+      assert.deepEqual(fs.readFileSync(roObj.receiptPath), roObjOrig)
+      assert.equal(fs.existsSync(path.join(roObj.postClose, RECEIPT_LOCK_DIRNAME)), false)
+    } finally {
+      fs.chmodSync(objDir, 0o755)
+    }
+  }
 })
 
 test('producer writer 在鎖被持有時有界重試；等不到就 BUSY 且一個 byte 都不寫，不看 mtime 不接管', (t) => {
@@ -644,7 +814,7 @@ test('producer writer 的重試是真的在等：鎖中途釋放就接手成功�
   t.after(() => clearTimeout(timer))
 
   const done = await new Promise((resolve) => {
-    const child = spawn('/usr/bin/python3', [
+    const child = spawn(process.execPath, [
       PRODUCER_WRITER, fixture.receiptPath, fixture.episode, '0', '0', 'WAITED-RUN',
     ], { stdio: ['ignore', 'pipe', 'pipe'] })
     let stderr = ''
@@ -743,7 +913,7 @@ test('真併發：producer 與 reconcile 同時開跑，新 run 永遠不會被�
     const spawnBoth = [
       new Promise((resolve) => {
         setTimeout(() => {
-          const child = spawn('/usr/bin/python3', [
+          const child = spawn(process.execPath, [
             PRODUCER_WRITER, fixture.receiptPath, fixture.episode, '0', '0', `R1-${round}`,
           ], { stdio: ['ignore', 'pipe', 'pipe'] })
           let stderr = ''
@@ -785,4 +955,194 @@ test('真併發：producer 與 reconcile 同時開跑，新 run 永遠不會被�
   // 不斷言一定要出現哪種順序（那會變成計時器賭博）。真正被釘住的順序在上一條測試裡，
   // 這條負責的是「不管排到哪一種，最後那份都不掉更新、不留殘骸」。
   t.diagnostic(`cross-writer outcomes: ${delays.map((ms, index) => `${ms}ms=${outcomes[index]}`).join(' ')}`)
+})
+
+test('JP-113 R1 blocker 2：舊收據含非法 UTF-8 時放棄解析，只封存原始 bytes，不繼承壞掉的 history', (t) => {
+  const fixture = makeFixture(t)
+  const invalidUtf8 = Buffer.concat([
+    Buffer.from('{"episode":"ep55","run_id":"R0","history":[{"archived_by":"bad-'),
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from(`","sha256":"${'a'.repeat(64)}"}]}\n`),
+  ])
+  const invalidSha = digestOf(invalidUtf8)
+  fs.writeFileSync(fixture.receiptPath, invalidUtf8)
+
+  const rc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'AFTER-INVALID-UTF8',
+  })
+  assert.equal(rc, 0)
+  assert.deepEqual(historyObjectBytes(fixture, invalidSha), invalidUtf8)
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.history.length, 1, '損壞的舊 history 不得被複製進新收據')
+  assert.equal(out.history[0].sha256, invalidSha)
+
+  const indexLines = fs.readFileSync(
+    path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME),
+    'utf8',
+  ).trim().split('\n')
+  assert.equal(indexLines.length, 1)
+  const entry = JSON.parse(indexLines[0])
+  assert.equal(entry.episode, null, '非法 UTF-8 舊收據應放棄解析，index episode 為 null')
+  assert.equal(entry.run_id, null, '非法 UTF-8 舊收據應放棄解析，index run_id 為 null')
+})
+
+test('JP-113 R1 major 3：寫收據 rename 失敗後重跑，index.jsonl 不得重複登記同一個舊收據 SHA', (t) => {
+  const fixture = makeFixture(t)
+  const v0 = fs.readFileSync(fixture.receiptPath)
+  const v0Sha = digestOf(v0)
+  const indexPath = path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME)
+
+  const realRenameSync = fs.renameSync
+  let failedOnce = false
+  t.mock.method(fs, 'renameSync', (src, dest) => {
+    if (!failedOnce && dest === fixture.receiptPath) {
+      failedOnce = true
+      throw Object.assign(new Error('simulated EIO'), { code: 'EIO' })
+    }
+    return realRenameSync(src, dest)
+  })
+
+  const firstErrors = []
+  const firstRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R1',
+    onErrorLine: (line) => firstErrors.push(line),
+  })
+  assert.equal(firstRc, 1)
+  assert.equal(failedOnce, true)
+  assert.match(firstErrors.join('\n'), /simulated EIO/u)
+  assert.deepEqual(fs.readFileSync(fixture.receiptPath), v0, 'rename 失敗時原收據未動')
+  assert.equal(fs.existsSync(path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)), false, '失敗後鎖已釋放')
+
+  const indexAfterFirst = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterFirst.map((entry) => entry.sha256), [v0Sha])
+
+  const secondRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R1',
+  })
+  assert.equal(secondRc, 0)
+  assert.equal(readJson(fixture.receiptPath).run_id, 'RETRY-R1')
+  const indexAfterSecond = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterSecond.map((entry) => entry.sha256), [v0Sha], '重跑不得在 index.jsonl 重複登記同一 SHA')
+
+  // 後續寫入新版本時，不同 SHA 仍要正常追加
+  const v1Sha = digestOf(fs.readFileSync(fixture.receiptPath))
+  assert.notEqual(v1Sha, v0Sha)
+  const thirdRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-R2',
+  })
+  assert.equal(thirdRc, 0)
+  const indexAfterThird = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.deepEqual(indexAfterThird.map((entry) => entry.sha256), [v0Sha, v1Sha])
+})
+
+test('JP-113 R2 blocker 1：帶 UTF-8 BOM 的舊收據放棄解析，只封存原始 bytes，不繼承舊 history', (t) => {
+  const fixture = makeFixture(t)
+  const bomBytes = Buffer.concat([
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    Buffer.from(JSON.stringify({
+      episode: 'ep55',
+      run_id: 'R-BOM',
+      history: [{ archived_by: 'producer:OLD', sha256: 'b'.repeat(64) }],
+    }) + '\n', 'utf8'),
+  ])
+  const bomSha = digestOf(bomBytes)
+  fs.writeFileSync(fixture.receiptPath, bomBytes)
+
+  const rc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'AFTER-BOM',
+  })
+  assert.equal(rc, 0)
+  assert.deepEqual(historyObjectBytes(fixture, bomSha), bomBytes)
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.history.length, 1, '帶 BOM 的舊收據不得繼承舊 history')
+  assert.equal(out.history[0].sha256, bomSha)
+
+  const indexLines = fs.readFileSync(
+    path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME),
+    'utf8',
+  ).trim().split('\n')
+  assert.equal(indexLines.length, 1)
+  const entry = JSON.parse(indexLines[0])
+  assert.equal(entry.episode, null, '帶 BOM 舊收據應放棄解析，index episode 為 null')
+  assert.equal(entry.run_id, null, '帶 BOM 舊收據應放棄解析，index run_id 為 null')
+})
+
+test('JP-113 R2 major 2：rename 失敗後以新 run_id 與新時間重跑，收據 history 沿用 index 末列封存指標', (t) => {
+  const fixture = makeFixture(t)
+  const v0 = fs.readFileSync(fixture.receiptPath)
+  const v0Sha = digestOf(v0)
+  const indexPath = path.join(fixture.postClose, HISTORY_DIRNAME, HISTORY_INDEX_BASENAME)
+
+  const realRenameSync = fs.renameSync
+  let failedOnce = false
+  t.mock.method(fs, 'renameSync', (src, dest) => {
+    if (!failedOnce && dest === fixture.receiptPath) {
+      failedOnce = true
+      throw Object.assign(new Error('simulated EIO'), { code: 'EIO' })
+    }
+    return realRenameSync(src, dest)
+  })
+
+  const firstRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-A',
+    now: new Date('2026-09-12T00:00:01.000Z'),
+    onErrorLine: () => {},
+  })
+  assert.equal(firstRc, 1)
+  assert.equal(failedOnce, true)
+
+  const secondRc = writeProducerCoworkHandoffReceipt({
+    targetPath: fixture.receiptPath,
+    episode: fixture.episode,
+    prepareExitCode: 0,
+    checkExitCode: 0,
+    runId: 'RETRY-B',
+    now: new Date('2026-09-12T00:05:00.000Z'),
+  })
+  assert.equal(secondRc, 0)
+
+  const indexLines = fs.readFileSync(indexPath, 'utf8').trim().split('\n')
+  assert.equal(indexLines.length, 1, 'index.jsonl 必須維持一列')
+  const indexEntry = JSON.parse(indexLines[0])
+  assert.equal(indexEntry.sha256, v0Sha)
+  assert.equal(indexEntry.archived_by, 'producer:RETRY-A')
+  assert.equal(indexEntry.archived_at, '2026-09-12T00:00:01.000Z')
+
+  const out = readJson(fixture.receiptPath)
+  assert.equal(out.run_id, 'RETRY-B')
+  assert.equal(out.checked_at, '2026-09-12T00:05:00.000Z')
+  assert.equal(out.history.length, 1)
+  assert.deepEqual(out.history[0], {
+    archived_at: indexEntry.archived_at,
+    sha256: indexEntry.sha256,
+    bytes: indexEntry.bytes,
+    path: indexEntry.path,
+    archived_by: indexEntry.archived_by,
+  })
 })

@@ -13,6 +13,7 @@ import {
 import { runOrBlock } from './retry-collect.mjs'
 import { blockRun, emitAlert, missingAlert, writeWitness } from './witness-alert.mjs'
 import { wednesdayIntakeAndRaw } from './wednesday-raw.mjs'
+import { writeProducerCoworkHandoffReceipt } from '../cowork-handoff-receipt-store.mjs'
 
 /** @typedef {import('./runtime.mjs').PostCloseContext} PostCloseContext */
 
@@ -89,25 +90,21 @@ export async function prepareCowork(ctx) {
     checkRc = checkRes.rc
   }
 
-  const receiptRes = await runCommand(
-    ctx.pythonBin,
-    [
-      path.join(ctx.podcastDir, 'tools/lib/write-cowork-handoff-receipt.py'),
-      path.join(ctx.logDir, 'cowork-handoff-latest.json'),
-      ctx.activeEpisode,
-      String(prepareRc),
-      String(checkRc),
-      ctx.runId,
-    ],
-    { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
-  )
-  if (receiptRes.rc !== 0) {
+  const receiptRc = writeProducerCoworkHandoffReceipt({
+    targetPath: path.join(ctx.logDir, 'cowork-handoff-latest.json'),
+    episode: ctx.activeEpisode,
+    prepareExitCode: prepareRc,
+    checkExitCode: checkRc,
+    runId: ctx.runId,
+    onErrorLine: (line) => { logLine(ctx, line) },
+  })
+  if (receiptRc !== 0) {
     if (ctx.partialResearch) {
-      await emitAlert(ctx, `Cowork 交接收據寫入失敗：${ctx.activeEpisode} exit=${receiptRes.rc}；本輪是 PARTIAL_RESEARCH_ONLY，錄音／發布未就緒，PARTIAL witness 保留`)
+      await emitAlert(ctx, `Cowork 交接收據寫入失敗：${ctx.activeEpisode} exit=${receiptRc}；本輪是 PARTIAL_RESEARCH_ONLY，錄音／發布未就緒，PARTIAL witness 保留`)
     } else {
-      await emitAlert(ctx, `Cowork 交接收據寫入失敗：${ctx.activeEpisode} exit=${receiptRes.rc}；原錄音 witness 保留`)
+      await emitAlert(ctx, `Cowork 交接收據寫入失敗：${ctx.activeEpisode} exit=${receiptRc}；原錄音 witness 保留`)
     }
-    return receiptRes.rc
+    return receiptRc
   }
 
   if (prepareRc !== 0 || checkRc !== 0) {

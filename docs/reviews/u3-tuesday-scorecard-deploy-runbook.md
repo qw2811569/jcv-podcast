@@ -94,49 +94,17 @@ python3 -c 'import json; print(json.load(open("/home/chenkuichen/.config/jcv-pod
 
 ## 5. 裝新 unit（控制器之後；仍不 enable）
 
-```bash
-test ! -e /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.service && test ! -e /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.timer && echo UNITS_ABSENT
-install -m 0644 /home/chenkuichen/app/jcv-podcast/deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.service
-install -m 0644 /home/chenkuichen/app/jcv-podcast/deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.timer
-cmp /home/chenkuichen/app/jcv-podcast/deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.service /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.service && cmp /home/chenkuichen/app/jcv-podcast/deploy/systemd-user-formal/jcv-podcast-tuesday-scorecard.timer /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.timer && echo UNITS_MATCH_PINNED
-systemctl --user daemon-reload
-systemd-analyze --user verify /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.timer /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.service
-systemctl --user is-enabled jcv-podcast-tuesday-scorecard.timer
-```
-
-要看到：`UNITS_ABSENT`、`UNITS_MATCH_PINNED`、verify **沒有任何輸出**（systemd 255 遇到寫錯的日曆只印警告、exit 仍是 0，所以要看「沒輸出」而不是只看 exit）、最後一行 `disabled`。`UNITS_ABSENT` 沒出現就停：代表有人先裝過，交 owner，不覆蓋。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段操作指令不再適用。
 
 ## 6. 當次驗證（timer 仍未 enable）
 
 ### 6.1 新入口在正式機過得了指紋閘（唯讀）
 
-```bash
-E=/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env
-cd /home/chenkuichen/app/jcv-podcast && env PODCAST_VM_CONFIG_SHA256=$(grep '^PODCAST_VM_CONFIG_SHA256=' $E | cut -d= -f2) PODCAST_VM_MANIFEST_SHA256=$(grep '^PODCAST_VM_MANIFEST_SHA256=' $E | cut -d= -f2) /usr/bin/python3 -c 'import importlib.util as u; s=u.spec_from_file_location("t","podcast/tools/run-tuesday-scorecard-tick.py"); m=u.module_from_spec(s); s.loader.exec_module(m); m.verify_runtime(); print("TUESDAY_TICK_PINS_OK")'
-```
-
-要看到 `TUESDAY_TICK_PINS_OK`。印 `TUESDAY_TICK_*` 錯誤就停、不 enable：`CONFIG_PIN_MISMATCH`／`MANIFEST_PIN_MISMATCH` 是指紋檔沒換到，`SOURCE_PIN_MISMATCH:<路徑>` 是那一檔不是封包版，`REQUIRED_PIN_MISSING` 是封包沒帶到新檔。這一步只讀檔（指紋讀法和 JP-58 操作單 4.2 相同），不跑 U1、不連 Notion。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段操作指令不再適用。
 
 ### 6.2 Notion 憑證：讀「主題與內容」資料庫與頁尾（真連線、零寫入）
 
-憑證名稱：正式機 `~/.codex/config.toml` 的 `[mcp_servers.notion.env]` `OPENAPI_MCP_HEADERS`（只寫名字，不讀值、不印值）。下面用最近一集已上架的週三集當探針（11/23 時是 EP73，節目頁 `41b41c31-5276-81cd-92db-fd71088b8d2d`；探針只讀）。
-
-```bash
-P=/home/chenkuichen/app/jcv-podcast/.tmp/u3-notion-probe
-mkdir $P && mkdir $P/batch && mkdir $P/batch/2026-11-17 && echo PROBE_DIR_CREATED
-printf '{"schema_version":"tuesday-scorecard-ready/v1","status":"TUESDAY_DATA_READY","episode":"ep73","window":{"week_start":"2026-11-10","end":"2026-11-17"},"outputs":[]}\n' > $P/batch/2026-11-17/tuesday-scorecard-ready.json
-cd /home/chenkuichen/app/jcv-podcast/podcast && TZ=Asia/Taipei /usr/bin/python3 tools/run-tuesday-scorecard-notion.py --batch-dir $P/batch/2026-11-17 --notion-config /home/chenkuichen/.codex/config.toml --feed-status-root $P/feed --work-root $P/runs --node /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node --dry-run
-test ! -e $P/feed && echo NO_LEDGER_WRITTEN
-```
-
-要看到 `NO_LEDGER_WRITTEN`，加上下面兩種結果之一（兩種都代表資料庫查詢、找頁、讀頁尾都成功了）：
-
-- `"status": "DRY_RUN"`、`"page_id": "41b41c31-5276-81cd-92db-fd71088b8d2d"`；`$P/runs/*/*/result.json` 裡 `"notion_writes": 0`、`plan` 是 `append`。
-- `"ok": false`、`"error_code": "TRANSCRIPT_ALREADY_ON_PAGE"`、`"page_id": "41b41c31-5276-81cd-92db-fd71088b8d2d"`：EP73 頁尾已有逐字稿（路線 B 4.3 開了之後就會），程式照規矩不插隊；讀取權限一樣證明到了。`result.json` 裡 `error_line.status` 是 `SKIPPED_DRY_RUN`，沒有寫頁。
-
-缺件清單會列一堆「缺檔」，探針本來就沒放資料檔，正常。開發機已用假 Notion 跑過同一條：只發出 `GET /databases/…`、`POST /databases/…/query`（查詢，不寫）、`GET /users/me`、`GET /blocks/…/children` 四種請求。
-
-其他結果都算失敗。怎麼讀：`HTTP 401 unauthorized` 是憑證無效；`HTTP 404 object_not_found` 打在 `/databases/2f241c31-…` 是資料庫沒分享給這把憑證的整合；`WEDNESDAY_PAGE_AMBIGUOUS` 是 EP73 有兩頁。任何失敗都不 enable，交 owner。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段操作指令不再適用。
 
 ### 6.3 Notion 憑證：寫入與「建頁」權限
 
@@ -149,55 +117,15 @@ Notion API 沒有「不寫就能問有沒有寫入權」的端點，所以當次
 
 ## 7. 啟用 timer
 
-```bash
-systemctl --user enable --now jcv-podcast-tuesday-scorecard.timer
-systemctl --user list-timers --all --no-pager jcv-podcast-tuesday-scorecard.timer
-systemctl --user is-active jcv-podcast-tuesday-scorecard.service
-```
-
-要看到：NEXT 是 `Tue 2026-11-24 17:30:00 CST`（若在 11/24 之後部署，就是下一個週二 17:30）；service `inactive`（enable 不會立刻跑，`Persistent=false` 也不補跑）。
-
-開發機同一份 timer 的 `systemd-analyze calendar` 結果（基準 2026-11-21 12:00 台北）：週二 17:30 → `Tue 2026-11-24 17:30:00 CST`、週二 18:15 → `Tue 2026-11-24 18:15:00 CST`、週三 08:00 → `Wed 2026-11-25 08:00:00 CST`、週三 11:30 → `Wed 2026-11-25 11:30:00 CST`，下一輪各加 7 天。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段操作指令不再適用。
 
 ## 8. 第一次自然驗收：11/24（二）17:30
 
-由 app Assistant 在 17:35、18:20 與 11/25（三）08:05、11:35 各看一次，收據存在正式機 `/home/chenkuichen/app/jcv-podcast/.tmp/u3-acceptance-20261124/`（新建目錄）。
-
-| 看什麼 | 指令或位置 | 過關條件 |
-| --- | --- | --- |
-| 真的是 timer 觸發 | `systemctl --user show jcv-podcast-tuesday-scorecard.service -p Result,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp` | 開始時間 17:30:0x；不是手動 start |
-| 入口結果 | `journalctl --user -u jcv-podcast-tuesday-scorecard.service --since '2026-11-24 17:29' --no-pager` 最後一行 JSON | `"mode": "tuesday"`、`"batch_date": "2026-11-24"`、`u1.ok` 為 true、`status` 是 `WRITTEN`、`ok` 為 true（U1 失敗時即使 Notion 已寫過，入口也回 `ok:false`、service 顯示失敗） |
-| U1 批次 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24/tuesday-scorecard-ready.json` | `status` 為 `TUESDAY_DATA_READY`、`episode` 是本週週三集、七個資料檔都在且 sha256 與收據相同 |
-| 嘗試紀錄 | `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard-feed/inbox/feed-status.json` | 同一 `attempt_id` 一筆 `STARTED`、一筆 `WRITTEN`；`date` 2026-11-24、`slot` null；18:15 那輪是 `ALREADY_DONE` |
-| **恰好一頁 `EP.NN｜`**（本人 11/21 補充） | 新的 shell 先 `P=/home/chenkuichen/app/jcv-podcast/.tmp/u3-acceptance-20261124 && test -d $P && echo ACCEPTANCE_DIR_OK`，再跑第 6.2 第三條指令，但 `--batch-dir` 改成真批次 `/home/chenkuichen/.local/state/jcv-podcast/tuesday-scorecard/2026-11-24`、`--feed-status-root` 改成 `$P/feed-dryrun`、`--work-root` 改成 `$P/runs-dryrun`（保留 `--dry-run`） | `"status": "DRY_RUN"`、`page_id` 有值、`result.json` 的 `plan` 為 `done`。寫入程式（JP-68 後）掃整個資料庫，`EP.NN｜` 精確標題加近似寫法（`EP.NN\|`、`EP NN`、補零、全形）合計：2 頁以上回 `WEDNESDAY_PAGE_AMBIGUOUS`；0 頁時試跑的 `plan` 是 `create_page_then_append`、`page_id` 為空（表示這輪會建頁），所以 `plan` 為 `done` 且 `page_id` 有值，本身就是「恰好一頁」的讀回。把 `page_id`、`page_title` 抄進收據 |
-| 頁底內容 | 同上 `result.json`；或 Notion 打開該頁 | 原 app 內容在上、對帳單段在最底下，開始標記 `〔週二對帳單·程式區塊·開始〕EPNN 資料期末 2026-11-24` |
-| 讀回一致 | journal JSON 與 feed-status | 沒有 `TUESDAY_READBACK_MISMATCH`。**出現就先 `systemctl --user disable --now jcv-podcast-tuesday-scorecard.timer`**，否則每輪都會判定內容不同、刪掉重寫（JP-65 報告已提） |
-| 週三兩輪 | 11/25 08:00、11:30 journal | `"mode": "wednesday"`、`"batch_date": "2026-11-24"`、`status` 為 `ALREADY_DONE`，沒有 U1 紀錄 |
-
-只看到 timer active 或 service `success` 不算過；要有 Notion 讀回與 feed-status 兩樣。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段驗收指令不再適用。
 
 ## 9. 回退
 
-**順序重要：先關 timer、再撤 unit、最後才用控制器回退程式。** 控制器 rollback 遇到不在它 state 裡的 active timer 會回 `UNEXPECTED_ACTIVE_TIMER`，`timers.target.wants` 下的連結會讓它回 `EXTERNAL_DRIFT`，所以一定要 `disable`，不能只 `stop`。
-
-```bash
-systemctl --user disable --now jcv-podcast-tuesday-scorecard.timer
-systemctl --user is-active jcv-podcast-tuesday-scorecard.service
-```
-
-第二行回 `inactive` 才繼續（正在跑的那輪讓它自然結束，不 kill）。
-
-```bash
-rm /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.timer /home/chenkuichen/.config/systemd/user/jcv-podcast-tuesday-scorecard.service
-systemctl --user daemon-reload
-test ! -e /home/chenkuichen/.config/systemd/user/timers.target.wants/jcv-podcast-tuesday-scorecard.timer && echo UNIT_LINKS_GONE
-```
-
-要看到 `UNIT_LINKS_GONE`。這兩檔是第 5 節從程式樹複製的，刪了可隨時從 `deploy/systemd-user-formal/` 再裝。
-
-要連程式一起回到 `d561f472`：照封包 `RUNBOOK.md` 跑 `/usr/bin/python3 $C rollback`（`ROLLBACK_DRAINING` 就 `observe`→`restore`）。回 `ROLLED_BACK` 時新增的 7 檔（第 2 節標「新增」者）只有內容仍是封包版才刪；`NEW_FILE_CHANGED_KEPT`、`EXTERNAL_DRIFT`、`ROLLBACK_FAILED` 保留現場交 owner。
-
-不刪的東西：`~/.local/state/jcv-podcast/tuesday-scorecard*` 三個資料目錄（批次、嘗試紀錄、刪除備份）與入口鎖檔都留著；Notion 頁底已寫的段落不自動刪，要撤由寫稿端在 Notion 處理。
+2027-01-01 已移除（JP-113）：`run-tuesday-scorecard-tick.py`、`run-tuesday-scorecard-notion.py` 與 `jcv-podcast-tuesday-scorecard.{service,timer}` 已刪除，本段操作指令不再適用。
 
 ## 10. 尚未證明
 

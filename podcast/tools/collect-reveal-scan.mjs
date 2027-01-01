@@ -237,7 +237,7 @@ function todayTaipei(now = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(date)
 }
 
-function tpexExDailyQUrl(priceWindow) {
+export function tpexExDailyQUrl(priceWindow) {
   parseIsoDate(priceWindow.start, 'TPEx exDailyQ startDate')
   parseIsoDate(priceWindow.end, 'TPEx exDailyQ endDate')
   const params = new URLSearchParams({ startDate: priceWindow.start.replaceAll('-', '/'), endDate: priceWindow.end.replaceAll('-', '/'), response: 'json' })
@@ -306,7 +306,7 @@ function parseTpexPrepostActions(json, priceWindow, codeSet, label = TPEX_PREPOS
   return actions
 }
 
-function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null } = {}) {
+export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAILYQ_DATASET, { skipped = null, stats = null, includeStart = false } = {}) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) fail(`${label} root 必須是 object`)
   const status = String(json.stat ?? '').trim()
   if (status !== 'ok') fail(`${label} stat=${status || '缺值'} 必須是 ok`)
@@ -339,7 +339,7 @@ function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAI
     if (!Array.isArray(row) || row.length !== fields.length) fail(`${label}[${index}] 欄數必須 exact 等於 fields`)
     const code = String(row[at['代號']] ?? '').trim()
     if (!TWSE_SECURITY_ID.test(code)) fail(`${label}[${index}] 代號不合法：${code || '空白'}`)
-    const isTarget = codeSet.has(code)
+    const isTarget = codeSet ? codeSet.has(code) : STOCK_ID.test(code)
     const canSkip = Array.isArray(skipped) && !isTarget
     let date
     try {
@@ -366,7 +366,7 @@ function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPEX_EXDAI
         if (origShares <= 0) fail(`${label} ${code}:${date} 有現金增資股數 ${subShares} 但原股東認購股數為 0`)
         subscriptionRatio = (perThousandSub / 1000) * subShares / origShares
       }
-      if (isTarget && date > priceWindow.start && date <= priceWindow.end) {
+      if (isTarget && (includeStart ? date >= priceWindow.start : date > priceWindow.start) && date <= priceWindow.end) {
         actions.push(normalizeAction({
           code, date, cash_dividend: cashDividend, stock_dividend_ratio: stockDividendRatio,
           subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice,

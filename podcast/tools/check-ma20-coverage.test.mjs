@@ -217,3 +217,206 @@ test('TPEx ledger 尾端不足但 scan-pinned live raw 接上時，聯集完整�
   assert.equal(result.status, 0, output)
   assert.match(output, /聯集覆蓋 2026-07-27\(Mon\) ~ 2026-07-28\(Tue\)/u, output)
 })
+
+const EXDAILYQ_FIELDS = [
+  '除權息日期', '代號', '名稱', '除權息前收盤價', '除權息參考價', '權值', '息值', '權值+息值',
+  '權/息', '漲停價', '跌停價', '開始交易基準價', '減除股利參考價', '現金股利', '每仟股無償配股',
+  '現金增資股數', '現金增資認購價', '公開承銷股數', '員工認購股數', '原股東認購股數', '按持股比例仟股認購',
+]
+
+function exDailyQRow({ date = '115/07/27', code = '9999', cash = '0', stockPerK = '0', subShares = '0', subPrice = '0', origShares = '0', perKSub = '0' } = {}) {
+  return [date, code, `假股${code}`, '100', '98', '0', cash, cash, '除息', '110', '90', '98', '98', cash, stockPerK, subShares, subPrice, '0', '0', origShares, perKSub]
+}
+
+async function exDailyQFixture({
+  exBody,
+  nodes,
+  tpexCoversWindow = true,
+  tpexSource = 'TPEx exDailyQ',
+  tpexBody = [{ ExRrightsExDividendDate: '1150729', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }],
+  ledger = { covered_from: '2026-06-30', covered_to: '2026-07-20', gaps: [], windows: [{ from: '2026-06-30', to: '2026-07-20', source: 'old-ledger-gap' }], events: {} },
+}) {
+  const twsePath = await writeJson(`twse-${crypto.randomUUID()}.json`, EMPTY_TWSE_SUCCESS)
+  const tpexPath = await writeJson(`tpex-${crypto.randomUUID()}.json`, tpexBody)
+  const exPath = await writeJson(`exdailyq-${crypto.randomUUID()}.json`, exBody)
+  const ledgerPath = await writeJson(`ledger-${crypto.randomUUID()}.json`, ledger)
+  const tpexDates = tpexBody.map((row) => rocToIso(row?.ExRrightsExDividendDate)).filter(Boolean).sort()
+  const sources = [
+    {
+      source: 'TWSE historical ex-right/ex-dividend',
+      url: 'https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20260727&endDate=20260728&response=json',
+      cache: twsePath,
+      sha256: sha256(twsePath),
+    },
+    {
+      source: 'TPEx ex-right/ex-dividend',
+      url: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost',
+      cache: tpexPath,
+      sha256: sha256(tpexPath),
+    },
+  ]
+  if (exBody !== null) {
+    sources.push({
+      source: 'TPEx exDailyQ',
+      url: 'https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2026%2F07%2F27&endDate=2026%2F07%2F28&response=json',
+      cache: exPath,
+      sha256: sha256(exPath),
+    })
+  }
+  const scanPath = await writeJson(`scan-${crypto.randomUUID()}.json`, {
+    metadata: {
+      corporate_action_coverage: {
+        requested_from: '2026-07-27',
+        requested_to: '2026-07-28',
+        tpex_live_from: tpexDates.at(0) ?? null,
+        tpex_live_to: tpexDates.at(-1) ?? null,
+        tpex_ledger_from: ledger?.covered_from ?? null,
+        tpex_ledger_to: ledger?.covered_to ?? null,
+        effective_from: '2026-07-27',
+        tpex_covers_window: tpexCoversWindow,
+        tpex_source: tpexSource,
+      },
+    },
+    sources,
+    rows: nodes,
+  })
+  return { scanPath, ledgerPath }
+}
+
+test('TPEx exDailyQ 單一來源在帳本缺口下仍通過，並跳過壞非普通股列', async () => {
+  const rows = [
+    exDailyQRow({ date: '115/07/27', code: '9999', cash: '2.5' }),
+    exDailyQRow({ date: '115/07/28', code: '9998', stockPerK: '100', subShares: '1000', subPrice: '50', origShares: '2000', perKSub: '200' }),
+    exDailyQRow({ date: 'bad', code: '00999B', cash: '--' }),
+  ]
+  const files = await exDailyQFixture({
+    exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: rows.length, fields: EXDAILYQ_FIELDS, data: rows }] },
+    nodes: [
+      { ...node('9999', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-27(Mon)', cash: 2.5, stock_ratio: 0, sub_ratio: 0, sub_price: 0 }] }), name: '假股甲' },
+      { ...node('9998', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-28(Tue)', cash: 0, stock_ratio: 0.1, sub_ratio: 0.1, sub_price: 50 }] }), name: '假股乙' },
+    ],
+  })
+  const result = run(files)
+  const output = `${result.stdout}${result.stderr}`
+  assert.equal(result.status, 0, output)
+  assert.match(output, /exDailyQ 3 列、SHA 已驗/u, output)
+  assert.match(output, /PASS:/u, output)
+})
+
+test('TPEx exDailyQ 漏還原普通股事件必失敗', async () => {
+  const rows = [exDailyQRow({ date: '115/07/28', code: '9998', stockPerK: '100' })]
+  const files = await exDailyQFixture({
+    exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: rows.length, fields: EXDAILYQ_FIELDS, data: rows }] },
+    nodes: [{ ...node('9998', '上櫃', { ma20_dividends_in_window: [] }), name: '假股乙' }],
+  })
+  const result = run(files)
+  const output = `${result.stdout}${result.stderr}`
+  assert.notEqual(result.status, 0, output)
+  assert.match(output, /漏還原.*9998|9998.*2026-07-28/su, output)
+})
+
+test('TPEx exDailyQ 日期錯、totalCount 錯、普通股數字讀不懂、全零事件、缺已知事件、tpex_covers_window=false 皆失敗', async () => {
+  const prepostWithKnown = [{ ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9999', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
+  const badCases = [
+    { name: 'wrong date', exBody: { stat: 'ok', date: '20260726~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] }, expect: /date=/u },
+    { name: 'wrong totalCount', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 1, fields: EXDAILYQ_FIELDS, data: [] }] }, expect: /totalCount=/u },
+    { name: 'unreadable common stock number', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 1, fields: EXDAILYQ_FIELDS, data: [exDailyQRow({ code: '9998', cash: '--' })] }] }, expect: /現金股利/u },
+    { name: 'all zero common stock action', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 1, fields: EXDAILYQ_FIELDS, data: [exDailyQRow({ code: '9998', cash: '0', stockPerK: '0', subShares: '0', subPrice: '0', origShares: '0', perKSub: '0' })] }] }, expect: /全為 0/u },
+    { name: 'missing known prepost event (empty)', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] }, tpexBody: prepostWithKnown, expect: /缺少滾動快照已知事件 9999/u },
+    { name: 'missing known prepost event (other stock)', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 1, fields: EXDAILYQ_FIELDS, data: [exDailyQRow({ date: '115/07/28', code: '9998', cash: '1.0' })] }] }, tpexBody: prepostWithKnown, expect: /缺少滾動快照已知事件 9999/u },
+    { name: 'tpex_covers_window=false', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] }, tpexCoversWindow: false, expect: /tpex_covers_window=false/u },
+    { name: 'unsupported tpex_source', exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] }, tpexSource: 'TPEx unknown', expect: /不支援的 tpex_source/u },
+  ]
+  for (const tc of badCases) {
+    const files = await exDailyQFixture({ exBody: tc.exBody, tpexBody: tc.tpexBody, nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }], tpexCoversWindow: tc.tpexCoversWindow ?? true, tpexSource: tc.tpexSource ?? 'TPEx exDailyQ' })
+    const result = run(files)
+    const output = `${result.stdout}${result.stderr}`
+    assert.notEqual(result.status, 0, `${tc.name}: ${output}`)
+    assert.match(output, tc.expect, `${tc.name}: ${output}`)
+  }
+})
+
+test('新格式 prepost 不得用帳本補涵蓋；live 本身涵蓋整段才通過', async () => {
+  const shortPrepost = [{ ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' }]
+  const fullLedger = { covered_from: '2026-07-27', covered_to: '2026-07-28', gaps: [], windows: [{ from: '2026-07-27', to: '2026-07-28', source: 'fixture-full-ledger' }], events: {} }
+  const blocked = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: shortPrepost,
+    ledger: fullLedger,
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.notEqual(blocked.status, 0, `${blocked.stdout}${blocked.stderr}`)
+  assert.match(`${blocked.stdout}${blocked.stderr}`, /新格式不得以帳本補涵蓋/u)
+
+  const fullPrepost = [
+    { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+  ]
+  const passed = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: fullPrepost,
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.equal(passed.status, 0, `${passed.stdout}${passed.stderr}`)
+  assert.match(passed.stdout, /live raw 2 列、SHA 已驗；覆蓋/u)
+  assert.match(passed.stdout, /PASS:/u)
+
+  // Major：新格式當天表只要求最早日 <= 起點，最後交易日沒有事件也應通過
+  const earliestOnlyPrepost = [
+    { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9997', CashDividend: '0', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+  ]
+  const noEndEvent = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: earliestOnlyPrepost,
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.equal(noEndEvent.status, 0, `${noEndEvent.stdout}${noEndEvent.stderr}`)
+  assert.match(noEndEvent.stdout, /PASS:/u)
+})
+
+test('同表同日普通股出現多列事件（重複或分列）必失敗', async () => {
+  const dupExDaily = run(await exDailyQFixture({
+    exBody: {
+      stat: 'ok',
+      date: '20260727~20260728',
+      tables: [{
+        title: '',
+        totalCount: 2,
+        fields: EXDAILYQ_FIELDS,
+        data: [
+          exDailyQRow({ date: '115/07/28', code: '9998', cash: '2.5' }),
+          exDailyQRow({ date: '115/07/28', code: '9998', cash: '2.50' }),
+        ],
+      }],
+    },
+    nodes: [{ ...node('9998', '上櫃', { ma20_dividends_in_window: [{ date: '2026-07-28(Tue)', cash: 2.5 }] }), name: '假股乙' }],
+  }))
+  assert.notEqual(dupExDaily.status, 0, `${dupExDaily.stdout}${dupExDaily.stderr}`)
+  assert.match(`${dupExDaily.stdout}${dupExDaily.stderr}`, /多列事件/u)
+
+  const dupPrepostInExMode = run(await exDailyQFixture({
+    exBody: { stat: 'ok', date: '20260727~20260728', tables: [{ title: '', totalCount: 0, fields: EXDAILYQ_FIELDS, data: [] }] },
+    tpexBody: [
+      { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9999', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+      { ExRrightsExDividendDate: '1150728', SecuritiesCompanyCode: '9999', CashDividend: '0', StockDividendRatio: '0.1', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    ],
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.notEqual(dupPrepostInExMode.status, 0, `${dupPrepostInExMode.stdout}${dupPrepostInExMode.stderr}`)
+  assert.match(`${dupPrepostInExMode.stdout}${dupPrepostInExMode.stderr}`, /多列事件/u)
+
+  const dupPrepostMode = run(await exDailyQFixture({
+    exBody: null,
+    tpexSource: 'TPEx tpex_exright_prepost',
+    tpexBody: [
+      { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9999', CashDividend: '2.5', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+      { ExRrightsExDividendDate: '1150727', SecuritiesCompanyCode: '9999', CashDividend: '2.50', StockDividendRatio: '0', SubscriptionRatioToNewSharesIssued: '0', SubscriptionPricePerShare: '0' },
+    ],
+    nodes: [{ ...node('9998', '上櫃'), name: '假股乙' }],
+  }))
+  assert.notEqual(dupPrepostMode.status, 0, `${dupPrepostMode.stdout}${dupPrepostMode.stderr}`)
+  assert.match(`${dupPrepostMode.stdout}${dupPrepostMode.stderr}`, /多列事件/u)
+})
