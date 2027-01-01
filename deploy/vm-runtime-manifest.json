@@ -803,7 +803,7 @@
     },
     {
       "path": "podcast/tools/lib/calendar-date.mjs",
-      "sha256": "e79da3bb0f1a17a6ad8b71a06279e78a187f4369f80f8cc91f5a227ed3b9fc3d"
+      "sha256": "a558abaefbaba08d3c1eadf610f4c38114413a3b5d2c59d2f7e178592cef6e4c"
     },
     {
       "path": "podcast/tools/lib/card-font-integrity.mjs",
