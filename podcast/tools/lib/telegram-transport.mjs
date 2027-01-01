@@ -5,6 +5,8 @@ import fs from 'node:fs'
 import https from 'node:https'
 
 export const TELEGRAM_CHANNEL = 'telegram'
+// sendMessage 的標題、換行與內文共用這個長度上限。
+export const TELEGRAM_MAX_TEXT_LENGTH = 3900
 const KEYS = Object.freeze(['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'])
 
 // 先讀 env；缺的才從明確指定的 env 檔補（不猜路徑）。兩個都齊才回傳。
@@ -68,7 +70,7 @@ export function telegramTransport({ credentials, fetchImpl = httpsPostJson, time
       const response = await fetchImpl(`https://api.telegram.org/bot${credentials.token}/sendMessage`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: credentials.chat, text: `${title}\n${body}`.slice(0, 3900), disable_web_page_preview: true }),
+        body: JSON.stringify({ chat_id: credentials.chat, text: `${title}\n${body}`.slice(0, TELEGRAM_MAX_TEXT_LENGTH), disable_web_page_preview: true }),
         signal: controller.signal,
       })
       let json = null

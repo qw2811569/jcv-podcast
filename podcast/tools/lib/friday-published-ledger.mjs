@@ -5,6 +5,7 @@ import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { collectLockedScan, validateRevealScanContract } from '../collect-reveal-scan.mjs'
 import { regularBytes } from './friday-release-route.mjs'
+import { hitRateExcludingTies } from './hit-rate.mjs'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { fetchOfficial, podcastDir as defaultPodcastDir } from './market-fetch.mjs'
 import { OFFICIAL, commitTransaction, finishTransaction, officialCompanies, windows } from './owner-ruled-card.mjs'
@@ -530,6 +531,28 @@ async function defaultFetchOfficialList() {
   return { sources }
 }
 
+/**
+ * 組裝 friday-published 開獎計分物件（R02 正本，共用 lib/hit-rate.mjs）。
+ * @param {{ episode: string, callEpisode: string, revealDate: string, items: Array<{ verdict: string }>, priceWindow: unknown, benchmarkReturnPct: number | null }} params
+ */
+export function buildFridayPublishedScoring({ episode, callEpisode, revealDate, items, priceWindow, benchmarkReturnPct }) {
+  const expectedStrip = Object.fromEntries(VERDICTS.map(v => [v, items.filter(i => i.verdict === v).length]))
+  const rawHitRate = hitRateExcludingTies({ hit: expectedStrip['大中'] + expectedStrip['中'], miss: expectedStrip['失準'] })
+  return {
+    episode,
+    call_episode: callEpisode,
+    reveal_date: revealDate,
+    source: SOURCE_NAME,
+    forecast_role_policy: 'quadrants-v2',
+    expected_strip: expectedStrip,
+    hit_rate_pct: rawHitRate === null ? null : Number(rawHitRate.toFixed(1)),
+    price_window: priceWindow,
+    benchmark_return_pct: benchmarkReturnPct,
+    benchmark: 'TAIEX 發行量加權股價報酬指數（含股利）',
+    items,
+  }
+}
+
 export async function recordFridayPublished({
   podcastDir,
   receivedRoot = path.join(podcastDir, 'data', 'drive-received'),
@@ -728,21 +751,14 @@ export async function recordFridayPublished({
       )
     }
 
-    const expectedStrip = Object.fromEntries(VERDICTS.map(v => [v, judged.items.filter(i => i.verdict === v).length]))
-    const denom = expectedStrip['大中'] + expectedStrip['中'] + expectedStrip['失準']
-    const scoring = {
+    const scoring = buildFridayPublishedScoring({
       episode: dates.reveal_episode,
-      call_episode: epUpper,
-      reveal_date: revealEntry.air_date,
-      source: SOURCE_NAME,
-      forecast_role_policy: 'quadrants-v2',
-      expected_strip: expectedStrip,
-      hit_rate_pct: denom ? Number(((expectedStrip['大中'] + expectedStrip['中']) / denom * 100).toFixed(1)) : null,
-      price_window: dates.recording_close_window,
-      benchmark_return_pct: scan.meta?.benchmark?.return_pct ?? null,
-      benchmark: 'TAIEX 發行量加權股價報酬指數（含股利）',
+      callEpisode: epUpper,
+      revealDate: revealEntry.air_date,
       items: judged.items,
-    }
+      priceWindow: dates.recording_close_window,
+      benchmarkReturnPct: scan.meta?.benchmark?.return_pct ?? null,
+    })
     if (!write) {
       return {
         status: 'PREVIEW_PASS',

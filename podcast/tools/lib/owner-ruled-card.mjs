@@ -14,6 +14,8 @@ import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
 import { closureForWindowCalendarVersion, confirmedDualMarketClosure, lastTradingSessionOnOrBefore, WINDOW_CALENDAR_VERSION } from './market-closure.mjs'
 import { addCalendarDays } from './calendar-date.mjs'
 import { hasFridayCopy } from './friday-copy-amendment.mjs'
+import { hitRateExcludingTies } from './hit-rate.mjs'
+import { indexChangePct } from './market-fetch.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -54,7 +56,7 @@ function shift(day, n) {
 const originalClosures = new Set(['2026-09-25', '2026-09-28', '2026-10-09', '2026-10-23'])
 const originalClosure = day => originalClosures.has(day) ? confirmedDualMarketClosure(day) : null
 
-function previousSession(day, closureFor) {
+function sessionOnOrBefore(day, closureFor) {
   return lastTradingSessionOnOrBefore(day, closureFor)
 }
 function nextSession(day, closureFor) {
@@ -63,7 +65,7 @@ function nextSession(day, closureFor) {
   return date
 }
 export function windows(registry, ep, ruling, closureFor = confirmedDualMarketClosure) {
-  const previous = day => previousSession(day, closureFor)
+  const sessionUpTo = day => sessionOnOrBefore(day, closureFor)
   const entry = registry.episodes?.[ep]
   requireThat(entry?.episode === Number(ep.slice(2)) && entry.slot_type === 'fri' && entry.status !== 'cancelled', 'registry 缺同集 friday 身分')
   const air = shift(entry.air_date, 0)
@@ -77,11 +79,11 @@ export function windows(registry, ep, ruling, closureFor = confirmedDualMarketCl
     && typeof ruling.source === 'string' && ruling.source.trim(), 'recording-window ruling 與 registry 身分／截止 offset 不符')
   return {
     issued_at: air,
-    selection_week_end: previous(air),
-    window: { start: nextSession(shift(air, 3), closureFor), end: previous(nextAir), source: 'episode-registry/market-closure' },
+    selection_week_end: sessionUpTo(air),
+    window: { start: nextSession(shift(air, 3), closureFor), end: sessionUpTo(nextAir), source: 'episode-registry/market-closure' },
     recording_close_window: ruling
-      ? { start: previous(air), end: previous(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
-      : { start: previous(air), end: previous(nextAir), source: 'registry complete-session close-to-close' },
+      ? { start: sessionUpTo(air), end: sessionUpTo(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
+      : { start: sessionUpTo(air), end: sessionUpTo(nextAir), source: 'registry complete-session close-to-close' },
     reveal_episode: nextEp.toUpperCase(),
   }
 }
@@ -1041,12 +1043,12 @@ function revealCardGrade(declaration) {
   requireThat(grade, 'CARD.md 須恰好一行 reveal_card_grade: confirmed 或 reveal_card_grade: inferred')
   return grade
 }
-function ownerRecordedResult(snapshot, packet, recorded, grade) {
+export function ownerRecordedResult(snapshot, packet, recorded, grade) {
   requireThat(snapshot.verdict_source === 'recorded', 'contract 模式須走既有 compute-verdicts，禁止按象限結算')
   const { start, end } = snapshot.recording_close_window
   const { markets, benchmarks } = officialPriceMaps(packet, [start, end])
   requireThat(benchmarks.has(start) && benchmarks.has(end), '缺官方同窗 TAIEX 價指數')
-  const benchmarkReturn = (benchmarks.get(end) / benchmarks.get(start) - 1) * 100
+  const benchmarkReturn = indexChangePct(benchmarks.get(start), benchmarks.get(end))
   const { transcript_aliases: aliases, published_verdicts: published } = recorded
   const inference = usedAlias => {
     const levels = []
@@ -1068,9 +1070,9 @@ function ownerRecordedResult(snapshot, packet, recorded, grade) {
       card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
   })
   const expectedStrip = Object.fromEntries(['大中', '中', '失準', '平手'].map(verdict => [verdict, items.filter(item => item.verdict === verdict).length]))
-  const denominator = expectedStrip['大中'] + expectedStrip['中'] + expectedStrip['失準']
+  const rawHitRate = hitRateExcludingTies({ hit: expectedStrip['大中'] + expectedStrip['中'], miss: expectedStrip['失準'] })
   return {
-    forecast_role_policy: 'quadrants-v2', expected_strip: expectedStrip, hit_rate_pct: denominator ? Number(((expectedStrip['大中'] + expectedStrip['中']) / denominator * 100).toFixed(1)) : null,
+    forecast_role_policy: 'quadrants-v2', expected_strip: expectedStrip, hit_rate_pct: rawHitRate === null ? null : Number(rawHitRate.toFixed(1)),
     episode: snapshot.reveal_episode, call_episode: snapshot.episode,
     reveal_date: shift(snapshot.issued_at, 7), source: MODE, owner_ruling_id: 'R075',
     verdict_source: 'recorded', recorded_evidence: {

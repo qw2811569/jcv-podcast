@@ -18,7 +18,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
 import { recordPostcloseStepResult } from './postclose-step-result.mjs'
-import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
+import { parseOfficialNumber, parseTwseDetailCorporateAction, strictPositive, validateCorporateActionNumbers } from './strict-number.mjs'
 import { readTpexLedger, selectTpexEvents } from './tpex-corporate-actions.mjs'
 
 export const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
@@ -404,15 +404,28 @@ const rocChineseToIso = (value) => {
 }
 
 /**
- * 除權息還原總報酬。多事件按日期序處理，股利與認購款都依事件發生前持股數計。
+ * 除權息還原總報酬（R01 正本）。多事件按日期序處理，股利與認購款都依事件發生前持股數計。
  *
  * 單一純現金事件退化為 (P1 + cash) / P0 - 1；
  * 含配股事件退化為 (P1 * (1 + stockRatio) + cash) / P0 - 1。
+ * @param {number} startClose
+ * @param {number} endClose
+ * @param {Array<{ date?: string, cash_dividend?: unknown, stock_dividend_ratio?: unknown, subscription_ratio?: unknown, subscription_price?: unknown }>} [events]
+ * @param {{ accumulateShareDeltas?: boolean }} [options] 開獎沿用逐筆加股數的順序，避免改變四位公布值。
+ * @returns {{ returnPct: number, cashflow: number, cashPerInitialShare: number, stockSharesPerInitialShare: number, subscriptionSharesPerInitialShare: number, subscriptionCostPerInitialShare: number, endingSharesPerInitialShare: number }}
  */
-export function adjustedTotalReturnPct(startClose, endClose, events = []) {
+export function computeAdjustedTotalReturn(startClose, endClose, events = [], { accumulateShareDeltas = false } = {}) {
+  const start = strictPositive(startClose)
+  const end = strictPositive(endClose)
+  if (start === null || end === null) {
+    throw new Error('報酬起訖收盤必須是正數')
+  }
   let shares = 1
   let cashflow = 0
-  for (const event of [...events].sort((a, b) => String(a.date).localeCompare(String(b.date)))) {
+  let stockShares = 0
+  let subscriptionShares = 0
+  let subscriptionCost = 0
+  for (const event of [...events].sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))) {
     const heldBefore = shares
     const validated = validateCorporateActionNumbers(
       {
@@ -424,10 +437,44 @@ export function adjustedTotalReturnPct(startClose, endClose, events = []) {
       { table: 'corporate_action_event', rawValues: event },
     )
     cashflow += heldBefore * validated.cash_dividend
-    cashflow -= heldBefore * validated.subscription_ratio * validated.subscription_price
-    shares = heldBefore * (1 + validated.stock_dividend_ratio + validated.subscription_ratio)
+    const currentSubscriptionCost = heldBefore * validated.subscription_ratio * validated.subscription_price
+    cashflow -= currentSubscriptionCost
+    const currentStockShares = heldBefore * validated.stock_dividend_ratio
+    const currentSubscriptionShares = heldBefore * validated.subscription_ratio
+    stockShares += currentStockShares
+    subscriptionShares += currentSubscriptionShares
+    subscriptionCost += currentSubscriptionCost
+    if (accumulateShareDeltas) shares += currentStockShares + currentSubscriptionShares
+    else shares = heldBefore * (1 + validated.stock_dividend_ratio + validated.subscription_ratio)
   }
-  return ((endClose * shares + cashflow) / startClose - 1) * 100
+  return {
+    returnPct: ((end * shares + cashflow) / start - 1) * 100,
+    cashflow,
+    cashPerInitialShare: cashflow + subscriptionCost,
+    stockSharesPerInitialShare: stockShares,
+    subscriptionSharesPerInitialShare: subscriptionShares,
+    subscriptionCostPerInitialShare: subscriptionCost,
+    endingSharesPerInitialShare: shares,
+  }
+}
+
+export function adjustedTotalReturnPct(startClose, endClose, events = []) {
+  return computeAdjustedTotalReturn(startClose, endClose, events).returnPct
+}
+
+/**
+ * 大盤指數區間漲跌幅百分比（R10 正本，不提前取位；顯示取位由各呼叫端決定）。
+ * @param {unknown} startValue
+ * @param {unknown} endValue
+ * @returns {number}
+ */
+export function indexChangePct(startValue, endValue) {
+  const start = strictPositive(startValue)
+  const end = strictPositive(endValue)
+  if (start === null || end === null) {
+    throw new Error('指數起訖點位必須是正數')
+  }
+  return ((end / start) - 1) * 100
 }
 
 // TWT49U 查無事件時可能只回 stat。不能套用 cache 層較寬的「查無資料」判定。
@@ -458,14 +505,16 @@ export function twseCorporateActionTable(json, label = 'TWSE TWT49U') {
  * 含權事件再走 TWT49UDetail 拆出現金、配股與現增。TPEx 以 live openapi
  * 為主，累積帳本只補 live 滾動窗之外的事件。
  */
-export async function loadOfficialCorporateActions(baseline, endDate) {
-  const twseHistory = await fetchOfficial(
+export async function loadOfficialCorporateActions(baseline, endDate, { now = new Date(), fetcher = fetchOfficial, podcastDir: customPodcastDir = podcastDir } = {}) {
+  const twseHistory = await fetcher(
     `https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${ymd(baseline)}&endDate=${ymd(endDate)}&response=json`,
     `twse_exright_${ymd(baseline)}_${ymd(endDate)}`,
+    { now },
   )
-  const tpexLive = await fetchOfficial(
+  const tpexLive = await fetcher(
     'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost',
     'tpex_exright_prepost',
+    { now },
   )
 
   const { noData, data, indexes: twseIndex } = twseCorporateActionTable(twseHistory.json)
@@ -513,22 +562,20 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
       if (detailParts.length !== 2 || !detailParts[0] || !detailParts[1]) {
         throw new Error(`TWSE TWT49U 詳細資料 key 不合法：${row[twseIndex.detail]}`)
       }
-      const detail = await fetchOfficial(
+      const detail = await fetcher(
         `https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=${detailParts[0]}&T1=${detailParts[1]}&response=json`,
         `twse_exright_detail_${detailParts[0]}_${detailParts[1]}`,
+        { now },
       )
       const detailFields = detail.json.fields ?? []
       const detailRow = detail.json.data?.[0]
       if (!detailRow) throw new Error(`TWSE TWT49UDetail ${code} 無資料`)
       const detailMap = Object.fromEntries(detailFields.map((field, index) => [field, detailRow[index]]))
-      cash = parseTwseDetailNumber(detailMap, '(每股配發現金股利)除息')
-      stockRatio = parseTwseDetailNumber(detailMap, 'A. 按普通股股東持股比例每千股無償配股') / 1000
-      subscriptionRatio = parseTwseDetailNumber(detailMap, '按股東持股比例每千股認購') / 1000
-      subscriptionPrice = parseTwseDetailNumber(detailMap, '每股認購金額')
-      validateCorporateActionNumbers(
-        { cash_dividend: cash, stock_dividend_ratio: stockRatio, subscription_ratio: subscriptionRatio, subscription_price: subscriptionPrice },
-        { table: 'TWSE TWT49UDetail', rawValues: { subscription_price: detailMap['每股認購金額'] } },
-      )
+      const parsedDetail = parseTwseDetailCorporateAction(detailMap)
+      cash = parsedDetail.cash_dividend
+      stockRatio = parsedDetail.stock_dividend_ratio
+      subscriptionRatio = parsedDetail.subscription_ratio
+      subscriptionPrice = parsedDetail.subscription_price
       sourceEvidenceId = `twse_corporate_action_detail_${code}_${date.replaceAll('-', '')}`
       sources.push({
         source_id: sourceEvidenceId,
@@ -581,7 +628,7 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
   }
 
   const excluded = { twse: new Map(), tpex: new Map() }
-  const { ledger } = readTpexLedger({ podcastDir })
+  const { ledger } = readTpexLedger({ podcastDir: customPodcastDir })
   const ledgerUsed = []
   if (ledger) {
     const selected = selectTpexEvents(ledger, { start: baseline, end: endDate, includeStart: false, ignoreKeys: liveKeys })

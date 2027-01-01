@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './lib/telegram-transport.mjs'
 import { sha256 } from './lib/sha256.mjs'
 import { isValidIsoDate } from './lib/calendar-date.mjs'
 import { rule } from './lib/shared-rules.mjs'
@@ -18,7 +19,9 @@ import { jobPaths } from './lib/research-mainline-inspect.mjs'
 /** @typedef {{ status: 'FORMAT_OK', count: 0, message: '' } | { status: 'FORMAT_ERROR', count: number, message: string } | { status: 'TOOL_ERROR', error_code: string }} CheckResult */
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url))
-const MAX_LINES = 12, MAX_BODY_CHARS = 3400
+const MAX_LINES = 12
+// 收件流程還會加上標題、狀態、截止提醒與檢查時間，沿用原本的預留字數。
+const MAX_BODY_CHARS = TELEGRAM_MAX_TEXT_LENGTH - 500
 const CLI_ERROR_CODES = new Set(['ARGUMENTS_REQUIRED', 'INVALID_REVISION', 'INVALID_DATE'])
 /** @param {string} root @param {string} rel @returns {Buffer | null} */
 const readRegular = (root, rel) => { const full = path.resolve(root, rel); return (full === root || full.startsWith(`${root}${path.sep}`)) && fs.existsSync(full) && fs.realpathSync(full) === full && fs.statSync(full).isFile() ? fs.readFileSync(full) : null }

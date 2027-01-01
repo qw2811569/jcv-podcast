@@ -8,6 +8,7 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { TELEGRAM_MAX_TEXT_LENGTH } from './lib/telegram-transport.mjs'
 import { sendImapAlert, checkImapAlert, runImapAlertCli, IMAP_STATE_REL, MAX_TEXT_LENGTH, PREFIX } from './send-imap-alert.mjs'
 
 const TOKEN = '123456:SECRET-TOKEN-VALUE'
@@ -109,7 +110,7 @@ test('拒絕空白、過長、控制字元、bidi、非字串文字及不合法 
   }
   for (const eventId of ['', '../x', 'x\ny', 'x'.repeat(161), {}]) assert.equal((await f.send(eventId)).status, 'error')
   assert.equal((await f.send('length', { text: 'x'.repeat(MAX_TEXT_LENGTH) })).status, 'sent')
-  assert.equal(`${f.calls[0].title}\n${f.calls[0].body}`.length, 3900)
+  assert.equal(`${f.calls[0].title}\n${f.calls[0].body}`.length, TELEGRAM_MAX_TEXT_LENGTH)
   assert.equal((await f.send('literal', { text: '<b>literal</b> *plain*' })).status, 'sent', '沒有 parse_mode，markup 只作字面文字')
 })
 
@@ -228,7 +229,7 @@ test('預設 Telegram transport 經 fake HTTPS 使用 P3 env_file，未指定 pa
   assert.equal(seen.length, 1)
   assert.ok(seen[0].url.includes(TOKEN))
   assert.equal(seen[0].body.chat_id, CHAT)
-  assert.equal(seen[0].body.text.length, 3900)
+  assert.equal(seen[0].body.text.length, TELEGRAM_MAX_TEXT_LENGTH)
   assert.ok(seen[0].body.text.startsWith(PREFIX + '\n'))
   assert.equal(seen[0].body.parse_mode, undefined)
 })

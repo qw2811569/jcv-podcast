@@ -342,7 +342,10 @@ test('happy path: 3 stocks + 1 empty slot (r0 draft has 4), dry-run writes nothi
   assert.equal(verifyFridayPublishedLedger({ podcastDir: f.root, episode: 'ep84' }).status, 'VERIFIED')
 
   // calls-stats.mjs compatibility
-  fs.copyFileSync(path.join(TOOLS_DIR, 'calls-stats.mjs'), path.join(f.root, 'tools/calls-stats.mjs'))
+  fs.mkdirSync(path.join(f.root, 'tools/lib'), { recursive: true })
+  for (const file of ['calls-stats.mjs', 'lib/hit-rate.mjs']) {
+    fs.copyFileSync(path.join(TOOLS_DIR, file), path.join(f.root, 'tools', file))
+  }
   const stats = spawnSync(process.execPath, [path.join(f.root, 'tools/calls-stats.mjs'), '--md', '--as-of', '2027-01-04'], { encoding: 'utf8' })
   assert.equal(stats.status, 0, stats.stderr)
   assert.match(stats.stdout, /EP86.*2027-01-01.*EP84.*3.*0.*1.*1.*1.*50\.0%/u)

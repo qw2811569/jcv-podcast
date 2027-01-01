@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { hitRateExcludingTies } from './hit-rate.mjs'
 
 export const STRATEGY_GOVERNANCE_FREEZE_SCHEMA = 'q1-strategy-governance-freeze/v1'
 export const Q1_KPI_SCHEMA = 'q1-positive-performance/v1'
@@ -481,7 +482,7 @@ export function computeQ1Kpi({ publishedCalls, verdicts }) {
     excess.push(result.excess_pp)
   }
   const issuedCount = q1Calls.length
-  const legacyDenominator = hitCount + missCount
+  const legacyExTieHitRate = hitRateExcludingTies({ hit: hitCount, miss: missCount })
   const ignoredNonQ1 = verdicts.results.filter((result) => quadrant(result?.quadrant) !== 1).length
   const ignoredUnissuedQ1 = verdicts.results.filter(
     (result) => quadrant(result?.quadrant) === 1 && !issuedIds.has(result?.call_id),
@@ -496,9 +497,7 @@ export function computeQ1Kpi({ publishedCalls, verdicts }) {
     tie_count: tieCount,
     miss_count: missCount,
     positive_success_rate_all_issued_pct: issuedCount ? round6((hitCount / issuedCount) * 100) : null,
-    legacy_ex_tie_hit_rate_pct: legacyDenominator
-      ? round6((hitCount / legacyDenominator) * 100)
-      : null,
+    legacy_ex_tie_hit_rate_pct: legacyExTieHitRate === null ? null : round6(legacyExTieHitRate),
     mean_excess_pp: issuedCount
       ? round6(excess.reduce((sum, value) => sum + value, 0) / issuedCount)
       : null,

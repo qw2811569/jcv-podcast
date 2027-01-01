@@ -15,6 +15,7 @@
 //   但只針對 case_status=open；closed 的平手是終局判決，不隨時間改寫。
 import fs from 'node:fs'
 import path from 'node:path'
+import { hitRateExcludingTies } from './lib/hit-rate.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const args = process.argv.slice(2)
@@ -121,7 +122,7 @@ function tally(list) {
     total: list.length,
     decided,
     hit,
-    hitRate: decided ? (hit * 100) / decided : null,
+    hitRate: hitRateExcludingTies({ hit, miss: t.失準 }),
     bigRate: decided ? (t.大中 * 100) / decided : null,
     tbdRate: list.length ? (t.平手 * 100) / list.length : null,
     unknown,

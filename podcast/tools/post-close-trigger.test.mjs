@@ -2609,6 +2609,7 @@ function installTestSender(fixture, formal = fixture.podcastDir) {
   fs.copyFileSync(path.join(import.meta.dirname, 'lib/telegram-channel-config.mjs'), path.join(tools, 'lib/telegram-channel-config.mjs'))
   fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `
     import fs from 'node:fs'
+    export { TELEGRAM_MAX_TEXT_LENGTH } from ${JSON.stringify(new URL('./lib/telegram-transport.mjs', import.meta.url).href)}
     export const readTelegramCredentials = () => null
     export const telegramTransport = () => async message => {
       fs.appendFileSync('sent', JSON.stringify(message) + '\\n')
