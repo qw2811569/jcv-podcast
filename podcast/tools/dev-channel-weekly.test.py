@@ -1704,6 +1704,133 @@ class WeeklyRecoveryTests(unittest.TestCase):
                 self.assertTrue(any(str(g.get('error', '')).startswith('EXISTING_MIRROR_INVALID')
                                     for g in res['gaps']))
 
+    def test_orphan_in_pending_uploads_final_slot_fail_upload_and_alert_succeed(self):
+        day, next_day = '2026-11-02', '2026-11-03'
+        orphan_bytes = self.fake_pair(day)['T86']
+        orphan_sha = m.hashlib.sha256(orphan_bytes).hexdigest()
+        for disable_alert in (False, True):
+            with self.subTest(disable_alert=disable_alert):
+                root = self.base / f'pending-orphan-{disable_alert}'
+                raw_path = root / 'data-cache/twse/T86-20261102.json'
+                raw_path.parent.mkdir(parents=True, exist_ok=True)
+                raw_path.write_bytes(orphan_bytes)
+                w.mirror.pending_uploads(root)
+                self.assertIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
+
+                env_file = self.base / f'pending-orphan-{disable_alert}.env'
+                env_file.write_text('TELEGRAM_BOT_TOKEN=999999:FAKE-TOKEN\nTELEGRAM_CHAT_ID=-100999\n', encoding='utf-8')
+                env_file.chmod(0o600)
+                env = {'PODCAST_ENV_FILE': str(env_file)}
+                if disable_alert:
+                    env['PODCAST_DISABLE_TELEGRAM_ALERT'] = '1'
+                sent = []
+                uploaded_batches = []
+
+                def fake_send(*args, **kwargs):
+                    sent.append((args, kwargs))
+                    return {'outcome': 'sent', 'channel': 'telegram'}
+
+                def fake_run(cmd, **kwargs):
+                    manifest_path = Path(cmd[cmd.index('--manifest') + 1])
+                    receipt_path = Path(cmd[cmd.index('--receipt') + 1])
+                    manifest = w.mirror.load_state(manifest_path)
+                    rows = []
+                    for row in manifest['files']:
+                        local = Path(row['local_path'])
+                        self.assertTrue(local.is_file(), f'missing upload file: {local}')
+                        self.assertEqual(w.mirror.digest(local.read_bytes()), row['sha256'])
+                        rows.append({**row, 'mime_type': row['mime'], 'readback_sha256': row['sha256'],
+                                     'file_id': 'id-' + row['relative_path'], 'parent_id': w.mirror.CACHE_ID})
+                    uploaded_batches.append([row['relative_path'] for row in rows])
+                    w.mirror.save(receipt_path, {'status': 'DONE', 'files': rows})
+                    return subprocess.CompletedProcess(cmd, 0)
+
+                class FailAll:
+                    def fetch(self, url, form=None):
+                        return b'<html>Access Denied</html>', {
+                            'source_endpoint': url, 'fetched_at': '2026-11-02T20:50:00+08:00',
+                            'http_status': 403, 'content_type': 'text/html', 'error': 'Access Denied'}
+
+                clock = m.dt.datetime.fromisoformat('2026-11-02T20:50:00+08:00')
+                class FixedClock(m.dt.datetime):
+                    @classmethod
+                    def now(cls, tz=None):
+                        return clock.astimezone(tz) if tz else clock.replace(tzinfo=None)
+
+                with patch.dict(w.mirror.telegram_alert.os.environ, env, clear=True), \
+                     patch.object(w.mirror.telegram_alert, 'send_message', side_effect=fake_send), \
+                     patch.object(w.mirror, 'require_development_host'), \
+                     patch.object(w.mirror, 'require_upload_cutover'), \
+                     patch.object(w.market, 'Transport', FailAll), \
+                     patch.object(w.dt, 'datetime', FixedClock), \
+                     patch('subprocess.run', side_effect=fake_run), \
+                     patch('sys.argv', ['weekly-market-materials.py', '--root', str(root), '--date', day, '--upload']), \
+                     patch('sys.stdout', new_callable=io.StringIO):
+                    rc = w.main()
+
+                self.assertEqual(rc, 2)
+                orphan_backup = root / 'state/orphans/twse' / f'T86-20261102.json.{orphan_sha}'
+                self.assertTrue(orphan_backup.is_file())
+                self.assertEqual(orphan_backup.read_bytes(), orphan_bytes)
+                self.assertFalse(raw_path.exists())
+                self.assertEqual(len(uploaded_batches), 1)
+                self.assertNotIn('twse/T86-20261102.json', uploaded_batches[0])
+                self.assertIn('twse/MI_INDEX-20261102.json.meta.json', uploaded_batches[0])
+                self.assertIn('twse/T86-20261102.json.meta.json', uploaded_batches[0])
+                self.assertNotIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
+                self.assertEqual(len(sent), 0 if disable_alert else 1)
+
+                # Next mirror upload succeeds cleanly.
+                next_raw = self.fake_pair(next_day)['T86']
+                next_url = dict((n, u) for n, u, _f in m.source_specs(next_day))['T86']
+                w.mirror.record(root / 'data-cache', 'twse/T86-20261103.json', next_raw, {
+                    'source_endpoint': next_url, 'fetched_at': '2026-11-03T18:40:00+08:00',
+                    'http_status': 200, 'error': None, 'data_date': next_day, 'date_label': m.label(next_day)})
+                next_batch = root / 'batches/mirror-next'
+                next_batch.mkdir(parents=True, exist_ok=True)
+                with patch('subprocess.run', side_effect=fake_run):
+                    up = w.mirror.upload(root, next_batch)
+                self.assertEqual(up['status'], 'DONE')
+                self.assertIn('twse/T86-20261103.json', uploaded_batches[1])
+
+    def test_kill_after_pending_pop_before_orphan_move_recovers(self):
+        day = '2026-11-02'
+        official = self.fake_pair(day)
+        orphan_bytes = b'{"stat":"OK"'
+        orphan_sha = m.hashlib.sha256(orphan_bytes).hexdigest()
+        root = self.base / 'kill-after-pop'
+        raw_path = root / 'data-cache/twse/T86-20261102.json'
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        raw_path.write_bytes(orphan_bytes)
+        w.mirror.pending_uploads(root)
+        self.assertIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
+
+        real_replace = os.replace
+        def kill_before_orphan_move(src, dst, *args, **kwargs):
+            if Path(src) == raw_path:
+                raise self._SimulatedKill('killed after pending pop, before orphan os.replace')
+            return real_replace(src, dst, *args, **kwargs)
+
+        clock = m.dt.datetime.fromisoformat('2026-11-02T18:30:00+08:00')
+        with patch.object(os, 'replace', side_effect=kill_before_orphan_move):
+            with self.assertRaises(self._SimulatedKill):
+                w.collect(root, day, self.deterministic_transport({day: official}), now=clock)
+
+        self.assertNotIn('twse/T86-20261102.json', w.mirror.load_state(root / 'state/uploads.json')['pending'])
+        self.assertTrue(raw_path.is_file())
+        self.assertEqual(raw_path.read_bytes(), orphan_bytes)
+
+        resumed = w.collect(root, day, self.deterministic_transport({day: official}), now=clock)
+        self.assertIsNone(resumed['error'])
+        self.assertEqual(resumed['status'], 'WEEK_TO_DATE')
+        orphan_backup = root / 'state/orphans/twse' / f'T86-20261102.json.{orphan_sha}'
+        self.assertTrue(orphan_backup.is_file())
+        self.assertEqual(orphan_backup.read_bytes(), orphan_bytes)
+        self.assertEqual(raw_path.read_bytes(), official['T86'])
+        pending = w.mirror.load_state(root / 'state/uploads.json')['pending']
+        self.assertIn('twse/T86-20261102.json', pending)
+        self.assertIn('twse/T86-20261102.json.meta.json', pending)
+
     def test_normal_five_day_week_produces_clean_full_week(self):
         root = self.base / 'normal-week'
         week = ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06']

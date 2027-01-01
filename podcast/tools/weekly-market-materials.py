@@ -82,9 +82,7 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
                     # A prior failure followed by success may have an immutable versioned sidecar.
                     probe=market.collect(iso,iso,[],Offline(),folder,calendar_file,{name})
                     if probe['days'][0]['sources'][name]['data'] is not None:
-                        had_marker=sidecar.with_name(sidecar.name+'.superseded.json').exists()
-                        resolved=mirror.supersede_failure(root,relative,None,relative,path.read_bytes())
-                        if resolved and not had_marker and resolved not in new:new.append(resolved)
+                        mirror.supersede_failure(root,relative,None,relative,path.read_bytes())
                         continue
                     try:
                         unattributed=not sidecar.exists() or market.json_object(sidecar.read_bytes()).get('status')=='final_failure'
@@ -93,6 +91,11 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
                     if not unattributed:
                         gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
                         continue
+                    uploads_path=root/'state/uploads.json'
+                    uploads=mirror.load_state(uploads_path)
+                    if isinstance(uploads.get('pending'),dict) and relative in uploads['pending']:
+                        uploads['pending'].pop(relative)
+                        mirror.save(uploads_path,uploads)
                     orphan=root/'state/orphans'/(relative+'.'+mirror.digest(path.read_bytes()))
                     orphan.parent.mkdir(parents=True,exist_ok=True)
                     os.replace(path,orphan)
