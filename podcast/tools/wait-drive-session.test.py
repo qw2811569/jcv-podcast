@@ -1441,7 +1441,9 @@ class SnapshotKeepLastTest(unittest.TestCase):
                 m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
                        now=lambda: 0, sleep=self.fail, runner=pub_runner)
             self.assertEqual(len(calls), 1)
-            stopped = json.loads((root / 'pub-supp/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertFalse((root / 'pub-supp/2026-11-04-wed-supplement.STOPPED.json').exists())
+            run_dir = next(p for p in (root / 'pub-supp').iterdir() if p.is_dir())
+            stopped = json.loads((run_dir / 'stopped.json').read_text())
             self.assertEqual(stopped['failure_reason'], 'EPISODE_ALREADY_PUBLISHED')
             self.assertEqual(stopped['episode'], 'ep9999')
 

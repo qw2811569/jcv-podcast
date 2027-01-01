@@ -217,7 +217,6 @@ export function classifyFirstScreenGaps(allGaps, {
   priorEpisode = null,
   slot,
   dataAsOf = null,
-  airDate = null,
   omitBriefUpload = false,
   feedNumber = 1,
   supplement = false,
@@ -231,7 +230,7 @@ export function classifyFirstScreenGaps(allGaps, {
   suppressedIndustryMapPath = null,
   weeklyScorecardDelivery = null,
 } = {}) {
-  const omitBrief = Boolean(omitBriefUpload || (typeof airDate === 'string' && airDate >= '2027-01-08'))
+  const omitBrief = Boolean(omitBriefUpload)
   const availablePaths = new Set([...(presentPaths ?? []), ...(deliveredPaths ?? [])])
   const effectiveDelivered = deliveredPaths ?? presentPaths
   const effectiveNonEmptyDelivered = nonEmptyDeliveredPaths ?? effectiveDelivered
@@ -300,7 +299,7 @@ export function classifyFirstScreenGaps(allGaps, {
   let emittedWedMarketPackMissing = false
 
   for (const item of merged.values()) {
-    // 2027-01-08 (EP88) 起 brief.research.json 不再上傳，第一屏缺件清單也不再列出「研究重點」。
+    // 停送 brief.research.json 時，第一屏缺件清單也不再列出「研究重點」。
     if (omitBrief && item.key === `${episode}/cowork/brief.research.json`) {
       continue
     }

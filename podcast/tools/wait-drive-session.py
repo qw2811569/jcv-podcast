@@ -235,7 +235,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         except OSError as error:
             print(f'SNAPSHOT_PRUNE_FAILED {previous.name} {type(error).__name__}', file=sys.stderr, flush=True)
 
-    def save_stop(stopped):
+    def save_stop(stopped, *, write_marker=True):
         stopped.update(air_date=args.air_date, slot=args.slot,
                        date_label=start_at.strftime('%Y-%m-%d(%a)'),
                        feed_number='supplement' if args.supplement else args.feed_number,
@@ -243,15 +243,16 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                        models=0, external_mutations=0)
         raw = (json.dumps(stopped, indent=2) + '\n').encode()
         (run / 'stopped.json').write_bytes(raw)
-        # The first terminal result is immutable across all later UTC run directories.
-        try:
-            with stop_marker.open('xb') as output:
-                output.write(raw); output.flush(); os.fsync(output.fileno())
-        except FileExistsError:
-            pass
-        directory = os.open(root, os.O_RDONLY)
-        try: os.fsync(directory)
-        finally: os.close(directory)
+        if write_marker:
+            # The first terminal result is immutable across all later UTC run directories.
+            try:
+                with stop_marker.open('xb') as output:
+                    output.write(raw); output.flush(); os.fsync(output.fileno())
+            except FileExistsError:
+                pass
+            directory = os.open(root, os.O_RDONLY)
+            try: os.fsync(directory)
+            finally: os.close(directory)
 
     def attempt(number, final):
         nonlocal pinned_episode, last_snapshot, local_reason, brief_reason
@@ -620,7 +621,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             stopped.update(reason=local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
-        save_stop(stopped)
+        save_stop(stopped, write_marker=(stopped.get('failure_reason') != 'EPISODE_ALREADY_PUBLISHED'))
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
@@ -644,7 +645,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             stopped.update(reason=cutoff_time[:5] + ' Taipei cutoff; ' + local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
-        save_stop(stopped)
+        save_stop(stopped, write_marker=(stopped.get('failure_reason') != 'EPISODE_ALREADY_PUBLISHED'))
         print(json.dumps(stopped), flush=True)
         return 3
     return 0

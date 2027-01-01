@@ -2577,13 +2577,24 @@ test('JP-122 part B: brief.research.json omitted from upload starting 2027-01-08
     assert.ok(mBoth.files.some(r => r.source === 'data/raw/twse-9997.json'))
     assert.match(fs.readFileSync(mBoth.files.at(-2).local_path, 'utf8'), /^# EP88 原料，原件和數字補送$/mu)
 
-    // 5) start-here-gaps hides brief line (both missing and withheld) on/after 2027-01-08.
+    // 5) start-here-gaps hides brief line (both missing and withheld) when omitBriefUpload is true.
     const g = classifyFirstScreenGaps([
       'ep88/cowork/brief.research.json: missing producer brief',
       'ep88/cowork/brief.research.json: 研究重點核對不過，先不送（SOURCE_REFERENCE_BINDING_MISMATCH）',
       'ep88/other-9999.json: missing',
-    ], { episode: 'ep88', slot: 'fri', airDate: '2027-01-08', dataAsOf: '2027-01-08' })
+    ], { episode: 'ep88', slot: 'fri', omitBriefUpload: true, dataAsOf: '2027-01-08' })
     assert.deepEqual(g.expected.map(x => x.key), ['ep88/other-9999.json'])
+    // And without omitBriefUpload, start-here-gaps does NOT hardcode 2027-01-08.
+    const gKeep = classifyFirstScreenGaps([
+      'ep88/cowork/brief.research.json: missing producer brief',
+    ], { episode: 'ep88', slot: 'fri', dataAsOf: '2027-01-08' })
+    assert.deepEqual(gKeep.expected.map(x => x.key), ['ep88/cowork/brief.research.json'])
+    // START-HERE wording on/after 2027-01-08 replaces remaining brief/research-focus copy.
+    const origNote = fs.readFileSync(mOrigOnly.files.at(-2).local_path, 'utf8')
+    assert.ok(origNote.includes('缺原件不代表研究 READY'), origNote)
+    assert.ok(!origNote.includes('缺 brief 不代表研究 READY'), origNote)
+    assert.ok(origNote.includes('本頁為補送，僅列新增檔與更新版原件；'), origNote)
+    assert.ok(!origNote.includes('被研究重點釘住新 SHA 的改版檔'), origNote)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -2614,10 +2625,10 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
       { role: 'index_primary', market: 'tpex', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00', metric_paths: ['rows[date=2026-12-30,market=tpex].index_close', 'rows[date=2026-12-30,market=tpex].turnover_ntd'] },
     ],
   }).join('\n')
-  assert.ok(sameDay.includes('2026-12-30：上市投信 還沒公布｜三大法人合計 還沒公布｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
-  assert.ok(sameDay.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
+  assert.ok(sameDay.includes('2026-12-30：上市投信 還沒公布｜三大法人合計 還沒公布（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
+  assert.ok(sameDay.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
 
-  // 2) Next-day fetch -> 已是修正後.
+  // 2) Next-day fetch -> 已是修正後 (both flow and turnover carry their own source timestamps).
   const nextDay = formatInstitutionalFlowsSummary({
     schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
     fetched_at: '2026-12-31 15:35:00',
@@ -2625,9 +2636,13 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
       makeRow('2026-12-30', 'twse', 475000000000, 'published'),
       makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
     ],
+    source_evidence: [
+      { role: 'index_cross', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-31 15:35:00', metric_paths: ['rows[date=2026-12-30,market=twse].turnover_ntd'] },
+      { role: 'index_primary', market: 'tpex', returned_date: '2026-12-30', fetched_at: '2026-12-31 15:35:00', metric_paths: ['rows[date=2026-12-30,market=tpex].turnover_ntd'] },
+    ],
   }).join('\n')
-  assert.ok(nextDay.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 4,750.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
-  assert.ok(nextDay.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,536.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
+  assert.ok(nextDay.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 4,750.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
+  assert.ok(nextDay.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 1,536.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
 
   // 3) Missing / 0 / negative turnover_ntd -> 成交值 沒有 (never 0 億 / 0.0 億), other days stay normal.
   const mixed = formatInstitutionalFlowsSummary({
@@ -2642,15 +2657,19 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
       makeRow('2026-12-30', 'twse', 475020000000, 'published'),
       makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
     ],
+    source_evidence: [
+      { role: 'index_primary', market: 'tpex', returned_date: '2026-12-29', fetched_at: '2026-12-31 15:35:00', metric_paths: ['rows[date=2026-12-29,market=tpex].turnover_ntd'] },
+      { role: 'index_cross', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-31 15:35:00', metric_paths: ['rows[date=2026-12-30,market=twse].turnover_ntd'] },
+    ],
   }).join('\n')
   assert.ok(mixed.includes('2026-12-28：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
   assert.ok(mixed.includes('2026-12-28：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
   assert.ok(mixed.includes('2026-12-29：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
-  assert.ok(mixed.includes('2026-12-29：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,234.5 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
-  assert.ok(mixed.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 4,750.2 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
+  assert.ok(mixed.includes('2026-12-29：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 1,234.5 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
+  assert.ok(mixed.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 4,750.2 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
   assert.ok(!mixed.includes('成交值 0'), mixed)
 
-  // 4) Different source timestamps: never borrow flow_primary for turnover; use metric_paths -> index_primary -> pack.fetched_at.
+  // 4) Strict metric_paths-only timestamp: without turnover_ntd in metric_paths, print 抓取 不明，抓取時間不明 (never borrow index_primary, flow_primary, or pack.fetched_at).
   const split = formatInstitutionalFlowsSummary({
     schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
     fetched_at: '2026-12-31 15:35:00',
@@ -2665,20 +2684,21 @@ test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own 
     ],
   }).join('\n')
   assert.ok(split.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), split)
-  assert.ok(split.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布（抓取 2026-12-31 15:35，已是修正後）｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), split)
+  assert.ok(split.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布（抓取 2026-12-31 15:35，已是修正後）｜成交值 1,536.0 億（抓取 不明，抓取時間不明）'), split)
 
-  // 5) No index_primary/index_cross: turnover falls back to pack.fetched_at (16:02), never flow_primary (21:45).
+  // 5) No index_cross/index_primary metric_paths: turnover MUST say 抓取 不明，抓取時間不明 (never pack.fetched_at or flow_primary).
   const noIdx = formatInstitutionalFlowsSummary({
     schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
-    fetched_at: '2026-12-30 16:02:00',
+    fetched_at: '2026-12-30 21:45:00',
     rows: [
       makeRow('2026-12-30', 'twse', 469510000000, 'published'),
       makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
     ],
     source_evidence: [
       { role: 'flow_primary', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 21:45:00' },
+      { role: 'index_primary', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 21:45:00', metric_paths: ['rows[date=2026-12-30,market=twse].index_close'] },
     ],
   }).join('\n')
-  assert.ok(noIdx.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), noIdx)
-  assert.ok(noIdx.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), noIdx)
+  assert.ok(noIdx.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 不明，抓取時間不明）'), noIdx)
+  assert.ok(noIdx.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 1,536.0 億（抓取 不明，抓取時間不明）'), noIdx)
 })
