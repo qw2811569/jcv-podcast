@@ -229,7 +229,7 @@ function parseHttpsSource(source) {
 
 function shiftIsoDate(isoDate, days) {
   assertIsoDate(isoDate, 'shiftIsoDate input')
-  return addCalendarDays(isoDate, days)
+  return addCalendarDays(isoDate, days).padStart(10, '0')
 }
 
 function semanticSources(sources, { observedAt, window, retrospectiveCorrection = false }) {

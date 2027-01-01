@@ -119,7 +119,7 @@ function atomicWrite(file, raw) {
 }
 
 function addCalendarDays(iso, days) {
-  return sharedAddCalendarDays(validateResearchMainlineDate(iso), days)
+  return sharedAddCalendarDays(validateResearchMainlineDate(iso), days).padStart(10, '0')
 }
 
 export function formatMdCloseLabel(iso) {

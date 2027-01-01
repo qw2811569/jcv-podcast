@@ -15,7 +15,7 @@ function dateValue(value) {
 }
 function plus(value, days) {
   dateValue(value)
-  return addCalendarDays(value, days)
+  return addCalendarDays(value, days).padStart(10, '0')
 }
 export function ensureProductionEpisode({ podcastDir, today, write = false }) {
   const root = path.resolve(podcastDir)

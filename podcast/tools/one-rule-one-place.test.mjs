@@ -243,7 +243,7 @@ function stripCommentLines(text, ext) {
     const trimmed = line.trim()
     if (ext === '.py') return trimmed.startsWith('#') ? '' : line
     if (inBlockComment) { if (trimmed.includes('*/')) inBlockComment = false; return '' }
-    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return ''
+    if (trimmed.startsWith('//')) return ''
     if (trimmed.startsWith('/*')) { if (!trimmed.includes('*/')) inBlockComment = true; return '' }
     return line
   }).join('\n')
@@ -668,8 +668,8 @@ test('反例牙齒：重複、反引號字串、封存路徑、多處檔單處�
 // 其他非測試 JS 檔不得再手寫日期加減函式。
 const DATE_ARITHMETIC_PATTERNS = Object.freeze([
   ['setDate', /\.set(?:UTC)?Date\s*\((?!\s*0\s*\))/gu],
-  ['dateUtcAdd', /Date\.UTC\s*\([^,]+,[^,]+,[^,)]*[+-]\s*(?:\d+|days|delta|offset|n)\b/gu],
-  ['epochDayShift', /(?:[+-]\s*(?:[^;\n]*\*\s*)?86_?400_?000|86_?400_?000\s*\*\s*\w+)/gu],
+  ['dateUtcAdd', /Date\.UTC\s*\([^,]+,[^,]+,(?:[^,()]|\([^()]*\))*[+-]\s*(?:\d+|days|delta|offset|n)\b/gu],
+  ['epochDayShift', /(?:[+-]\s*(?:[^\n;]*?\s*\*\s*)?86_?400_?000|86_?400_?000\s*\*\s*\w+)/gu],
 ])
 
 const PINNED_DATE_ARITHMETIC_ALLOWLIST = Object.freeze({
@@ -702,9 +702,9 @@ const PINNED_DATE_ARITHMETIC_ALLOWLIST = Object.freeze({
   'podcast/tools/lib/friday-carousel-presentation.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/lib/friday-published-ledger.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/lib/research-mainline-preflight.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位', counts: { setDate: 2 } },
-  'podcast/tools/lib/review-projection.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
+  'podcast/tools/lib/review-projection.mjs': { reason: '未合併：閉包操作 today (taipeiDate)，非 ISO 字串簽章', counts: { setDate: 1 } },
   'podcast/tools/lib/strategy-evaluation-loop.mjs': { reason: '未合併：非法日期錯誤訊息不同／靜默進位＋迴圈', counts: { setDate: 2 } },
-  'podcast/tools/lib/wednesday-market-projection.mjs': { reason: '未合併：L180 依賴非法日期進位不丟錯', counts: { setDate: 1 } },
+  'podcast/tools/lib/wednesday-market-projection.mjs': { reason: '未合併：L179 依賴非法日期進位不丟錯', counts: { setDate: 1 } },
   'podcast/tools/podcast-biaotai-preview.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/podcast-recording-preflight.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
   'podcast/tools/prepare-friday-release.mjs': { reason: '未合併：非法日期行為不同', counts: { setDate: 1 } },
@@ -759,14 +759,18 @@ test('JP-119 反例牙齒：非允許檔手寫 setDate／setUTCDate／epoch／Da
     ['podcast/tools/fake-set-utc.mjs', 'const add = (d, n) => { d.setUTCDate(d.getUTCDate() + n); return d }\n'],
     ['podcast/tools/fake-set-local.mjs', 'function addDays(d, days) { d.setDate(d.getDate()+days); return d }\n'],
     ['podcast/tools/fake-utc-num.mjs', 'const dayAfter = (y,m,d) => new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)\n'],
+    ['podcast/tools/fake-utc-nested.mjs', 'const prevWeek = (y, m, d) => new Date(Date.UTC(y, m, d.getUTCDate() - 7)).toISOString().slice(0, 10)\n'],
     ['podcast/tools/fake-epoch-split.mjs', 'const shift = (t, days) => {\n  const time = t + days * 86400000\n  return new Date(time).toISOString().slice(0,10)\n}\n'],
+    ['podcast/tools/fake-epoch-multiline.mjs', 'const shift = (t, days) => {\n  const time = t + days\n    * 86400000\n  return new Date(time).toISOString().slice(0, 10)\n}\n'],
   ])
   const errs = findHandwrittenDateAddErrors(synthetic, {})
-  assert.equal(errs.length, 4, errs.join('; '))
+  assert.equal(errs.length, 6, errs.join('; '))
   assert.ok(errs.some((e) => e.includes('fake-set-utc.mjs') && e.includes('setDate')))
   assert.ok(errs.some((e) => e.includes('fake-set-local.mjs') && e.includes('setDate')))
   assert.ok(errs.some((e) => e.includes('fake-utc-num.mjs') && e.includes('dateUtcAdd')))
+  assert.ok(errs.some((e) => e.includes('fake-utc-nested.mjs') && e.includes('dateUtcAdd')))
   assert.ok(errs.some((e) => e.includes('fake-epoch-split.mjs') && e.includes('epochDayShift')))
+  assert.ok(errs.some((e) => e.includes('fake-epoch-multiline.mjs') && e.includes('epochDayShift')))
 
   const driftErrs = findHandwrittenDateAddErrors(
     new Map([['podcast/tools/lib/calendar-date.mjs', 'd.setUTCDate(d.getUTCDate() + 1)\nd.setUTCDate(d.getUTCDate() + 2)\n']]),

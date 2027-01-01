@@ -234,7 +234,7 @@ export function isValidIsoDate(value) {
  */
 export function addIsoDays(iso, days) {
   if (!isValidIsoDate(iso)) throw new Error(`Invalid ISO date: ${iso}`)
-  return addCalendarDays(iso, days)
+  return addCalendarDays(iso, days).padStart(10, '0')
 }
 
 /** @param {string} todayIso */

@@ -82,7 +82,7 @@ function parseIsoDate(value, label) {
 
 function addCalendarDays(value, delta) {
   parseIsoDate(value, '日期')
-  return sharedAddCalendarDays(value, delta)
+  return sharedAddCalendarDays(value, delta).padStart(10, '0')
 }
 
 function previousCalendarYearDate(value) {
