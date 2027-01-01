@@ -399,41 +399,50 @@ def patch_fm(fm, day, prev_day, official, *, final_round=False):
     lock = threading.Lock()
     state = {
         'scales': None,
+        'error': None,
         'excluded': set(excluded),
         'missing_ref_codes': set(official.get('missing_ref_codes', excluded)),
         'p_rows': None,
     }
 
     def _get_scales():
+        if state['error'] is not None:
+            raise state['error']
         if state['scales'] is not None:
             return state['scales']
         with lock:
+            if state['error'] is not None:
+                raise state['error']
             if state['scales'] is None:
-                p_rows = fm('TaiwanStockPriceAdj', start_date=prev_day)
-                state['p_rows'] = p_rows
-                scales = {}
-                for row in p_rows:
-                    code = str(row.get('stock_id') or '')
-                    fm_p = row.get('close')
-                    if code in p_raw and fm_p is not None and fm_p > 0:
-                        f = factors.get(code, 1.0)
-                        scales[code] = (p_raw[code] * f) / float(fm_p)
-                missing_fm_p = [
-                    code for code, f in factors.items()
-                    if f != 1.0 and code in d_close and code in p_raw and code not in scales
-                ]
-                _apply_exclusions(
-                    state['excluded'],
-                    state['missing_ref_codes'],
-                    missing_fm_p,
-                    day=day,
-                    final_round=final_round,
-                    waitable=True,
-                )
-                official['excluded'] = set(state['excluded'])
-                official['missing_ref_codes'] = set(state['missing_ref_codes'])
-                official['missing_ref_count'] = len(state['missing_ref_codes'])
-                state['scales'] = scales
+                try:
+                    p_rows = fm('TaiwanStockPriceAdj', start_date=prev_day)
+                    state['p_rows'] = p_rows
+                    scales = {}
+                    for row in p_rows:
+                        code = str(row.get('stock_id') or '')
+                        fm_p = row.get('close')
+                        if code in p_raw and fm_p is not None and fm_p > 0:
+                            f = factors.get(code, 1.0)
+                            scales[code] = (p_raw[code] * f) / float(fm_p)
+                    missing_fm_p = [
+                        code for code in d_close
+                        if code in p_raw and code not in scales
+                    ]
+                    _apply_exclusions(
+                        state['excluded'],
+                        state['missing_ref_codes'],
+                        missing_fm_p,
+                        day=day,
+                        final_round=final_round,
+                        waitable=True,
+                    )
+                    official['excluded'] = set(state['excluded'])
+                    official['missing_ref_codes'] = set(state['missing_ref_codes'])
+                    official['missing_ref_count'] = len(state['missing_ref_codes'])
+                    state['scales'] = scales
+                except Exception as err:
+                    state['error'] = err
+                    raise
         return state['scales']
 
     def _day_rows():
@@ -503,11 +512,32 @@ def main(argv=None):
         sys.exit(f'{args.day} 沒有大盤資料：找不到前一個交易日')
     prev_day = prior_dates[-1]
 
+    fm_lock = threading.Lock()
+    fm_cache = {
+        ('TaiwanStockTotalReturnIndex', tuple(sorted({
+            'data_id': 'TAIEX',
+            'start_date': tr_key[0],
+            'end_date': tr_key[1],
+        }.items()))): ('ok', tr_rows),
+    }
+
     def cached_fm(dataset, **params):
-        if dataset == 'TaiwanStockTotalReturnIndex' and params.get('data_id') == 'TAIEX' \
-                and params.get('start_date') == tr_key[0] and params.get('end_date') == tr_key[1]:
-            return tr_rows
-        return raw_fm(dataset, **params)
+        key = (dataset, tuple(sorted(params.items())))
+        with fm_lock:
+            hit = fm_cache.get(key)
+        if hit is not None:
+            if hit[0] == 'err':
+                raise hit[1]
+            return hit[1]
+        try:
+            res = raw_fm(dataset, **params)
+        except Exception as err:
+            with fm_lock:
+                fm_cache[key] = ('err', err)
+            raise
+        with fm_lock:
+            fm_cache[key] = ('ok', res)
+        return res
 
     try:
         official = official_day(
@@ -521,12 +551,17 @@ def main(argv=None):
 
     brain.fm = patch_fm(cached_fm, args.day, prev_day, official, final_round=args.final_round)
     try:
-        brain.groups(args)
+        brain.fm('TaiwanStockPriceAdj', start_date=args.day)
     except NotReady as err:
         sys.exit(str(err))
 
     if official['missing_ref_count'] > 0:
         print(f"官方除權息：{official['missing_ref_count']} 檔沒有參考價", file=sys.stderr, flush=True)
+
+    try:
+        brain.groups(args)
+    except NotReady as err:
+        sys.exit(str(err))
 
 
 if __name__ == '__main__':

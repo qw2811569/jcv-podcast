@@ -233,6 +233,10 @@ def build_synthetic_finmind_data(
         ],
         day: d_insti_rows if d_insti_rows is not None else [],
     }
+    adj_by_day['2026-12-30'] = [
+        {'stock_id': c, 'date': '2026-12-30', 'close': p_raw_map[c], 'Trading_money': 100_000_000.0}
+        for c in all_codes
+    ]
     tr_rows.insert(-1, {'date': '2026-12-30', 'price': 25100.0})
 
     def fm(dataset, **params):
@@ -243,8 +247,6 @@ def build_synthetic_finmind_data(
         if dataset == 'TaiwanStockIndustryChain':
             return [dict(r) for r in chains]
         if dataset == 'TaiwanStockPriceAdj':
-            if params.get('start_date') == '2026-12-30':
-                return []
             return [dict(r) for r in adj_by_day.get(params.get('start_date'), [])]
         if dataset == 'TaiwanStockPrice':
             if params.get('start_date') == day:
@@ -998,6 +1000,44 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('9989', off_final['excluded'])
         self.assertEqual(off_final['missing_ref_count'], 1)
 
+    def test_finmind_missing_prev_day_normal_stock_waits_then_drops_on_final_round(self):
+        urls = make_urls()
+        twse_p, twse_d, tpex_p, tpex_d = self._standard_twse_tpex(5)
+        # Normal non-ex-div stock 9989 has official closes on both P and D.
+        off = self.mod.official_day(DAY, PREV_DAY, make_official_pair_router({
+            urls['twse_d']: make_twse_mi(DAY, twse_d, tr_close='25500.00'),
+            urls['twse_p']: make_twse_mi(PREV_DAY, twse_p, tr_close='25000.00'),
+            urls['tpex_d']: make_tpex_quotes(DAY, tpex_d),
+            urls['tpex_p']: make_tpex_quotes(PREV_DAY, tpex_p),
+            urls['twt49u_d']: make_twt49u(DAY, []),
+        }))
+        twse_codes = [f'{9989 + i:04d}' for i in range(5)]
+        tpex_codes = [f'{9994 + i:04d}' for i in range(5)]
+        calls = {'p': 0}
+
+        def fake_fm_missing_normal_p(ds, **kw):
+            if ds == 'TaiwanStockPriceAdj' and kw.get('start_date') == PREV_DAY:
+                calls['p'] += 1
+                # Omit non-ex-div 9989 even though official has both P and D closes.
+                return [{'stock_id': c, 'close': 100.0, 'Trading_money': 1e8} for c in twse_codes[1:] + tpex_codes]
+            return []
+
+        fm_wait = self.mod.patch_fm(fake_fm_missing_normal_p, DAY, PREV_DAY, dict(off), final_round=False)
+        for sd in (DAY, PREV_DAY, '2026-12-17'):
+            with self.assertRaisesRegex(self.mod.NotReady, '1 檔'):
+                fm_wait('TaiwanStockPriceAdj', start_date=sd)
+        # Same-round failure is cached; prev_day is NOT re-queried.
+        self.assertEqual(calls['p'], 1)
+
+        off_final = dict(off)
+        fm_drop = self.mod.patch_fm(fake_fm_missing_normal_p, DAY, PREV_DAY, off_final, final_round=True)
+        d_adj_ids = {r['stock_id'] for r in fm_drop('TaiwanStockPriceAdj', start_date=DAY)}
+        d_raw_ids = {r['stock_id'] for r in fm_drop('TaiwanStockPrice', start_date=DAY)}
+        self.assertNotIn('9989', d_adj_ids)
+        self.assertNotIn('9989', d_raw_ids)
+        self.assertIn('9989', off_final['excluded'])
+        self.assertEqual(off_final['missing_ref_count'], 1)
+
     def test_finmind_base_uses_jcv_brain_fm_with_retry(self):
         twse_codes, tpex_codes = make_300_codes()
         all_codes = twse_codes + tpex_codes
@@ -1209,11 +1249,12 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertEqual(len(alerts), 1)
         self.assertEqual([p.name for p in gdir_fail.iterdir() if p.name.startswith('族群名單-')], [])
 
-        # Scenario C: Unresolved X waits until 18:45 final round, succeeds, logs missing_ref=1 with NO stock code
+        # Scenario C: Unresolved X waits until 18:45 final round, succeeds, logs missing_ref=1 and alerts with NO stock code
         alt_inbox_x = 'fakeinboxaltx12345'
         with drive.lock:
             drive.files[alt_inbox_x] = {'id': alt_inbox_x, 'name': alt_inbox_x, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
         state['phase'] = 3
+        alert_log_c = self.tmp_dir / 'alerts-c.jsonl'
         gdir_x = self.tmp_dir / 'groups-x'
         r_x = subprocess.run(
             [
@@ -1227,7 +1268,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                 '--inbox-folder', alt_inbox_x,
                 '--official-base', base_url,
                 '--finmind-base', f'{base_url}/api/v4/data',
-                '--alert-log', str(alert_log),
+                '--alert-log', str(alert_log_c),
                 '--day', DAY, '--now', f'{DAY}T18:35:00+08:00',
                 '--clock-step-sec', '600', '--retry-interval-sec', '0',
             ],
@@ -1237,9 +1278,12 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('attempt=2', r_x.stdout)
         self.assertIn('18:45:00', r_x.stdout)
         self.assertIn('missing_ref=1', r_x.stdout)
-        self.assertNotIn(twse_codes[0], r_x.stdout + r_x.stderr)
+        alerts_c = [json.loads(l) for l in alert_log_c.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts_c), 1)
+        self.assertIn('缺參考價剔除 1 檔', alerts_c[0]['body'])
+        self.assertNotIn(twse_codes[0], r_x.stdout + r_x.stderr + alerts_c[0]['body'])
 
-        # Scenario D: Upload fails (SAME_NAME_DIFFERENT_BYTES) -> missing_ref=1 is STILL logged before upload
+        # Scenario D: Upload fails (SAME_NAME_DIFFERENT_BYTES) -> missing_ref=1 logged AND included in failure alert
         alt_inbox_fail = 'fakeinboxfail12345'
         with drive.lock:
             drive.files[alt_inbox_fail] = {'id': alt_inbox_fail, 'name': alt_inbox_fail, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
@@ -1274,11 +1318,13 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('result=GENERATED', r_d.stdout)
         self.assertIn('missing_ref=1', r_d.stdout)
         self.assertIn('SAME_NAME_DIFFERENT_BYTES', r_d.stdout)
-        alert_text = alert_log_d.read_text(encoding='utf-8') if alert_log_d.exists() else ''
-        self.assertNotIn(twse_codes[0], r_d.stdout + r_d.stderr + alert_text)
+        alerts_d = [json.loads(l) for l in alert_log_d.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts_d), 1)
+        self.assertIn('缺參考價剔除 1 檔', alerts_d[0]['body'])
+        self.assertNotIn(twse_codes[0], r_d.stdout + r_d.stderr + alerts_d[0]['body'])
 
         # Scenario E1: Attempt starts 18:40 and finishes after deadline (310s) with missing ref
-        # -> triggers exactly one catch-up --final-round and succeeds.
+        # -> triggers exactly one catch-up --final-round and succeeds with alert.
         alt_inbox_e = 'fakeinboxe12345678'
         with drive.lock:
             drive.files[alt_inbox_e] = {'id': alt_inbox_e, 'name': alt_inbox_e, 'mimeType': FOLDER_MIME, 'parents': [], 'data': None}
@@ -1308,7 +1354,10 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('attempt=2', r_e.stdout)
         self.assertIn('result=DONE', r_e.stdout)
         self.assertIn('missing_ref=1', r_e.stdout)
-        self.assertFalse(alert_log_e.exists())
+        alerts_e = [json.loads(l) for l in alert_log_e.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts_e), 1)
+        self.assertIn('缺參考價剔除 1 檔', alerts_e[0]['body'])
+        self.assertNotIn(twse_codes[0], alerts_e[0]['body'])
 
         # Scenario E2: Genuinely not ready crossing deadline -> only ONE catch-up attempt (attempt=2), then 1 alert
         state['phase'] = 0
@@ -1336,6 +1385,100 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertIn('attempt=2', r_e2.stdout)
         self.assertNotIn('attempt=3', r_e2.stdout)
         self.assertEqual(len([l for l in alert_log_e2.read_text(encoding='utf-8').splitlines() if l.strip()]), 1)
+
+        # Scenario F: brain.groups() exits early after final-round exclusion -> failure alert still has missing_ref count
+        harness_early = self.tmp_dir / 'run_official_early_exit.py'
+        harness_early.write_text(
+            f"import importlib.util, re, sys\n"
+            f"spec = importlib.util.spec_from_file_location('wgo', {str(OFFICIAL_SCRIPT)!r})\n"
+            f"wgo = importlib.util.module_from_spec(spec)\n"
+            f"spec.loader.exec_module(wgo)\n"
+            f"wgo._is_common_stock = lambda c: bool(re.fullmatch(r'999\\d{{3}}', c))\n"
+            f"brain = wgo._brain()\n"
+            f"brain.LIQ = 1e12\n"
+            f"brain.universe = lambda: {{str(r['stock_id']): r['stock_name'] for r in brain.fm('TaiwanStockInfo')}}\n"
+            f"wgo.main(sys.argv[1:])\n",
+            encoding='utf-8',
+        )
+        state['phase'] = 3
+        alert_log_f = self.tmp_dir / 'alerts-f.jsonl'
+        gdir_f = self.tmp_dir / 'groups-f-early-exit'
+        r_f = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness_early),
+                '--groups-dir', str(gdir_f),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--drive-api-base', base_url,
+                '--drive-credentials', str(creds),
+                '--inbox-folder', alt_inbox_e,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log_f),
+                '--day', DAY, '--now', f'{DAY}T18:45:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r_f.returncode, 1)
+        alerts_f = [json.loads(l) for l in alert_log_f.read_text(encoding='utf-8').splitlines() if l.strip()]
+        self.assertEqual(len(alerts_f), 1)
+        self.assertIn('缺參考價剔除 1 檔', alerts_f[0]['body'])
+        self.assertNotIn(twse_codes[0], r_f.stdout + r_f.stderr + alerts_f[0]['body'])
+
+        # Scenario G: Error-agnostic catch-up on WAITING_INDEX_DATA crossing deadline
+        state['phase'] = 1
+        alert_log_g = self.tmp_dir / 'alerts-g.jsonl'
+        gdir_g = self.tmp_dir / 'groups-g-index-catchup'
+        r_g = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness),
+                '--groups-dir', str(gdir_g),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--drive-api-base', base_url,
+                '--drive-credentials', str(creds),
+                '--inbox-folder', alt_inbox_e,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log_g),
+                '--day', DAY, '--now', f'{DAY}T18:40:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '310',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r_g.returncode, 1)
+        self.assertIn('WAITING_INDEX_DATA', r_g.stdout)
+        self.assertIn('attempt=2', r_g.stdout)
+        self.assertNotIn('attempt=3', r_g.stdout)
+        self.assertEqual(len([l for l in alert_log_g.read_text(encoding='utf-8').splitlines() if l.strip()]), 1)
+
+        # Scenario H: Insufficient alarm budget stops before launching subprocess
+        alert_log_h = self.tmp_dir / 'alerts-h.jsonl'
+        gdir_h = self.tmp_dir / 'groups-h-budget'
+        r_h = subprocess.run(
+            [
+                sys.executable, '-I', str(WEEKLY_GROUPS), 'list',
+                '--brain-script', str(harness),
+                '--groups-dir', str(gdir_h),
+                '--finmind-env-file', str(env_file),
+                '--registry', str(reg),
+                '--drive-api-base', base_url,
+                '--drive-credentials', str(creds),
+                '--inbox-folder', alt_inbox_e,
+                '--official-base', base_url,
+                '--finmind-base', f'{base_url}/api/v4/data',
+                '--alert-log', str(alert_log_h),
+                '--day', DAY, '--now', f'{DAY}T18:40:00+08:00',
+                '--clock-step-sec', '600', '--retry-interval-sec', '0', '--alarm-budget-sec', '170',
+            ],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r_h.returncode, 1)
+        self.assertIn('ALARM_BUDGET_EXHAUSTED', r_h.stdout)
+        self.assertEqual(len([l for l in alert_log_h.read_text(encoding='utf-8').splitlines() if l.strip()]), 1)
 
     def test_no_undefined_globals_static_check(self):
         src = OFFICIAL_SCRIPT.read_text(encoding='utf-8')

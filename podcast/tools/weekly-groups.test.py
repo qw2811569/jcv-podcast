@@ -965,14 +965,29 @@ class WeeklyGroupsTest(unittest.TestCase):
         self.assertEqual(len(self.read_alerts()), 1)
         self.assertIn('--confirmed-last-day', self.read_alerts()[0]['body'])
 
-        # Work exceeding deadline stops after attempt 1
+        # Work exceeding deadline without a prior --final-round runs exactly one catch-up final round
         self.brain_state.unlink(missing_ok=True)
         r_over = self.run_cli(
             'list', '--day', '2027-01-08', '--now', '2027-01-08T17:45:00+08:00',
             '--clock-step-sec', '600', '--retry-interval-sec', '0', '--sim-work-sec', '3700',
         )
         self.assertEqual(r_over.returncode, 1)
-        self.assertEqual(len(r_over.stdout.strip().splitlines()), 1)
+        over_lines = r_over.stdout.strip().splitlines()
+        self.assertEqual(len(over_lines), 2, over_lines)
+        self.assertTrue(any('attempt=2 ' in l for l in over_lines), over_lines)
+        self.assertFalse(any('attempt=3 ' in l for l in over_lines), over_lines)
+
+        # Alarm budget too low (< 120s left after 60s buffer) stops without launching attempt 2
+        self.brain_state.unlink(missing_ok=True)
+        r_budget = self.run_cli(
+            'list', '--day', '2027-01-08', '--now', '2027-01-08T17:45:00+08:00',
+            '--clock-step-sec', '600', '--retry-interval-sec', '0',
+            '--sim-work-sec', '3700', '--alarm-budget-sec', '3800',
+        )
+        self.assertEqual(r_budget.returncode, 1)
+        self.assertIn('ALARM_BUDGET_EXHAUSTED', r_budget.stdout)
+        self.assertEqual(len(r_budget.stdout.strip().splitlines()), 2)
+        self.assertEqual(json.loads(self.brain_state.read_text(encoding='utf-8'))['calls'], 1)
 
     def test_m3_shared_lock_grade_waits_for_list_release(self):
         self._write_list_pair('EP86', '2026-12-31', prev_day='2026-12-24')
