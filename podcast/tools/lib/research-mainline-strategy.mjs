@@ -245,7 +245,7 @@ function nextMondayAfter(value) {
 }
 
 function addCalendarDays(value, days) {
-  return sharedAddCalendarDays(validateResearchMainlineDate(value), days).padStart(10, '0')
+  return sharedAddCalendarDays(validateResearchMainlineDate(value), days)
 }
 
 export function researchMainlineWeekMonday(value) {

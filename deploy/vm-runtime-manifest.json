@@ -611,7 +611,7 @@
     },
     {
       "path": "podcast/tools/collect-reveal-scan.mjs",
-      "sha256": "b34971174c51704ef6b564a0ba954e0c5dc7d97b48f8f98b80f40b0131ab8894"
+      "sha256": "b04dc822043a75662d4c0f4de0a20c2d6f3246e90d3c502f99b9229ac26b5d01"
     },
     {
       "path": "podcast/tools/collect-sector-board.mjs",
@@ -659,7 +659,7 @@
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
-      "sha256": "7c982f5ed3dc4d0ca75d43d5440bed355cdaf1ffbc9ed014f42ba5ecc8bdfb33"
+      "sha256": "b6b5103ba72681d903dac9b220090f38cc6cb7a88a2540c6e21a5e8b8fe656cb"
     },
     {
       "path": "podcast/tools/ep-deliverables.check-all.mjs",
@@ -739,7 +739,7 @@
     },
     {
       "path": "podcast/tools/lib/ambush-data/format.mjs",
-      "sha256": "b99675673be8bb12bd3ad6092476817ab6b1cc30422151f06e5dade5af3cd279"
+      "sha256": "4e0893e024fbe65f5fb5e9190d371423612ac5b619b1a93e332c1b8489481f6a"
     },
     {
       "path": "podcast/tools/lib/ambush-data/parsers.mjs",
@@ -803,7 +803,7 @@
     },
     {
       "path": "podcast/tools/lib/calendar-date.mjs",
-      "sha256": "f4efeaabba9a542b13818ecfbec6a27f536483671f5929becf7ecf78532a9933"
+      "sha256": "e79da3bb0f1a17a6ad8b71a06279e78a187f4369f80f8cc91f5a227ed3b9fc3d"
     },
     {
       "path": "podcast/tools/lib/card-font-integrity.mjs",
@@ -915,7 +915,7 @@
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
-      "sha256": "435928d1ea1eeeca64204089c15e4028b7eeaf744253d66eae953c22950bcbcb"
+      "sha256": "a5deebc38675cc0cf03ba3d1379b7109a32f5fc56df0826751fd9acac73cc92a"
     },
     {
       "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
@@ -1111,7 +1111,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "78d92b30dfcbd934fd6baae863f41251ea33350a8a4cd3c7aa16dbe1131072e1"
+      "sha256": "4f79d2f4c3f3f79028c211caa7f8b8e00a22650f7d396b825bc75ee57e3f3d98"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1159,7 +1159,7 @@
     },
     {
       "path": "podcast/tools/lib/post-close/runtime.mjs",
-      "sha256": "fb952cabdac605619620b885ad803e4e55112767fd3c359b0d562ead4b83169d"
+      "sha256": "a817b6826559a66b09490b0f2131ffce9a87e297439fc46696d18728145486b8"
     },
     {
       "path": "podcast/tools/lib/post-close/t-minus-1.mjs",
@@ -1399,11 +1399,11 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "081f6aac854500d00c83cdd0dd12dca832e5ee726c17821763c6cca533555dd3"
+      "sha256": "cd9c8db43c74f02579c7f78e327190feb2e163c636f082219b3c2f698a7d0e93"
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "dd64d10d3bfbe715dfde28376e912bb4c55c885053c6893887bfb77fa59f03c9"
+      "sha256": "67580e6bd580283eaf5a191065754e8503b53e8ca47b223e76650c831c87a586"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1511,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/lib/strategy-evaluation.mjs",
-      "sha256": "7c1a219b21516bcddf3a1a63129fee5abad4474e0c4014eeabc7637a44c7ea06"
+      "sha256": "32ae144ffac1df1f516d9419d164841c8d163f7abe67a1459e9f1b591e019483"
     },
     {
       "path": "podcast/tools/lib/strategy-governance.mjs",
@@ -1603,7 +1603,7 @@
     },
     {
       "path": "podcast/tools/lib/weekly-taiwan-watch.mjs",
-      "sha256": "baf298dc7a5cca7cf0a28532b25fb2318edd2109c30c8dd5cf93c91e1269bb68"
+      "sha256": "d2597bfc61a3a1ab0ecd8c4b493b8b12cb3c77c6630612d8ed1708618a6545e8"
     },
     {
       "path": "podcast/tools/lib/workspace-roots.mjs",
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
-      "sha256": "5a27c6a005ebe812e51af838f7d5c76cd3bc40b71e34c13f49bc63ea0036fa83"
+      "sha256": "b8c5133c2b0c8a694ad9847c473b19879aa99361c06194125f9598b404c2e53f"
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
@@ -1743,7 +1743,7 @@
     },
     {
       "path": "podcast/tools/q3-confirmation-shadow.mjs",
-      "sha256": "490a0b3ad0cb005516a8f0461dab8be32281486b5557d2839397f2c92e700cb4"
+      "sha256": "12f8971b079be10f0691579f2e023d60e753c6fb7b6d18565301aca1e03540fe"
     },
     {
       "path": "podcast/tools/receive-drive-drafts.py",

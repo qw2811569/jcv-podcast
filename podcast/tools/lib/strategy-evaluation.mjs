@@ -133,7 +133,7 @@ function weekdayLabel(value) {
 }
 
 function addCalendarDays(value, days) {
-  return sharedAddCalendarDays(isoDate(value, 'date'), days).padStart(10, '0')
+  return sharedAddCalendarDays(isoDate(value, 'date'), days)
 }
 
 function assertLabel(value, date, label) {

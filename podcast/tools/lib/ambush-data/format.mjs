@@ -212,7 +212,7 @@ export function validateIsoDate(iso) {
  */
 export function addIsoDays(iso, days) {
   parseIsoDateParts(iso)
-  return addCalendarDays(iso, days).padStart(10, '0')
+  return addCalendarDays(iso, days)
 }
 
 /**

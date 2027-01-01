@@ -630,7 +630,7 @@ export function lateStartOpensAt(airDate) {
 
 function nextIsoDate(iso) {
   dateLabel(iso)
-  return addCalendarDays(iso, 1).padStart(10, '0')
+  return addCalendarDays(iso, 1)
 }
 
 export function lateStartClosesAt(airDate) {
@@ -640,7 +640,7 @@ export function lateStartClosesAt(airDate) {
 function mondayOf(iso) {
   dateLabel(iso)
   const offset = (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
-  return addCalendarDays(iso, -offset).padStart(10, '0')
+  return addCalendarDays(iso, -offset)
 }
 
 // late-start 是錄音優先 lane：15:01 不等尚未齊的當日兩市收盤表。

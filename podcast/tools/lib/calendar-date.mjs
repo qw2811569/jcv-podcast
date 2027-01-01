@@ -31,7 +31,7 @@ export function addCalendarDays(iso, days) {
   const parsed = new Date(Date.UTC(year, month - 1, day, 12))
   parsed.setUTCDate(parsed.getUTCDate() + days)
   return [
-    parsed.getUTCFullYear(),
+    String(parsed.getUTCFullYear()).padStart(4, '0'),
     String(parsed.getUTCMonth() + 1).padStart(2, '0'),
     String(parsed.getUTCDate()).padStart(2, '0'),
   ].join('-')

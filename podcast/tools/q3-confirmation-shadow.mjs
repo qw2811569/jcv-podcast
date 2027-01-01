@@ -28,7 +28,7 @@ const bytes = value => `${JSON.stringify(value, null, 2)}\n`
 const fail = message => { throw Error(`q3 shadow: ${message}`) }
 const equal = (a, b, message) => { if (!isDeepStrictEqual(a, b)) fail(message) }
 const bare = value => dateLabel(value).slice(0, 10)
-const addDays = (value, days) => addCalendarDays(bare(value), days).padStart(10, '0')
+const addDays = (value, days) => addCalendarDays(bare(value), days)
 const stamp = now => { const d = new Date(now); if (!Number.isFinite(d.getTime())) fail('invalid clock'); return d }
 const episode = value => { if (!/^ep[1-9]\d*$/.test(value ?? '')) fail('invalid episode'); return Number(value.slice(2)) }
 const issuancePath = ep => `${ep}/q3-confirmation-shadow-issuance.json`
