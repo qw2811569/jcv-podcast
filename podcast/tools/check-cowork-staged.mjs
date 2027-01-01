@@ -24,6 +24,7 @@ import { checkWritingStyle } from './lib/cowork-style.mjs'
 import { boundVoiceProfileForEpisode } from './lib/bound-voice-profile.mjs'
 import { calqueRulesFor } from './lib/public-style-rules.mjs'
 import { inspectScriptRepetition } from './lib/script-repetition.mjs'
+import { configuredPinnedPython, resolvePinnedPython } from './lib/pinned-python.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const OBSOLETE_TEMPLATE_TERMS = Object.freeze([
@@ -312,7 +313,10 @@ export function checkVoiceRevision(root, brief, review, scriptSource, runner = s
     if (decoder.decode(originalBytes) !== original) return fail('原稿在讀取期間變動，須重驗。')
     decoder.decode(fs.readFileSync(currentReal))
     if (readStagedOutput(root, current) !== scriptSource) return fail('修訂稿在自審後變動，須重驗。')
-    const result = runner('python3', [path.join(import.meta.dirname, 'voice-edit-verify.py'), path.resolve(root, relative), path.resolve(root, current)], {
+    const pyBin = runner === spawnSync
+      ? resolvePinnedPython({ env: process.env, podcastDir: root })
+      : configuredPinnedPython({ env: process.env })
+    const result = runner(pyBin, [path.join(import.meta.dirname, 'voice-edit-verify.py'), path.resolve(root, relative), path.resolve(root, current)], {
       encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
     })
     if (result.error || result.status !== 0) return fail(`四項檢查未通過（exit=${result.status ?? 'error'}）：${result.error?.message ?? ''}\n${String(result.stdout ?? '').trim()}\n${String(result.stderr ?? '').trim()}`)

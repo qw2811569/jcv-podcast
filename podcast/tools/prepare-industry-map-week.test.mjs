@@ -8,8 +8,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { testPythonBin } from './testlib/python-bin.mjs'
 
 import { seasonAirDate, seasonWeeks, writeSeason } from './testlib/industry-season-fixture.mjs'
+
+// 這支測試本身和所有子程序都用測試環境的 Python，包含 RSS 驗證。
+process.env.PODCAST_PYTHON_BIN = testPythonBin
 
 const TOOL = path.join(import.meta.dirname, 'prepare-industry-map-week.mjs')
 const RSS_SYNC = path.join(import.meta.dirname, 'sync-published-registry.py')
@@ -897,7 +901,7 @@ test('R056 hostile：RSS 沒有該集時，手動標 published 不能冒充 RSS 
 
   const rssFile = path.join(root, 'rss.xml')
   writeText(rssFile, '<rss><channel><item><title>EP.50｜上一集</title></item></channel></rss>')
-  const sync = spawnSync('python3', [RSS_SYNC, '--podcast-dir', root, '--rss-file', rssFile, '--check'], {
+  const sync = spawnSync(process.env.PODCAST_PYTHON_BIN, [RSS_SYNC, '--podcast-dir', root, '--rss-file', rssFile, '--check'], {
     encoding: 'utf8',
   })
   assert.equal(sync.status, 0, sync.stderr)
@@ -1025,7 +1029,19 @@ test('R056：RSS 日後裁掉舊集，已存的 covered 證明仍可離線驗 st
   assert.equal(state(root).episodes[0].stage, 'covered')
 })
 
-test('R056：RSS-only finalize 固定用系統 Python，不受 PATH 中同名程式攔截', (t) => {
+test('RSS 證明的指定 Python 不存在時不能退回系統版本', t => {
+  const root = preparedPublishedEp51(t)
+  const child = spawnSync(process.execPath, [TOOL, '--finalize', '--episode', 'ep51', '--outcome', 'covered',
+    '--rss-file', validRss(root), '--write', '--podcast-dir', root], {
+    cwd: root, encoding: 'utf8',
+    env: { ...process.env, PODCAST_PYTHON_BIN: '/missing/python', PODCAST_DISABLE_TELEGRAM_ALERT: '1' },
+  })
+  assert.notEqual(child.status, 0)
+  assert.match(child.stderr, /PINNED_PYTHON_MISSING/u)
+  assert.equal(state(root).episodes[0].stage, 'prepared')
+})
+
+test('R056：RSS-only finalize 固定用指定 Python，不受 PATH 中同名程式攔截', (t) => {
   const root = preparedPublishedEp51(t)
   const rssFile = validRss(root)
   const fakeBin = path.join(root, 'fake-bin')
@@ -1201,7 +1217,7 @@ test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣�
   assert.match(child.stderr, /ep51 RSS 讀不到，無法證明已上架（fail-closed，不當成已發布）/u)
   assert.equal(stateRaw(root), before)
 
-  const sync = spawnSync('/usr/bin/python3', ['-B', '-c', [
+  const sync = spawnSync(process.env.PODCAST_PYTHON_BIN, ['-B', '-c', [
     'import importlib.util, io, sys, urllib.request',
     "spec = importlib.util.spec_from_file_location('sync_published_registry', sys.argv[1])",
     'mod = importlib.util.module_from_spec(spec)',
@@ -1226,7 +1242,7 @@ test('JP-31：RSS 連不上但上次抓到的 RSS 已有這些集數 → 照樣�
 
 test('JP-31／JP-81：四集待結且主機回應緩慢後斷線 → 只等一次、四集都以存檔抓取時間結算；無存檔或存檔缺集照舊整輪停', async (t) => {
   const seedLastGood = (root, items) => {
-    const sync = spawnSync('/usr/bin/python3', ['-B', '-c', [
+    const sync = spawnSync(process.env.PODCAST_PYTHON_BIN, ['-B', '-c', [
       'import importlib.util, io, sys, urllib.request',
       "spec = importlib.util.spec_from_file_location('sync_published_registry', sys.argv[1])",
       'mod = importlib.util.module_from_spec(spec)',

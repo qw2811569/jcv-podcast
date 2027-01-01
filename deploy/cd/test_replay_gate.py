@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,7 @@ import unittest
 from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+os.environ.setdefault("PODCAST_PYTHON_BIN", sys.executable)
 REPLAY_GATE_PY = REPO_ROOT / "deploy" / "cd" / "replay_gate.py"
 
 spec = importlib.util.spec_from_file_location("replay_gate", REPLAY_GATE_PY)
@@ -219,7 +221,6 @@ class ReplayGateTest(unittest.TestCase):
                 "--replay-work-dir", str(env["work_dir"]),
                 "--receipts-dir", str(env["receipts"]),
                 "--state-dir", str(env["state"]),
-                "--python-bin", sys.executable,
                 "--timeout-sec", timeout,
             ],
             capture_output=True, text=True, check=False,
@@ -728,7 +729,6 @@ class ReplayGateTest(unittest.TestCase):
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
                     "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
-                    "--python-bin", sys.executable,
                 ])
             self.assertEqual(rc, 75)
             self.assertFalse(r_path.exists())
@@ -766,7 +766,6 @@ class ReplayGateTest(unittest.TestCase):
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
                     "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
-                    "--python-bin", sys.executable,
                 ])
             self.assertEqual(rc, 75)
             self.assertEqual(r_path.read_text(encoding="utf-8"), bad_text)
@@ -823,7 +822,6 @@ class ReplayGateTest(unittest.TestCase):
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
                     "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
-                    "--python-bin", sys.executable,
                 ])
             self.assertEqual(rc, 76)
             self.assertFalse(r_path.exists(), "unreasoned branch must not rewrite a withdrawn receipt")
@@ -906,7 +904,6 @@ class ReplayGateTest(unittest.TestCase):
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
                     "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
-                    "--python-bin", sys.executable,
                 ])
             self.assertEqual(rc, 75)
             self.assertFalse(r_path.exists(), "withdrawn receipt must not be rewritten as pass")
@@ -944,7 +941,6 @@ class ReplayGateTest(unittest.TestCase):
                     "--repo-dir", str(env["repo"]), "--replay-script", str(env["script"]),
                     "--replay-work-dir", str(env["work_dir"]),
                     "--receipts-dir", str(env["receipts"]), "--state-dir", str(env["state"]),
-                    "--python-bin", sys.executable,
                 ])
             self.assertEqual(rc, 0)
             self.assertEqual(probed, [True])
@@ -1002,6 +998,88 @@ class ReplayGateTest(unittest.TestCase):
                 if expected_rc == 0:
                     saved = json.loads((env["receipts"] / "formal-root" / f"{sha_c}.json").read_text(encoding="utf-8"))
                     self.assertEqual(saved["differences"][0]["reason"], expected_reason)
+
+    def test_gate_uses_pinned_python_and_never_falls_back(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            env = self._setup_env(base)
+            pinned_dir = env["repo"] / "podcast" / "tools" / "lib"
+            pinned_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(str(REPO_ROOT / "podcast/tools/lib/pinned_python.py"), str(pinned_dir / "pinned_python.py"))
+            missing_py = str(base / "no-such-python3.14")
+            (pinned_dir / "pinned-python.json").write_text(
+                json.dumps({
+                    "schema": "jcv-podcast-pinned-python/v1",
+                    "pinned_python": missing_py,
+                    "env_override": "PODCAST_PYTHON_BIN",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            # Install fake node + alert script to catch any attempt to send a duplicate CD notification.
+            alert_log = base / "alert-calls.jsonl"
+            fake_node = base / "fake-node.sh"
+            fake_node.write_text(
+                "#!/bin/sh\n"
+                f"printf '%s\\n' \"$*\" >> '{alert_log}'\n"
+                "exit 0\n",
+                encoding="utf-8",
+            )
+            os.chmod(str(fake_node), 0o755)
+            alert_script = env["rt"] / "podcast" / "tools" / "send-ops-alert.mjs"
+            alert_script.parent.mkdir(parents=True, exist_ok=True)
+            alert_script.write_text("// stub\n", encoding="utf-8")
+            (env["rt"] / ".cd-host-config.json").write_text(
+                json.dumps({"node_binary": str(fake_node)}) + "\n",
+                encoding="utf-8",
+            )
+
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            env["mode"].write_text(json.dumps({
+                "mode": "ok",
+                "receipts_dir": str(env["receipts"]),
+                "receipt": _make_receipt("formal-root", env["sha_a"], sha_b),
+            }))
+
+            base_env = {
+                k: v for k, v in os.environ.items()
+                if k not in ("PODCAST_PYTHON_BIN", "PODCAST_DISABLE_TELEGRAM_ALERT", "PODCAST_NODE_BIN")
+            }
+            cmd = [
+                sys.executable, "-I", "-B", str(REPLAY_GATE_PY), "gate",
+                f"--prev-sha={env['sha_a']}", "--sha", sha_b,
+                "--source-dir", str(env["repo"]),
+                "--runtime-root", str(env["rt"]),
+                "--repo-dir", str(env["repo"]),
+                "--replay-script", str(env["script"]),
+                "--replay-work-dir", str(env["work_dir"]),
+                "--receipts-dir", str(env["receipts"]),
+                "--state-dir", str(env["state"]),
+                "--timeout-sec", "10",
+            ]
+            fail_proc = subprocess.run(cmd, env=base_env, capture_output=True, text=True, check=False)
+            self.assertEqual(fail_proc.returncode, 1, fail_proc.stdout)
+            self.assertIn("PINNED_PYTHON_MISSING", fail_proc.stderr)
+            self.assertEqual(self._calls(env), 0)
+            self.assertFalse(alert_log.exists(), "CD engine owns the notification")
+
+            # Without node binary anywhere (keep git in PATH so gate reaches Python resolution),
+            # still stops cleanly with PINNED_PYTHON_MISSING in stderr.
+            (env["rt"] / ".cd-host-config.json").unlink()
+            git_only_bin = base / "git-only-bin"
+            git_only_bin.mkdir()
+            git_path = shutil.which("git")
+            assert git_path is not None
+            os.symlink(git_path, git_only_bin / "git")
+            no_node_env = {**base_env, "PATH": str(git_only_bin)}
+            no_node_proc = subprocess.run(cmd, env=no_node_env, capture_output=True, text=True, check=False)
+            self.assertEqual(no_node_proc.returncode, 1, no_node_proc.stdout)
+            self.assertIn("PINNED_PYTHON_MISSING", no_node_proc.stderr)
+            self.assertEqual(self._calls(env), 0)
+
+            ok_env = {**base_env, "PODCAST_PYTHON_BIN": sys.executable}
+            ok_proc = subprocess.run(cmd, env=ok_env, capture_output=True, text=True, check=False)
+            self.assertEqual(ok_proc.returncode, 0, ok_proc.stderr)
+            self.assertEqual(self._calls(env), 1)
 
 
 if __name__ == "__main__":

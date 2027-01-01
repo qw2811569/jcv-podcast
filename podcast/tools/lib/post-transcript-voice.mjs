@@ -3,11 +3,17 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
+import { resolvePinnedPython } from './pinned-python.mjs'
 
 export function runPostTranscriptVoice({ podcastDir, episode }) {
   if (!/^ep[1-9]\d*$/.test(episode)) throw new Error('錄後詞庫候選集號不合法')
-  const result = spawnSync('python3', [path.join(podcastDir, 'tools/voice-lexicon-candidates.py'), episode,
-    '--podcast-dir', podcastDir], { encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024 })
+  let result
+  try {
+    result = spawnSync(resolvePinnedPython({ podcastDir }), [path.join(podcastDir, 'tools/voice-lexicon-candidates.py'), episode,
+      '--podcast-dir', podcastDir], { encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024 })
+  } catch (error) {
+    result = { status: null, error, stdout: '', stderr: '' }
+  }
   if (result.stdout) process.stdout.write(result.stdout)
   if (result.stderr) process.stderr.write(result.stderr)
   if (result.status !== 0 || result.error) {

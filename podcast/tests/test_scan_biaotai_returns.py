@@ -1333,7 +1333,8 @@ class StrictOfficialNumbersTests(unittest.TestCase):
             lib = tools / "lib"
             lib.mkdir(parents=True)
             shutil.copy(repo_root / "podcast/tools/scan_biaotai.py", tools / "scan_biaotai.py")
-            shutil.copy(repo_root / "podcast/tools/lib/tpex_ledger.py", lib / "tpex_ledger.py")
+            for name in ("tpex_ledger.py", "pinned_python.py", "pinned-python.json"):
+                shutil.copy(repo_root / "podcast/tools/lib" / name, lib / name)
             shutil.copy(repo_root / "podcast/tools/lib/strict-number.mjs", lib / "strict-number.mjs")
             (root / "data").mkdir()
             shutil.copy(repo_root / "podcast/data/ordinary-share-rule.json", root / "data/ordinary-share-rule.json")

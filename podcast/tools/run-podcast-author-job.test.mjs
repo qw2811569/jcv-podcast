@@ -25,6 +25,14 @@ import { workspaceFixture, installLauncherFixture } from './testlib/workspace-fi
 import { isHolderCommand } from './lib/production-lock.mjs'
 
 const FRI = '2026-09-18'
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : ''
+})()
+if (!process.env.PODCAST_PYTHON_BIN && TEST_PYTHON_BIN) {
+  process.env.PODCAST_PYTHON_BIN = TEST_PYTHON_BIN
+}
 const WED = '2026-09-16'
 const WED_NEXT = '2026-09-23'
 const at = iso => new Date(iso)
