@@ -1,14 +1,6 @@
 {
   "schema": "jcv.podcast-replay-result/v1",
-  "vm_runtime_manifest_sha256": "117a955170848794d876f95788c37b1742d313d08d80bea2ec5435ea77346ff2",
+  "vm_runtime_manifest_sha256": "845ddb428e55397a86b24267a9af1033a9ccca06801fec2eb21812ef751d1cd7",
   "fixture_set": "7506361481c2eccbfeff391a3c85c23a7a9710f61f699563dbef2ec28c461fdf",
-  "differences": [
-    {
-      "episode": "EP83",
-      "file": "ep83-1223-1600/podcast/ep83/production-run-receipt.json",
-      "old_sha256": "dc4d45329c97f7f656b0a4501a85c91df95b50fb566850f985aa26101b668536",
-      "new_sha256": "02c542e3b3d411cb6292e174c6e71b37b581f447903973ccd9e35df7e2b42e4f",
-      "reason": "JP-112：這份收據會記下是哪一版 run-slot.mjs 跑的（runner.sha256）。這張讓 run-slot.mjs 改從共用規則檔讀版本字串，程式的指紋跟著變；只有這一欄不同，其他內容一字不差。"
-    }
-  ]
+  "differences": []
 }
