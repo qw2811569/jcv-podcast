@@ -2,7 +2,7 @@
 """Formal-only discover -> 07 tick. No model turns; source preparation is not activation."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, fcntl, hashlib, importlib.util, json, os, re, socket, stat, subprocess, tempfile, threading, time, urllib.error, urllib.request
+import argparse, base64, datetime, email.utils, fcntl, hashlib, importlib.util, json, os, re, socket, stat, subprocess, tempfile, threading, time, urllib.error, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -59,6 +59,7 @@ def verify_release(contract_path, env=None):
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
         'podcast/tools/check-drive-receive-ambush-format.mjs',
+        'podcast/tools/lib/ambush-notice.mjs',
         'podcast/tools/lib/research-mainline-writer-picks.mjs',
         'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py',
     }
@@ -671,10 +672,99 @@ def _has_delivered_candidate(candidate_root, episode, revision):
         return False
 
 
-def _send_ambush_tool_error_alert(contract, episode, revision):
+def _parse_iso_utc(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        text = value.strip()
+        if text.endswith('Z'):
+            text = text[:-1] + '+00:00'
+        parsed = datetime.datetime.fromisoformat(text)
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def _resolve_published_at(podcast_dir, episode, entry):
+    if isinstance(entry, dict):
+        ts = _parse_iso_utc(entry.get('published_at'))
+        if ts is not None:
+            return ts
+    try:
+        ep_num = entry.get('episode') if isinstance(entry, dict) else None
+        if ep_num is None and re.fullmatch(r'ep[1-9]\d*', episode):
+            ep_num = int(episode[2:])
+        if ep_num is None:
+            return None
+        last_good = safe(Path(podcast_dir)/'data/rss-last-good/last-good.json')
+        if not last_good.is_file():
+            return None
+        doc = json.loads(last_good.read_bytes())
+        rss_bytes = base64.b64decode(str(doc.get('rss_base64', '')).encode('ascii'), validate=True)
+        root_el = ET.fromstring(rss_bytes)
+        prefix = f'EP.{ep_num}｜'
+        matches = [item for item in root_el.findall('./channel/item')
+                   if (item.findtext('title') or '').strip().startswith(prefix)]
+        if len(matches) != 1:
+            return None
+        pub_text = (matches[0].findtext('pubDate') or '').strip()
+        if not pub_text:
+            return None
+        pub_dt = email.utils.parsedate_to_datetime(pub_text)
+        if pub_dt is None or pub_dt.tzinfo is None:
+            return None
+        return pub_dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        return None
+
+
+def _receipt_received_at(receipt_path):
+    try:
+        receipt = json.loads(safe(receipt_path).read_bytes())
+        return _parse_iso_utc(receipt.get('at'))
+    except Exception:
+        return None
+
+
+def _max_delivered_revision(candidate_root, episode):
+    try:
+        ep_dir = safe(Path(candidate_root)/episode)
+        if not ep_dir.is_dir():
+            return None
+        found = []
+        for child in ep_dir.iterdir():
+            match = re.fullmatch(r'r(0|[1-9]\d*)', child.name)
+            if not match or child.is_symlink() or not child.is_dir():
+                continue
+            rev_num = int(match[1])
+            if _has_delivered_candidate(candidate_root, episode, rev_num):
+                found.append(rev_num)
+        return max(found) if found else None
+    except Exception:
+        return None
+
+
+def _is_received_after_publish(is_published_today, published_at, max_delivered_rev, candidate_root, episode, rev_num, receipt_path):
+    if not is_published_today:
+        return False
+    if _has_delivered_candidate(candidate_root, episode, rev_num):
+        return False
+    if published_at is not None:
+        rec_at = _receipt_received_at(receipt_path)
+        return rec_at is not None and rec_at > published_at
+    if max_delivered_rev is not None:
+        return rev_num > max_delivered_rev
+    return True
+
+
+def _send_ambush_tool_error_alert(contract, episode, revision, *, after_publish=False, is_published_today=False):
     try:
         title = f'韭菜之聲｜{episode.upper()} r{revision} 偷偷埋伏格式檢查失敗'
         body = '稿件已收到，格式尚未檢查。請 t11 檢查核對工具。'
+        if after_publish or is_published_today:
+            body += '\n這集已上架，不會換掉已播出內容（候選稿未交付）。\n請確認核對與入帳結果。'
         podcast = safe(contract['podcast_dir'])
         subprocess.run(
             [contract['node_binary'], str(podcast/'tools/send-ops-alert.mjs'), '--once', title, body],
@@ -685,7 +775,7 @@ def _send_ambush_tool_error_alert(contract, episode, revision):
         pass
 
 
-def check_ambush_format_cli(contract, episode, revision, *, now, after_publish=False, check_unissued=False):
+def check_ambush_format_cli(contract, episode, revision, *, now, after_publish=False, check_unissued=False, is_published_today=False):
     """Run receive-time ambush format check. Never blocks receiving on tool errors."""
     argv = [
         contract['node_binary'],
@@ -712,7 +802,7 @@ def check_ambush_format_cli(contract, episode, revision, *, now, after_publish=F
         return value
     except Exception as error:
         print('AMBUSH_FORMAT_CHECK_WARN error=' + type(error).__name__, file=sys.stderr)
-        _send_ambush_tool_error_alert(contract, episode, revision)
+        _send_ambush_tool_error_alert(contract, episode, revision, after_publish=after_publish, is_published_today=is_published_today)
         return {'status': 'TOOL_ERROR', 'episode': episode, 'revision': revision}
 
 
@@ -797,9 +887,12 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
             ep_entry = (registry.get('episodes') or {}).get(episode)
             is_friday = isinstance(ep_entry, dict) and ep_entry.get('slot_type') == 'fri'
             is_published_today = _is_valid_published_today(registry, episode, local_date)
+            published_at = _resolve_published_at(podcast_dir, episode, ep_entry) if is_published_today else None
+            max_delivered_rev = _max_delivered_revision(contract['candidate_root'], episode) if is_published_today else None
             check_format = format_checker or (
                 lambda rev, after_pub, check_unissued: check_ambush_format_cli(
-                    contract, episode, rev, now=now, after_publish=after_pub, check_unissued=check_unissued
+                    contract, episode, rev, now=now, after_publish=after_pub,
+                    check_unissued=check_unissued, is_published_today=is_published_today,
                 )
             )
             format_checks = []
@@ -807,25 +900,32 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                 (r for r in revisions if isinstance(r, dict) and type(r.get('revision')) is int and r['revision'] >= 0),
                 key=lambda r: r['revision'],
             )
-            max_rev = valid_revs[-1]['revision'] if valid_revs else None
-            for row in valid_revs:
+            # Rule #7: only consider rounds whose receipt actually contains received files.
+            non_empty_revs = [
+                r for r in valid_revs
+                if isinstance(r.get('receipt'), str) and Path(r['receipt']).is_file() and _receipt_has_any_file(r['receipt'])
+            ]
+            max_non_empty_rev = non_empty_revs[-1]['revision'] if non_empty_revs else None
+            for row in non_empty_revs:
                 rev_num = row['revision']
-                after_pub = is_published_today and not _has_delivered_candidate(contract['candidate_root'], episode, rev_num)
-                receipt_file = row.get('receipt')
-                has_receipt = isinstance(receipt_file, str) and Path(receipt_file).is_file()
-                if not has_receipt:
-                    continue
-                if not _receipt_has_any_file(receipt_file):
+                receipt_file = row['receipt']
+                after_pub = _is_received_after_publish(
+                    is_published_today, published_at, max_delivered_rev,
+                    contract['candidate_root'], episode, rev_num, receipt_file,
+                )
+                # Major #2: older pre-publish undelivered rounds must NOT be checked or reported after publish.
+                if is_published_today and not after_pub and rev_num != max_non_empty_rev:
                     continue
                 if not after_pub and not is_friday:
                     continue
                 if not after_pub and not _receipt_has_review(receipt_file):
                     continue
+                check_unissued = bool(is_published_today and is_friday and rev_num == max_non_empty_rev)
                 try:
-                    fmt_res = check_format(rev_num, after_pub, bool(is_published_today and is_friday and rev_num == max_rev))
+                    fmt_res = check_format(rev_num, after_pub, check_unissued)
                 except Exception as error:
                     print('AMBUSH_FORMAT_CHECK_WARN error=' + type(error).__name__, file=sys.stderr)
-                    _send_ambush_tool_error_alert(contract, episode, rev_num)
+                    _send_ambush_tool_error_alert(contract, episode, rev_num, after_publish=after_pub, is_published_today=is_published_today)
                     fmt_res = {'status': 'TOOL_ERROR', 'episode': episode, 'revision': rev_num}
                 format_checks.append({'revision': rev_num, **(fmt_res if isinstance(fmt_res, dict) else {'status': 'TOOL_ERROR'})})
             selected = [r for r in revisions if r['revision'] == revision]
@@ -874,7 +974,10 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
                     # A stop that already happened is still a stop: keep it visible and non-zero.
                     if stopped: closed.update(stage='deliver', stopped_rounds=len(stopped), window_closed_before_revision=row['revision'])
                     return closed
-                if is_published_today and not _has_delivered_candidate(contract['candidate_root'], episode, row['revision']):
+                if _is_received_after_publish(
+                    is_published_today, published_at, max_delivered_rev,
+                    contract['candidate_root'], episode, row['revision'], row['receipt'],
+                ):
                     delivered.append({'status': 'RECEIVED_AFTER_PUBLISH'})
                     continue
                 trace['stage'] = 'deliver'

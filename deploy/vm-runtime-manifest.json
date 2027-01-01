@@ -427,7 +427,7 @@
     },
     {
       "path": "podcast/tools/check-drive-receive-ambush-format.mjs",
-      "sha256": "cbc1ad02cda0e9887cc398a366e83b6fc14aeb5a666acbe7a9fefaf221043a71"
+      "sha256": "00cbb5b55d4290373b32f532378b697da1e4c84356af9fcefa6ea654ac7ec4c2"
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
@@ -756,6 +756,10 @@
     {
       "path": "podcast/tools/lib/ambush-data/tables.mjs",
       "sha256": "34550ee865b2739027aaab7b1c0349ddc77647897574e39bfde6c13c01df26af"
+    },
+    {
+      "path": "podcast/tools/lib/ambush-notice.mjs",
+      "sha256": "24cc882bb1498c01a9c78843ee4347f4e011b83881ecbd55f455cfff81c28569"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1370,10 +1374,6 @@
       "sha256": "b3bd07502dbacca4d9a0398bff325764a19a8bd20d3d657a1814cca573623343"
     },
     {
-      "path": "podcast/tools/lib/research-mainline-calendar.mjs",
-      "sha256": "9b384b95e64487c824dd10611f97308ebe7e595c010ac4434a63ea18b2905cb3"
-    },
-    {
       "path": "podcast/tools/lib/research-mainline-deadline.mjs",
       "sha256": "f377a9e9c67502a9a2f665972b93c5d0e880fae0759ba7cbbfa20ec55179dc18"
     },
@@ -1411,11 +1411,11 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "cd9c8db43c74f02579c7f78e327190feb2e163c636f082219b3c2f698a7d0e93"
+      "sha256": "6a94301998a0f8db1390ab40a39a208baf2aadbe480ef0559f0a8332127ea466"
     },
     {
       "path": "podcast/tools/lib/research-mainline-writer-picks.mjs",
-      "sha256": "ab23a96c7152382b60c4a9fb3924dcfcad98c89d44e425b38c8a27c4d97c6d97"
+      "sha256": "f7e30357d72ead3ee187f31350c99ce76c76019e31cc03c26e3adca5e5a4baed"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
@@ -1831,7 +1831,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "16485856a2b298b941c626a93879b8f11a29343f7646cbf0780d7ad3a0dbfc94"
+      "sha256": "87e561151cfc881037cae5776b5591862a8a5f8aae6885b99796e3ddfb0e3812"
     },
     {
       "path": "podcast/tools/run-mac-health-lane.sh",
@@ -1927,7 +1927,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "0cf39b1796012cc02c04f847a30ee414d7b950b9c6457cce8d437187090f4db7"
+      "sha256": "c69f8c731ca54ca0470d0fabacbeff6f4c9384ca88509986f35a0031f1d5b94a"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

@@ -1392,13 +1392,39 @@ class ProductionCheck(unittest.TestCase):
         self.assertEqual(items_jan1['weekly-groups-grade']['detail'], '尚未到首次到期日')
         self.assertIsNone(items_jan1['weekly-groups-grade']['expected'])
 
-        # Minor #4 (F23): first 21 items are byte-for-byte identical across missing, empty, valid, and corrupt --groups-dir
+        # Minor #1 (F23): compare new prod-check.py's first 21 items directly against the exact
+        # baseline captured from `git show d8fb32d3:podcast/tools/prod-check.py` at NOW,
+        # across missing, empty, valid, and corrupt --groups-dir states.
+        baseline_21_d8fb32d3 = [
+            {'id': 'release', 'name': '發布巡查', 'latest': '2025-06-09T00:55:00+08:00', 'expected': '2025-06-09T00:50:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'drive-receive', 'name': '候選稿收件', 'latest': '2025-06-09T00:51:00+08:00', 'expected': '2025-06-09T00:50:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'postclose', 'name': '盤後原料與研究交接', 'latest': '2025-06-06T18:00:00+08:00', 'expected': '2025-06-06T18:00:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'research-brief', 'name': '研究交接 brief', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最近兩集有研究 brief 的集數 2'},
+            {'id': 'published-calls', 'name': '週五開獎母體', 'latest': '2025-05-30', 'expected': '2025-05-30', 'status': 'ok', 'detail': '允許最近兩個週五任一集'},
+            {'id': 'mainline-weekly', 'name': '研究主線週五結算與選股', 'latest': '2025-06-06T18:30:00+08:00', 'expected': '2025-06-06T18:30:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'mainline-deadline', 'name': '研究主線截止檢查', 'latest': '2025-06-07T01:35:00+08:00', 'expected': '2025-06-07T01:35:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'research-mainline', 'name': '研究主線週度紀錄', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '未結算 1 筆 ep12'},
+            {'id': 'biaotai-preview', 'name': '族群表態預覽', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'recording-preflight', 'name': '錄前檢查排程有沒有跑', 'latest': '2025-06-06T12:30:00+08:00', 'expected': '2025-06-06T12:30:00+08:00', 'status': 'ok', 'detail': '近七天異常結束 0 次'},
+            {'id': 'drive-feed', 'name': '雲端放料與回執', 'latest': '2025-06-06T18:40:00+08:00', 'expected': '2025-06-06T18:40:00+08:00', 'status': 'ok', 'detail': '放料完整'},
+            {'id': 'blocked-data-mirror', 'name': '官方資料鏡像', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最新批次完成'},
+            {'id': 'weekly-market', 'name': '週市場材料', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '最新批次完成'},
+            {'id': 'local-airing', 'name': '本機已播證據', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '依登錄或逐字稿收據，未連線查詢 RSS'},
+            {'id': 'registry-sync', 'name': '已播登錄同步', 'latest': '2025-06-04', 'expected': '2025-06-04', 'status': 'ok', 'detail': '播出後下一次盤後排程才到期'},
+            {'id': 'postrecord', 'name': '逐字稿、字幕與短影音', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '核對逐字稿收據與三份成品'},
+            {'id': 'card-ledger', 'name': '週五圖卡入帳', 'latest': '2025-06-06', 'expected': '2025-06-06', 'status': 'ok', 'detail': '已核實'},
+            {'id': 'weekly-scorecard', 'name': '每週對帳單', 'latest': '2025-06-03', 'expected': '2025-06-03', 'status': 'ok', 'detail': '核對週三集的製卡收據與圖片'},
+            {'id': 'ops-notify', 'name': '營運通知', 'latest': '2025-06-06T16:00:00+08:00', 'expected': '2025-06-02T01:00:00+08:00', 'status': 'ok', 'detail': '核對近七天 Telegram 送達紀錄'},
+            {'id': 'lane-exits', 'name': '排程結束狀態總覽', 'latest': None, 'expected': None, 'status': 'ok', 'detail': '各排程均有正常紀錄'},
+            {'id': 'cd-puller', 'name': 'CD 自動部署', 'latest': None, 'expected': None, 'status': 'ok', 'detail': 'CD 已開通，未暫停'},
+        ]
+        baseline_21_json = json.dumps(baseline_21_d8fb32d3, ensure_ascii=False, separators=(',', ':'))
         self._install_real_2026_2027_calendars()
-        def run_raw_items(groups_path):
+        def run_raw_items(groups_path, now_str='2027-01-08T19:20:00+08:00'):
             proc = subprocess.run([sys.executable, '-I', '-B', str(self.script), '--runtime-root', str(self.base),
                                    '--logs-dir', str(self.logs), '--state-dir', str(self.state),
                                    '--cd-registry', str(self.cd_registry), '--groups-dir', str(groups_path),
-                                   '--now', '2027-01-08T19:20:00+08:00'],
+                                   '--now', now_str],
                                   cwd='/', capture_output=True, text=True,
                                   env={'HOME': str(self.base), 'TZ': 'UTC'},
                                   stdin=subprocess.DEVNULL, timeout=10)
@@ -1420,8 +1446,26 @@ class ProductionCheck(unittest.TestCase):
         variants = [run_raw_items(d) for d in (missing_dir, empty_dir, valid_dir, corrupt_dir)]
         baseline_21 = json.dumps(variants[0][:-2], ensure_ascii=False, separators=(',', ':'))
         for idx, rows in enumerate(variants):
-            self.assertEqual(len(rows) - 2, len(variants[0]) - 2)
+            self.assertEqual(len(rows) - 2, 21)
             self.assertEqual(json.dumps(rows[:-2], ensure_ascii=False, separators=(',', ':')), baseline_21, f'variant {idx}')
+        # Exact d8fb32d3 baseline comparison on fresh setUp() fixture at NOW across all 4 --groups-dir states
+        fresh = ProductionCheck('test_weekly_groups_f1_to_f16_and_f20_to_f25')
+        fresh.setUp()
+        try:
+            for d in (missing_dir, empty_dir, valid_dir, corrupt_dir):
+                proc = subprocess.run([sys.executable, '-I', '-B', str(fresh.script), '--runtime-root', str(fresh.base),
+                                       '--logs-dir', str(fresh.logs), '--state-dir', str(fresh.state),
+                                       '--cd-registry', str(fresh.cd_registry), '--groups-dir', str(d),
+                                       '--now', NOW],
+                                      cwd='/', capture_output=True, text=True,
+                                      env={'HOME': str(fresh.base), 'TZ': 'UTC'},
+                                      stdin=subprocess.DEVNULL, timeout=10)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                rows = json.loads(proc.stdout)['items']
+                self.assertEqual(len(rows), 23)
+                self.assertEqual(json.dumps(rows[:21], ensure_ascii=False, separators=(',', ':')), baseline_21_json)
+        finally:
+            fresh.doCleanups()
 
         # F21: corrupt calendar
         write(self.root / 'app-tools/twse-fetch/trading-calendar-2027-v1.0.0.json', dict(year=2027, non_trading_dates=[]))

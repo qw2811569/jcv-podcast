@@ -349,6 +349,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs',
                 'podcast/tools/check-drive-receive-ambush-format.mjs',
+                'podcast/tools/lib/ambush-notice.mjs',
                 'podcast/tools/lib/research-mainline-writer-picks.mjs',
                 'podcast/app-tools/ambush-picks/ambush-picks-v1.0.3.py']
             rows=[]
@@ -735,7 +736,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
                     self.assertNotIn('notification',value)
                     self.assertNotIn('stopped_rounds',value)
 
-    def _write_round_files(self, root, episode, revision, review_text, *, complete=True, include_review=True):
+    def _write_round_files(self, root, episode, revision, review_text, *, complete=True, include_review=True, at='2027-01-01T05:37:00.000000+00:00'):
         received = root/'received'/episode/f'r{revision}'
         received.mkdir(parents=True, exist_ok=True)
         pairs = [('broadcast-script.md', '口播稿提及假股甲與假股乙。\n'),
@@ -749,7 +750,7 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             path.write_bytes(raw)
             files.append({'name': name, 'path': str(path), 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
         receipt = {'schema': 'drive-candidate-receive/v1', 'episode': episode, 'revision': revision,
-                   'complete': complete, 'at': '2027-01-01T05:37:00.000000+00:00', 'files': files}
+                   'complete': complete, 'at': at, 'files': files}
         receipt_path = received/'receipt.json'
         receipt_path.write_text(json.dumps(receipt, ensure_ascii=False), encoding='utf-8')
         return str(receipt_path)
@@ -1079,7 +1080,7 @@ console.log(JSON.stringify(res))
             self.assertEqual(r1['notification_action'], 'send_failed')
             self.assertEqual(len(counter_file.read_text().splitlines()), 1)
             r2 = self._run_real_format_bridge(c, 'ep88', 2, now=fri_1337, tool_rel=shim_rel, fail_send=False)
-            self.assertTrue(r2.get('retried_alert'))
+            self.assertTrue(r2.get('cached'))
             self.assertEqual(r2['notification_action'], 'notified')
             self.assertEqual(len(counter_file.read_text().splitlines()), 1)
 
@@ -1287,5 +1288,115 @@ console.log(JSON.stringify(res))
                     rc2, _ = self.run_main(m, c, tick)
                     self.assertEqual(rc2, exp_rc)
                     self.assertEqual(len(sent_path.read_text().splitlines()), 1)
+
+    def test_round2_multi_round_empty_receipt_and_pre_publish_filtering(self):
+        class Drive:
+            def close(self): pass
+        fri_1800 = dt.datetime.fromisoformat('2027-01-08T18:00:00+08:00')
+
+        # Blocker #1 (Rule #7): r2 delivered (unissued) + r3 empty receipt -> r3 skipped, r2 STILL checks ledger & alerts
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m, c, podcast = self._setup_fri_podcast(root, episode='ep88', air_date='2027-01-08', status='published', issued=False)
+            rp2 = self._write_round_files(root, 'ep88', 2, self._valid_review(), at='2027-01-08T08:00:00+00:00')
+            self._write_delivered(root, 'ep88', 2)
+            r3_dir = root/'received/ep88/r3'
+            r3_dir.mkdir(parents=True, exist_ok=True)
+            rp3 = r3_dir/'receipt.json'
+            rp3.write_text(json.dumps({'schema': 'drive-candidate-receive/v1', 'episode': 'ep88', 'revision': 3,
+                                       'complete': False, 'at': '2027-01-08T09:50:00+00:00', 'files': []}), encoding='utf-8')
+            sel = {'episode': 'ep88', 'selection_reason': 'OLDER_COMPLETE_NEWER_INCOMPLETE', 'selected_revision': 2,
+                   'latest_seen_revision': 3, 'latest_complete_revision': 2,
+                   'revisions': [{'revision': 2, 'receipt': rp2, 'complete': True},
+                                 {'revision': 3, 'receipt': str(rp3), 'complete': False}]}
+            fmt_calls = []
+            def fmt(r, ap, cu):
+                fmt_calls.append((r, ap, cu))
+                return self._run_real_format_bridge(c, 'ep88', r, now=fri_1800, after_publish=ap, check_unissued=cu, fake_checker_ok=False)
+            res = m.run_tick(c, root/'c.json', now=fri_1800, drive_factory=Drive, discover=lambda *a: sel,
+                             deliver=lambda *a: {'status': 'PUBLISHED_ALREADY_DELIVERED'}, format_checker=fmt)
+            self.assertEqual(res['status'], 'PUBLISHED_ALREADY_DELIVERED')
+            self.assertEqual(fmt_calls, [(2, False, True)], 'empty r3 must NOT suppress r2 unissued check')
+            sent = [json.loads(line) for line in (podcast/'sent').read_text().splitlines()]
+            self.assertEqual(len(sent), 1)
+            self.assertIn('尚未入帳', sent[0]['title'])
+
+        # Major #2 (Rule #7): r2 & r3 received BEFORE publish, only r3 delivered -> r2 is NOT reported as after-publish
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m, c, podcast = self._setup_fri_podcast(root, episode='ep88', air_date='2027-01-08', status='published', issued=True)
+            reg_path = podcast/'episode-registry.json'
+            reg = json.loads(reg_path.read_text(encoding='utf-8'))
+            reg['episodes']['ep88']['published_at'] = '2027-01-08T17:30:00+08:00'
+            reg_path.write_text(json.dumps(reg), encoding='utf-8')
+            rp2 = self._write_round_files(root, 'ep88', 2, self._missing_three_review(), at='2027-01-08T14:00:00+08:00')
+            rp3 = self._write_round_files(root, 'ep88', 3, self._valid_review(), at='2027-01-08T15:00:00+08:00')
+            self._write_delivered(root, 'ep88', 3)
+            sel = {'episode': 'ep88', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 3,
+                   'latest_seen_revision': 3, 'latest_complete_revision': 3,
+                   'revisions': [{'revision': 2, 'receipt': rp2, 'complete': True},
+                                 {'revision': 3, 'receipt': rp3, 'complete': True}]}
+            fmt_calls = []
+            def fmt(r, ap, cu):
+                fmt_calls.append((r, ap, cu))
+                return self._run_real_format_bridge(c, 'ep88', r, now=fri_1800, after_publish=ap, check_unissued=cu, fake_checker_ok=True)
+            res = m.run_tick(c, root/'c.json', now=fri_1800, drive_factory=Drive, discover=lambda *a: sel,
+                             deliver=lambda *a: {'status': 'PUBLISHED_ALREADY_DELIVERED'}, format_checker=fmt)
+            self.assertEqual(res['status'], 'PUBLISHED_ALREADY_DELIVERED')
+            self.assertEqual(fmt_calls, [(3, False, True)], 'older pre-publish r2 must NOT run or alert')
+            self.assertFalse((podcast/'sent').exists())
+
+        # Rule #7 via RSS last-good.json: r4 arriving AFTER pubDate is flagged as after_publish
+        with tempfile.TemporaryDirectory() as tmp:
+            import base64
+            root = Path(tmp)
+            m, c, podcast = self._setup_fri_podcast(root, episode='ep88', air_date='2027-01-08', status='published', issued=True)
+            rss_dir = podcast/'data/rss-last-good'
+            rss_dir.mkdir(parents=True, exist_ok=True)
+            rss_xml = (
+                '<rss><channel><item><title>EP.88｜測試標題</title>'
+                '<pubDate>Fri, 08 Jan 2027 09:30:00 +0000</pubDate>'
+                '</item></channel></rss>'
+            ).encode('utf-8')
+            (rss_dir/'last-good.json').write_text(json.dumps({
+                'rss_base64': base64.b64encode(rss_xml).decode('ascii'),
+            }), encoding='utf-8')
+            rp2 = self._write_round_files(root, 'ep88', 2, self._missing_three_review(), at='2027-01-08T14:00:00+08:00')
+            rp3 = self._write_round_files(root, 'ep88', 3, self._valid_review(), at='2027-01-08T15:00:00+08:00')
+            rp4 = self._write_round_files(root, 'ep88', 4, self._valid_review(), at='2027-01-08T17:45:00+08:00')
+            self._write_delivered(root, 'ep88', 3)
+            sel = {'episode': 'ep88', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 4,
+                   'latest_seen_revision': 4, 'latest_complete_revision': 4,
+                   'revisions': [{'revision': 2, 'receipt': rp2, 'complete': True},
+                                 {'revision': 3, 'receipt': rp3, 'complete': True},
+                                 {'revision': 4, 'receipt': rp4, 'complete': True}]}
+            fmt_calls = []
+            def fmt(r, ap, cu):
+                fmt_calls.append((r, ap, cu))
+                return self._run_real_format_bridge(c, 'ep88', r, now=fri_1800, after_publish=ap, check_unissued=cu, fake_checker_ok=True)
+            res = m.run_tick(c, root/'c.json', now=fri_1800, drive_factory=Drive, discover=lambda *a: sel,
+                             deliver=lambda *a: self.fail('new post-publish r4 must not deliver'), format_checker=fmt)
+            self.assertEqual(res['status'], 'RECEIVED_AFTER_PUBLISH')
+            self.assertEqual(fmt_calls, [(4, True, True)])
+            sent = [json.loads(line) for line in (podcast/'sent').read_text().splitlines()]
+            self.assertEqual(len(sent), 1)
+            self.assertIn('已上架後收到新一輪 r4', sent[0]['title'])
+
+        # Rule #6: tool error fallback alert on published round carries published/no-replace + ledger reminder
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            m, c, podcast = self._setup_fri_podcast(root, episode='ep88', air_date='2027-01-08', status='published', issued=False)
+            rp = self._write_round_files(root, 'ep88', 3, self._valid_review(), at='2027-01-08T17:45:00+08:00')
+            self._write_delivered(root, 'ep88', 2)
+            sel = {'episode': 'ep88', 'selection_reason': 'LATEST_COMPLETE', 'selected_revision': 3,
+                   'latest_seen_revision': 3, 'latest_complete_revision': 3,
+                   'revisions': [{'revision': 3, 'receipt': rp, 'complete': True}]}
+            res = m.run_tick(c, root/'c.json', now=fri_1800, drive_factory=Drive, discover=lambda *a: sel,
+                             deliver=lambda *a: self.fail('must not deliver'),
+                             format_checker=lambda *a: (_ for _ in ()).throw(RuntimeError('BOOM')))
+            self.assertEqual(res['status'], 'RECEIVED_AFTER_PUBLISH')
+            sent_text = (podcast/'sent').read_text()
+            self.assertIn('已上架，不會換掉已播出內容', sent_text)
+            self.assertIn('請確認核對與入帳結果', sent_text)
 
 if __name__ == '__main__': unittest.main()

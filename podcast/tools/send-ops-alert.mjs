@@ -20,6 +20,12 @@ import { readTelegramChannelConfig, safeErrorKind } from './lib/telegram-channel
 const THIS_FILE = fileURLToPath(import.meta.url)
 export const OPS_RESEND_MS = 60 * 60_000
 export const OPS_STATE_REL = path.join('data', 'production-notify', 'ops-alert')
+export const OPS_ALERT_DELIVERED_ACTIONS = new Set(['notified', 'deduped'])
+
+export function isOpsAlertDelivered(result) {
+  const action = typeof result === 'string' ? result : result?.action
+  return OPS_ALERT_DELIVERED_ACTIONS.has(action)
+}
 const SAFE_ERRORS = /^(?:TELEGRAM_CREDENTIALS_MISSING|TIMEOUT|NETWORK_ERROR|HTTP_\d{3}_OK_(?:true|false)|TRANSPORT_THREW)$/u
 
 // 拿到鎖回傳持有的 FD；別人正持有回 null。只有「忙碌」（lockf 75／flock 1）算別人持有：其他失敗一律丟出，

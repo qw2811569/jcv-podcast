@@ -23,6 +23,7 @@ import {
   researchMainlineWeekMonday,
   researchMainlineWeekday,
   resolveResearchMainlineExecutionWindow,
+  resolveResearchMainlineNextWeekTradingDays,
   validateResearchMainlineDate,
   validateResearchMainlineIndex,
   validateResearchMainlineIssuance,
@@ -33,15 +34,32 @@ import {
   loadResearchMainlinePolicyLineage,
 } from './research-mainline-lineage.mjs'
 import { SETTLEMENT_LOCK, WRITER_PICKS_ROOT, jobPaths } from './research-mainline-inspect.mjs'
-import {
-  resolveLastTradingDayInWeek,
-  resolveNextWeekTradingDays,
-} from './research-mainline-calendar.mjs'
+import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { readArchivedHolidaySchedule } from './twse-holiday-calendar.mjs'
 import { checkProposedMainlineIndex, checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
 import { sendOpsAlert } from '../send-ops-alert.mjs'
+import {
+  ambushIssueKey,
+  classifyAmbushErrors,
+  emitAmbushNotice,
+  formatAmbushFormatAlert,
+  formatGroupedAmbushIssueEntries,
+  formatGroupedAmbushIssues,
+  isPureFormatClassification,
+  joinBoundedAlertBodyEntries,
+  normalizeAmbushError,
+  normalizeAmbushFieldKey,
+} from './ambush-notice.mjs'
 import { rule, SHARED_RULES } from './shared-rules.mjs'
 import { sha256 } from './sha256.mjs'
+
+export {
+  ambushIssueKey,
+  classifyAmbushErrors,
+  formatAmbushFormatAlert,
+  formatGroupedAmbushIssues,
+  normalizeAmbushFieldKey,
+}
 
 // Single string literals so deploy/check-runtime-closure.py can resolve them cleanly.
 export const DEFAULT_AMBUSH_CHECKER_REL = 'app-tools/ambush-picks/ambush-picks-v1.0.3.py'
@@ -170,18 +188,24 @@ export function resolveFormatCheckCalendarDates({ podcastDir, episode, selection
     calendar = calendarForYear(Number(selectionDate.slice(0, 4)), null, priorYearCalendar)
   }
   const closeDates = resolveWriterCloseDates({ selectionDate, calendar, priorYearCalendar })
-  const windowDays = resolveNextWeekTradingDays({
+  const { tradingDates: windowDays } = resolveResearchMainlineNextWeekTradingDays({
     selectionDate,
-    getCalendarForYear: year => calendarForYear(year, calendar, priorYearCalendar),
+    calendar,
+    calendarForYear: year => calendarForYear(year, calendar, priorYearCalendar),
   })
   return { ...closeDates, window_days: windowDays }
 }
 
 function lastTradingDayInWeek(weekDate, calendar, priorYearCalendar) {
-  return resolveLastTradingDayInWeek({
-    weekDate,
-    getCalendarForYear: year => calendarForYear(year, calendar, priorYearCalendar),
-  })
+  const monday = researchMainlineWeekMonday(weekDate)
+  for (let offset = 4; offset >= 0; offset -= 1) {
+    const day = addCalendarDays(monday, offset)
+    const year = Number(day.slice(0, 4))
+    const cal = calendarForYear(year, calendar, priorYearCalendar)
+    if (isResearchMainlineTradingDay(cal, day) && !confirmedDualMarketClosure(day)) return day
+  }
+  const friday = researchMainlineWeekFriday(weekDate)
+  throw new Error(`${monday}–${friday} 整週休市，找不到最後交易日`)
 }
 
 export function resolveWriterCloseDates({ selectionDate, calendar, priorYearCalendar = null }) {
@@ -1125,64 +1149,6 @@ export function validatePickerIdentity(pickedBy, model) {
     official: '寫稿對話，模型名 或 排程任務，模型名',
     message: '欄位「誰選的」必須填「寫稿對話」或「排程任務」並附上模型名（例如：寫稿對話，claude-sonnet）',
   }
-}
-
-function normalizeAmbushError(err) {
-  const code = String(err?.code ?? 'FORMAT')
-  const field = String(err?.field ?? '未知欄位')
-  const got = String(err?.got ?? err?.written ?? '—')
-  const expected = String(err?.expected ?? err?.official ?? '—')
-  return {
-    code,
-    field,
-    got,
-    expected,
-    written: got,
-    official: expected,
-    message: err?.message ?? `${code}｜${field}：寫了「${got}」，應該「${expected}」`,
-  }
-}
-
-export function normalizeAmbushFieldKey(field) {
-  let key = String(field ?? '').trim()
-  key = key.replace(/^偷偷埋伏\./u, '')
-  key = key.replace(/^入選\s+(\d+)\./u, '入選$1.')
-  return key
-}
-
-function ambushIssuePriority(err) {
-  const got = String(err?.got ?? err?.written ?? '')
-  if (/^(?:缺欄|缺段|沒有表格)/u.test(got)) return 3
-  if (/^重複/u.test(got)) return 2
-  if (got === '空白') return 1
-  return 2
-}
-
-export function classifyAmbushErrors(errors) {
-  const list = Array.isArray(errors) ? errors.map(normalizeAmbushError) : []
-  const zeroSec = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(e.got))
-  if (zeroSec) return { kind: 'missing_section', count: 1, issues: [zeroSec] }
-  const dupSec = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
-  if (dupSec) return { kind: 'duplicate_section', count: 1, issues: [dupSec] }
-  /** @type {Map<string, ReturnType<typeof normalizeAmbushError>>} */
-  const deduped = new Map()
-  for (const item of list) {
-    const key = normalizeAmbushFieldKey(item.field)
-    const prev = deduped.get(key)
-    if (!prev || ambushIssuePriority(item) > ambushIssuePriority(prev)) {
-      deduped.set(key, item)
-    }
-  }
-  const issues = [...deduped.values()]
-  return { kind: issues.length ? 'field_issues' : 'ok', count: issues.length, issues }
-}
-
-const FORMAT_ONLY_ALERT_CODES = new Set(['FORMAT', 'COUNT', 'POOL'])
-
-function isPureFormatClassification(classification) {
-  if (!classification) return false
-  if (classification.kind === 'missing_section' || classification.kind === 'duplicate_section') return true
-  return classification.issues.length > 0 && classification.issues.every(item => FORMAT_ONLY_ALERT_CODES.has(item.code))
 }
 
 export function runAmbushFormatChecker({
@@ -2400,231 +2366,6 @@ export function isDuplicateAmbushSectionResult(result) {
   return classifyAmbushErrors(result.errors).kind === 'duplicate_section'
 }
 
-const ALERT_BODY_MAX_CHARS = 3400
-const UNISSUED_AFTER_PUBLISH_LINE = '這集已上架，正式帳本尚無本集偷偷埋伏發行紀錄，請確認核對與入帳結果。'
-const UNISSUED_LEDGER_MARKER = '正式帳本尚無本集偷偷埋伏發行紀錄'
-const ISSUE_LEDGER_RECORD_ACTIONS = new Set(['notified', 'deduped', 'sent', 'suppressed_duplicate'])
-
-export function ambushIssueKey(err) {
-  const code = String(err?.code ?? 'FORMAT')
-  return `${code}::${normalizeAmbushFieldKey(err?.field)}`
-}
-
-export function ambushNotifiedIssuesPath(podcastDir, episode, revision) {
-  const root = fs.realpathSync(podcastDir)
-  return contained(root, `data/production-notify/ambush-issues/${episode}/r${revision}.json`)
-}
-
-export function readNotifiedAmbushIssueKeys(podcastDir, episode, revision) {
-  try {
-    const filePath = ambushNotifiedIssuesPath(podcastDir, episode, revision)
-    if (!fs.existsSync(filePath) || fs.lstatSync(filePath).isSymbolicLink()) return new Set()
-    const doc = JSON.parse(fs.readFileSync(filePath, 'utf8'))
-    if (!Array.isArray(doc?.keys)) return new Set()
-    return new Set(doc.keys.filter(k => typeof k === 'string'))
-  } catch {
-    return new Set()
-  }
-}
-
-export function recordNotifiedAmbushIssueKeys(podcastDir, episode, revision, issues, now = new Date()) {
-  if (!Array.isArray(issues) || !issues.length) return
-  const filePath = ambushNotifiedIssuesPath(podcastDir, episode, revision)
-  const merged = readNotifiedAmbushIssueKeys(podcastDir, episode, revision)
-  for (const err of issues) {
-    merged.add(ambushIssueKey(err))
-  }
-  atomicWrite(filePath, jsonBytes({
-    schema: 'ambush-notified-issues/v1',
-    episode,
-    revision,
-    keys: [...merged].sort(),
-    updated_at: now.toISOString(),
-  }))
-}
-
-export function filterUnnotifiedAmbushIssues(issues, notifiedKeys) {
-  if (!Array.isArray(issues)) return []
-  if (!notifiedKeys || notifiedKeys.size === 0) return issues
-  return issues.filter(err => !notifiedKeys.has(ambushIssueKey(err)))
-}
-
-export function formatGroupedAmbushIssues(issues) {
-  const list = Array.isArray(issues) ? issues.map(normalizeAmbushError) : []
-  /** @type {Array<{ code: string, groupKind: string | null, subField: string | null, indices: number[], label: string, got: string, expected: string, extraCause: string }>} */
-  const groups = []
-  /** @type {Map<string, number>} */
-  const byGroupKey = new Map()
-  for (const err of list) {
-    const normField = normalizeAmbushFieldKey(err.field)
-    const extraCause = err.message && (!CHECKER_SELF_EXPLAINING_CODES.has(err.code) && err.code !== 'FORMAT' || err.got === '—')
-      ? `｜原因：${err.message}`
-      : ''
-    let groupKind = null
-    let idx = null
-    let subField = null
-    const poolMatch = /^候選池\[(\d+)\]\.(.+)$/u.exec(normField)
-    const pickMatch = poolMatch ? null : /^入選(\d+)\.(.+)$/u.exec(normField)
-    if (poolMatch) {
-      groupKind = 'pool'
-      idx = Number(poolMatch[1])
-      subField = poolMatch[2]
-    } else if (pickMatch) {
-      groupKind = 'pick'
-      idx = Number(pickMatch[1])
-      subField = pickMatch[2]
-    }
-    if (groupKind && Number.isInteger(idx) && subField) {
-      const gKey = JSON.stringify([err.code, groupKind, subField, err.got, err.expected, extraCause])
-      const existingPos = byGroupKey.get(gKey)
-      if (existingPos !== undefined) {
-        const entry = groups[existingPos]
-        if (!entry.indices.includes(idx)) entry.indices.push(idx)
-        continue
-      }
-      byGroupKey.set(gKey, groups.length)
-      groups.push({
-        code: err.code,
-        groupKind,
-        subField,
-        indices: [idx],
-        label: err.field,
-        got: err.got,
-        expected: err.expected,
-        extraCause,
-      })
-    } else {
-      groups.push({
-        code: err.code,
-        groupKind: null,
-        subField: null,
-        indices: [],
-        label: err.field,
-        got: err.got,
-        expected: err.expected,
-        extraCause,
-      })
-    }
-  }
-  return groups.map((item, i) => {
-    let label = item.label
-    if (item.groupKind && item.indices.length > 1) {
-      const sorted = [...item.indices].sort((a, b) => a - b)
-      const prefix = item.groupKind === 'pool'
-        ? `候選池第 ${sorted.join('、')} 檔`
-        : `入選第 ${sorted.join('、')} 檔`
-      label = `${prefix}．${item.subField}`
-    }
-    return `${i + 1}. [${item.code}] ${label}：寫了「${item.got}」，應該「${item.expected}」${item.extraCause}`
-  })
-}
-
-function joinBoundedAlertBody(headLines, issueLines, tailLines) {
-  const head = headLines.filter(Boolean)
-  const tail = tailLines.filter(Boolean)
-  const fixedLen = [...head, ...tail].join('\n').length
-  /** @type {string[]} */
-  const kept = []
-  let used = fixedLen
-  for (let i = 0; i < issueLines.length; i += 1) {
-    const line = issueLines[i]
-    const remaining = issueLines.length - i - 1
-    const suffixReserve = remaining > 0 ? 16 : 0
-    if (used + line.length + 1 + suffixReserve > ALERT_BODY_MAX_CHARS) {
-      kept.push(`……另有 ${issueLines.length - i} 項略`)
-      break
-    }
-    kept.push(line)
-    used += line.length + 1
-  }
-  return [...head, ...kept, ...tail].join('\n')
-}
-
-export function formatAmbushFormatAlert({
-  episode,
-  revision = null,
-  classification,
-  afterDeadline = false,
-  afterPublish = false,
-  reviewMissing = false,
-  unissuedAfterPublish = false,
-  issuedAfterPublish = false,
-  manualRerunCommand = null,
-}) {
-  const ep = String(episode ?? '').toUpperCase() || '未知集數'
-  const roundTag = revision != null ? ` r${revision}` : ''
-  const deadlineLine = afterDeadline
-    ? '已過 21:00，請補交並人工處理。'
-    : '21:00 前補交新的一輪。'
-  const kind = classification?.kind ?? 'ok'
-  const issues = classification?.issues ?? []
-  const count = classification?.count ?? issues.length
-
-  if (afterPublish) {
-    const revLabel = revision != null ? `r${revision}` : '新一輪'
-    const issueTag = reviewMissing
-      ? ''
-      : kind === 'missing_section'
-        ? '（沒交「偷偷埋伏」這一段）'
-        : kind === 'duplicate_section'
-          ? '（偷偷埋伏段落重複）'
-          : kind === 'field_issues'
-            ? `（偷偷埋伏差 ${count} 欄）`
-            : ''
-    const title = `韭菜之聲｜${ep} 已上架後收到新一輪 ${revLabel}${issueTag}`
-    const headLines = [
-      `已收到 ${ep} ${revLabel} 原稿。`,
-      '這集已上架，不會換掉已播出內容（候選稿未交付）。',
-    ]
-    /** @type {string[]} */
-    let issueLines = []
-    if (reviewMissing) {
-      issueLines = ['審查稿還沒到，格式還沒查。']
-    } else if (kind === 'missing_section') {
-      issueLines = ['candidate-review.md 找不到「## 偷偷埋伏」。']
-    } else if (kind === 'duplicate_section') {
-      issueLines = [`${issues[0]?.got ?? '找到多段'}「## 偷偷埋伏」，請只留 1 段。`]
-    } else if (kind === 'field_issues') {
-      issueLines = formatGroupedAmbushIssues(issues)
-    }
-    const tailLines = [
-      ...(!reviewMissing && kind !== 'ok' ? [deadlineLine] : []),
-      ...(unissuedAfterPublish ? [`${UNISSUED_LEDGER_MARKER}，請確認核對與入帳結果。`] : []),
-      ...(issuedAfterPublish ? ['正式帳本已入帳並鎖定不改帳，請人工確認是否需要更正。'] : []),
-    ]
-    return { title, body: joinBoundedAlertBody(headLines, issueLines, tailLines) }
-  }
-
-  if (kind === 'missing_section') {
-    const title = `韭菜之聲｜${ep}${roundTag} 沒交「偷偷埋伏」這一段`
-    const tailLines = [
-      '本週空手也要交這一段，寫明結果和空手原因。',
-      deadlineLine,
-      ...(unissuedAfterPublish ? [UNISSUED_AFTER_PUBLISH_LINE] : []),
-      ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
-    ]
-    return { title, body: joinBoundedAlertBody(['candidate-review.md 找不到「## 偷偷埋伏」。'], [], tailLines) }
-  }
-  if (kind === 'duplicate_section') {
-    const title = `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，段落重複`
-    const tailLines = [
-      deadlineLine,
-      ...(unissuedAfterPublish ? [UNISSUED_AFTER_PUBLISH_LINE] : []),
-      ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
-    ]
-    return { title, body: joinBoundedAlertBody([`${issues[0]?.got ?? '找到多段'}「## 偷偷埋伏」，請只留 1 段。`], [], tailLines) }
-  }
-  const title = `韭菜之聲｜${ep}${roundTag} 偷偷埋伏有交，差 ${count} 欄`
-  const issueLines = formatGroupedAmbushIssues(issues)
-  const tailLines = [
-    '目前只查格式，選股內容尚未核對。',
-    deadlineLine,
-    ...(unissuedAfterPublish ? [UNISSUED_AFTER_PUBLISH_LINE] : []),
-    ...(afterDeadline && manualRerunCommand ? [`${ep}｜人工重跑：${manualRerunCommand}`] : []),
-  ]
-  return { title, body: joinBoundedAlertBody([], issueLines, tailLines) }
-}
-
 export function formatAmbushResultMarkdown(result, now = new Date()) {
   const local = taipeiParts(now)
   const ep = String(result.episode ?? '').toUpperCase() || '未知集數'
@@ -2793,25 +2534,25 @@ export function formatWriterPicksAlert(result, now = null) {
       })
     }
   }
-  const issueLines = []
+  const lineEntries = []
   const tailLines = []
   if (result.errors?.length) {
-    issueLines.push(...formatGroupedAmbushIssues(result.errors))
+    lineEntries.push(...formatGroupedAmbushIssueEntries(result.errors))
   } else if (result.status === 'OWNER_APPROVAL_PENDING') {
-    issueLines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`)
+    lineEntries.push({ text: `${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：本人確認時間（21:10 核對已過但未入帳，請本人確認後補時間重交）`, keys: [] })
   } else if (result.status === 'VERIFIED_OK' && result.owner_approved === false) {
-    issueLines.push(`${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：21:10 前請本人確認並補時間重交，否則不會自動入帳`)
+    lineEntries.push({ text: `${ep}${roundTag}｜本人說好｜寫了：還沒｜應該：21:10 前請本人確認並補時間重交，否則不會自動入帳`, keys: [] })
   } else if (result.status === 'ALREADY_ISSUED' && result.post_issue_revision != null) {
-    issueLines.push(`${ep}｜已入帳（r${result.revision ?? '?'}）後又收到新一輪 r${result.post_issue_revision}｜已鎖定不改帳，請人工確認是否需要更正`)
+    lineEntries.push({ text: `${ep}｜已入帳（r${result.revision ?? '?'}）後又收到新一輪 r${result.post_issue_revision}｜已鎖定不改帳，請人工確認是否需要更正`, keys: [] })
   } else if (!SUCCESS_STATUSES.has(result.status)) {
-    issueLines.push(`${ep}${roundTag}｜狀態：${result.status}｜原因：${result.message ?? '請人工檢查狀態與日誌'}`)
+    lineEntries.push({ text: `${ep}${roundTag}｜狀態：${result.status}｜原因：${result.message ?? '請人工檢查狀態與日誌'}`, keys: [] })
   }
   if (result.unverified?.length) {
     for (const item of result.unverified) {
       tailLines.push(`${ep}${roundTag}｜未核對項目｜${item}`)
     }
   }
-  if (!issueLines.length && !tailLines.length) return null
+  if (!lineEntries.length && !tailLines.length) return null
   if (result.manual_rerun_command) {
     tailLines.push(`${ep}｜人工重跑：${result.manual_rerun_command}`)
   }
@@ -2842,7 +2583,7 @@ export function formatWriterPicksAlert(result, now = null) {
                       : SUCCESS_STATUSES.has(result.status)
                         ? `韭菜之聲｜${ep} 偷偷埋伏未核對項目提醒`
                         : `韭菜之聲｜${ep} 偷偷埋伏異常（${result.status}）`
-  return { title, body: joinBoundedAlertBody([], issueLines, tailLines) }
+  return { title, ...joinBoundedAlertBodyEntries([], lineEntries, tailLines) }
 }
 
 // Minor 2: Notify errors must never trigger the outer catch or rewrite a committed result report.
@@ -3156,27 +2897,30 @@ export async function runWriterPicks(options = {}) {
       resultReport = writeAmbushResultReport(root, out, reportNow)
     }
   } catch { /* best-effort report */ }
-  let alert = null
-  /** @type {any[]} */
-  let newlyReportedIssues = []
+  let notified = null
   if (shouldAlert) {
-    if (effectiveMode === 'verify' && out.status === 'VERIFY_FAILED' && Array.isArray(out.errors) && out.errors.length > 0 && out.revision != null && out.episode && /^ep[1-9]\d*$/u.test(out.episode)) {
-      const fullCls = classifyAmbushErrors(out.errors)
-      const notifiedKeys = readNotifiedAmbushIssueKeys(root, out.episode, out.revision)
-      const unseenIssues = filterUnnotifiedAmbushIssues(fullCls.issues, notifiedKeys)
-      if (unseenIssues.length > 0 || out.unverified?.length) {
-        newlyReportedIssues = unseenIssues
-        alert = formatWriterPicksAlert({ ...out, errors: unseenIssues }, reportNow)
+    if (out.status === 'VERIFY_FAILED' && Array.isArray(out.errors) && out.errors.length > 0 && out.revision != null && out.episode && /^ep[1-9]\d*$/u.test(out.episode)) {
+      const noticeRes = await emitAmbushNotice({
+        podcastDir: root,
+        episode: out.episode,
+        revision: out.revision,
+        slot: effectiveMode === 'issue' ? 'issue' : 'verify',
+        now: reportNow,
+        rawErrors: out.errors,
+        unverified: out.unverified ?? [],
+        dataSourceLabel: out.data_source?.label ?? null,
+        manualRerunCommand: out.manual_rerun_command ?? null,
+        env,
+        notify,
+        transport,
+      })
+      if (noticeRes.action !== 'quiet' && noticeRes.action !== 'suppressed_after_publish') {
+        notified = { action: noticeRes.action }
       }
     } else {
-      alert = formatWriterPicksAlert(out, reportNow)
+      const alert = formatWriterPicksAlert(out, reportNow)
+      notified = alert ? await safeNotify(notify, { podcastDir: root, ...alert, env, now: reportNow, transport, once: true }) : null
     }
-  }
-  const notified = alert ? await safeNotify(notify, { podcastDir: root, ...alert, env, now: reportNow, transport, once: true }) : null
-  if (notified && newlyReportedIssues.length > 0 && ISSUE_LEDGER_RECORD_ACTIONS.has(notified.action)) {
-    try {
-      recordNotifiedAmbushIssueKeys(root, out.episode, out.revision, newlyReportedIssues, reportNow)
-    } catch { /* best-effort ledger update */ }
   }
   return { ...out, result_report: resultReport, notified }
 }

@@ -402,6 +402,24 @@ export function isResearchMainlineTradingDay(calendar, value) {
   return true
 }
 
+// Single canonical next-week trading-day resolution shared by execution window and receive format check.
+export function resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar, calendarForYear = null }) {
+  assertTradingCalendar(calendar, 'FIRST_TRADING_DAY_OPEN calendar')
+  const monday = nextMondayAfter(selectionDate)
+  const tradingDates = []
+  const skipped = []
+  for (let offset = 0; offset < 5; offset += 1) {
+    const date = addCalendarDays(monday, offset)
+    const year = Number(date.slice(0, 4))
+    const cal = calendar.years.includes(year) || !calendarForYear
+      ? calendar
+      : assertTradingCalendar(calendarForYear(year), 'FIRST_TRADING_DAY_OPEN calendar')
+    if (isResearchMainlineTradingDay(cal, date)) tradingDates.push(date)
+    else skipped.push(date)
+  }
+  return { monday, friday: addCalendarDays(monday, 4), tradingDates, skipped }
+}
+
 // v1/v2 的 Friday 出場不回寫；v3 用同週最後一個 TWSE 交易日收盤。
 export function resolveResearchMainlineExecutionWindow({ selectionDate, entryTiming, exitRule = 'SAME_WEEK_FRIDAY_CLOSE', calendar = null }) {
   const monday = nextMondayAfter(selectionDate)
@@ -412,13 +430,7 @@ export function resolveResearchMainlineExecutionWindow({ selectionDate, entryTim
   if (entryTiming !== 'FIRST_TRADING_DAY_OPEN') fail(`未知 entry_timing：${entryTiming}`)
   assertTradingCalendar(calendar, 'FIRST_TRADING_DAY_OPEN calendar')
   if (exitRule === 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE') {
-    const tradingDates = []
-    const skipped = []
-    for (let offset = 0; offset < 5; offset += 1) {
-      const date = addCalendarDays(monday, offset)
-      if (isResearchMainlineTradingDay(calendar, date)) tradingDates.push(date)
-      else skipped.push(date)
-    }
+    const { tradingDates, skipped } = resolveResearchMainlineNextWeekTradingDays({ selectionDate, calendar })
     if (!tradingDates.length) fail(`${monday}(Mon)–${friday}(Fri) 全部休市：沒有可執行的開盤與收盤，不得選造價格`, 'CALENDAR_RULING_REQUIRED')
     return { entry_date: tradingDates[0], exit_date: tradingDates.at(-1), skipped_closed_dates: skipped }
   }
