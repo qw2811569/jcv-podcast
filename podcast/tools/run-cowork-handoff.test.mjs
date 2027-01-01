@@ -12,6 +12,7 @@ import {
   inspectCoworkHandoff,
 } from './run-cowork-handoff.mjs'
 import { REPLAY_RECEIPT_SCHEMA_VERSION } from './check-replay-isolation.mjs'
+import { configuredPinnedPython } from './lib/pinned-python.mjs'
 
 const registry = {
   active_episode: 'ep51',
@@ -223,7 +224,7 @@ test('EP55+ 週三週五 writing prepare 真入口有稿錄回看，缺件仍接
       executeCoworkHandoffPlan({ podcastDir: '/tmp/voice-readonly-plan', plan, runner: (bin, args, options) => {
         invoked.push(args[0])
         if (args[0].endsWith('script-vs-delivery.py')) {
-          assert.equal(bin, 'python3')
+          assert.equal(bin, configuredPinnedPython())
           assert.equal(options.timeout, 30000)
           assert.ok(args.includes('--podcast-dir'))
           return failure

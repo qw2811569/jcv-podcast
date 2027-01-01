@@ -55,6 +55,9 @@ def verify_release(contract_path, env=None):
         'podcast/tools/lib/drive-api-reader.py', 'podcast/tools/lib/drive_api_uploader.py',
         'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
         'podcast/tools/lib/telegram-channel-config.mjs',
+        'podcast/tools/lib/tls-alert-hint.mjs',
+        'podcast/tools/lib/pinned-python.json',
+        'podcast/tools/lib/pinned_python.py',
         'podcast/tools/podcast-recording-preflight.mjs', 'podcast/tools/lib/production-notify.mjs',
         'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
@@ -872,6 +875,11 @@ GENERIC = 'RUNTIME_INPUT_OR_TRANSPORT_ERROR'
 
 def stop_reason(error):
     text = str(error)
+    if text == 'CERTIFICATE_VERIFY_FAILED' or (
+        text in ('TOKEN_REFRESH_TRANSPORT', 'DRIVE_READ_FAILED')
+        and getattr(getattr(error, '__context__', None), 'detail', '') in ('CERTIFICATE_VERIFY_FAILED', 'transport CERTIFICATE_VERIFY_FAILED')
+    ):
+        return 'CERTIFICATE_VERIFY_FAILED'
     known = re.fullmatch(r'(RUNTIME_|LIST_|CURSOR_|READONLY_|DRIVE_|CREDENTIALS_|TOKEN_)[A-Z_]+', text) and text in program_codes(TICK_SOURCES)
     return text if known else GENERIC
 

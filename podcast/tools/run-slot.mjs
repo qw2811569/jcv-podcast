@@ -33,6 +33,7 @@ import {
 } from './lib/strategy-governance.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { runSlot } from './lib/slot-runner.mjs'
+import { configuredPinnedPython, resolvePinnedPython } from './lib/pinned-python.mjs'
 import { appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.mjs'
 import { appendSpoolEntry, ROUND_ALERT_SPOOL_ENV } from './lib/input-tolerance.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, hasIndependentMainline, regularBytes, sha } from './lib/friday-release-route.mjs'
@@ -753,6 +754,7 @@ export function buildCommands(step, params) {
             podcastDir: params?.podcastDir, episodeArg, end: asOfDate,
           }),
         ]
+        const pyFile = configuredPinnedPython({ pythonBin: params?.pythonBin, env: params?.env ?? process.env })
         if (params.selectionFirstPassExists) {
           const preflight = params.selectionReceiptExists
             ? nodeCommand(
@@ -769,7 +771,7 @@ export function buildCommands(step, params) {
           return [
             { ...preflight, failureGate: 'selected-prefix-preflight' },
             {
-              file: 'python3',
+              file: pyFile,
               args: [...scanArgs, '--selection-preflight', receiptPath],
               failureGate: 'scan-biaotai-final',
             },
@@ -777,7 +779,7 @@ export function buildCommands(step, params) {
         }
         return [
           {
-            file: 'python3',
+            file: pyFile,
             args: [...scanArgs, '--no-history-write', '--no-policy-ledger-write'],
             failureGate: 'scan-biaotai-first',
           },
@@ -791,7 +793,7 @@ export function buildCommands(step, params) {
             failureGate: 'selected-prefix-preflight',
           },
           {
-            file: 'python3',
+            file: pyFile,
             args: [...scanArgs, '--selection-preflight', receiptPath],
             failureGate: 'scan-biaotai-final',
           },
@@ -1022,14 +1024,16 @@ export function runSlotShell(options) {
     if (closure) args.push('--verified-closure-last-session', closure.last_complete_session)
     args.push(...pinnedHolidayProfileReplayArgs({ podcastDir, episodeArg, end: options.end }))
     if (options.dryRun || options.plan) {
-      forward(stdout, `DRY-RUN python3 ${args.join(' ')}\n`)
+      const pyDisplay = configuredPinnedPython({ pythonBin: options?.pythonBin, env: options?.env ?? process.env })
+      forward(stdout, `DRY-RUN ${pyDisplay} ${args.join(' ')}\n`)
       return { ...result, status: options.plan ? 'PLAN' : 'DRY_RUN' }
     }
-    const child = spawnSync('python3', args, { cwd: podcastDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+    const pyBin = resolvePinnedPython({ pythonBin: options?.pythonBin, env: options?.env ?? process.env, podcastDir })
+    const child = spawnSync(pyBin, args, { cwd: podcastDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
       env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
     forward(stdout, child.stdout); forward(stderr, child.stderr)
     if (child.error || child.status !== 0) return { ...result, status: 'BLOCKED', release_data_status: 'BLOCKED',
-      failures: [{ gate: 'app-raw-scan', command: `python3 ${args.join(' ')}`, exitCode: child.status, error: child.error?.message ?? child.stderr }] }
+      failures: [{ gate: 'app-raw-scan', command: `${pyBin} ${args.join(' ')}`, exitCode: child.status, error: child.error?.message ?? child.stderr }] }
     const receipts = appRawReceipts({ podcastDir, episode: episodeArg })
     return { ...result, status: 'REVIEW_REQUIRED', receipts, state: { appRawScan: 'raw_material_ready' },
       ran: ['scan-biaotai-app-raw'], failures: [], release_data_status: 'RAW_MATERIAL_READY' }
@@ -1133,6 +1137,8 @@ export function runSlotShell(options) {
       )),
       podcastDir,
       biaotaiSelectionPolicy,
+      pythonBin: options?.pythonBin,
+      env: options?.env ?? process.env,
     })
     if (options?.dryRun || options?.plan) {
       for (const command of commands) {
@@ -1145,7 +1151,10 @@ export function runSlotShell(options) {
     for (const command of commands) {
       // 備料失敗已記錄，勿重複告警或拿半套行情結算。策略檢查與圖卡仍獨立跑。
       if (command.independentSource && gateResults[command.failureGate] === 'fail') continue
-      const child = spawnSync(command.file, command.args, {
+      const commandFile = command.args?.[0] === 'tools/scan_biaotai.py'
+        ? resolvePinnedPython({ pythonBin: options?.pythonBin, env: options?.env ?? process.env, podcastDir })
+        : command.file
+      const child = spawnSync(commandFile, command.args, {
         cwd: podcastDir,
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,

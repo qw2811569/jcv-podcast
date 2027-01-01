@@ -1426,7 +1426,7 @@ def main(argv=None):
     def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None):
         run = args.run_root / (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else '')))
         run.mkdir(parents=True, exist_ok=True)
-        command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
+        command = [sys.executable, str(repo / 'podcast/tools/wait-drive-session.py'),
                    '--bridge-exec', str(bridge), '--root', str(run),
                    '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number),
                    '--feed-status-root', str(args.state_root)]
