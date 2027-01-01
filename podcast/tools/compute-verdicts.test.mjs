@@ -86,6 +86,10 @@ function inspectFixtureImports(root) {
         const target = path.resolve(path.dirname(file), specifier)
         const relative = path.relative(root, target)
         if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('依賴超出 fixture：' + specifier)
+        if (!target.endsWith('.mjs')) {
+          if (!fs.existsSync(target)) throw new Error('缺少非 mjs 依賴：' + relative)
+          continue
+        }
         visit(target)
       }
     }
