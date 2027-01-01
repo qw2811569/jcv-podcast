@@ -1658,4 +1658,78 @@ test('JP-123: 週五圖卡「沒中」對照為「失準」，原檔與錯誤訊
       assert.equal(f.alerts.length, 0)
     })
   })
+
+  await t.test('R2 修正：統一統計規則含檔字、支援了、跨換行抓未知判定、drift 保留原錯、漢字邊界正例', async st => {
+    const twoMissLastCanonical = [
+      { pos: '流出要避', code: '9997', name: '測試丙', verdict: '失準' },
+      { pos: '看戲別當佈局', code: '9996', name: '測試丁', verdict: '失準' },
+    ]
+    const twoMissLastAlias = [
+      { pos: '流出要避', code: '9997', name: '測試丙', verdict: '沒中' },
+      { pos: '看戲別當佈局', code: '9996', name: '測試丁', verdict: '沒中' },
+    ]
+
+    for (const [label, altText, pattern] of [
+      ['count-檔沒中-mismatch', '3 檔沒中：測試丙 沒中、測試丁 沒中', /3 沒中.*（2）/u],
+      ['stock-贏了', '測試丙贏了，測試丁沒中', /測試丙.*贏/u],
+      ['count-檔贏了', '上週有 3 檔贏了。測試丙 沒中、測試丁 沒中', /贏/u],
+      ['stock-newline-輸', '上週 ２ 失準：測試丙\n輸、測試丁 沒中', /測試丙.*輸/u],
+    ]) {
+      await st.test(label, async sst => {
+        const f = makeFixture(sst)
+        f.writePublished('ep84', 'friday-published.json', f.sourcePayload('ep84', twoMissNext))
+        f.writePublished('ep86', 'friday-published.json', f.revealPayload('ep86', twoMissLastCanonical, {
+          alt_texts: ['封面', altText, '矩陣', '排行'],
+        }))
+        const res = await recordFridayPublished({
+          podcastDir: f.root, receivedRoot: f.receivedRoot, episodeArg: 'ep84',
+          write: true, now, fetchOfficialList: f.fetchOfficialList,
+          fetcher: makeFetcher({ closes: twoMissCloses }), sendAlert: f.sendAlert,
+        })
+        assert.equal(res.status, 'INVALID', `${label}: ${JSON.stringify(res)}`)
+        assert.equal(fs.existsSync(path.join(f.root, 'ep84/friday-published')), false)
+        assert.equal(f.alerts.length, 1)
+        assert.match(f.alerts[0].body, pattern)
+      })
+    }
+
+    for (const [label, lastRows, altText] of [
+      ['count-檔沒中-match', twoMissLastAlias, '2 檔沒中：測試丙 沒中、測試丁 沒中'],
+      ['han-boundary-錯過-after-stock', twoMissLastCanonical, '測試丙錯過高點，失準；測試丁 沒中'],
+      ['han-boundary-錯過-after-count', twoMissLastAlias, '上週 2 檔錯過高點，2 沒中：測試丙 沒中、測試丁 沒中'],
+      ['han-boundary-輸出-贏面', twoMissLastCanonical, '測試丙輸出大增，失準；測試丁贏面大，失準'],
+    ]) {
+      await st.test(label, async sst => {
+        const f = makeFixture(sst)
+        f.writePublished('ep84', 'friday-published.json', f.sourcePayload('ep84', twoMissNext))
+        f.writePublished('ep86', 'friday-published.json', f.revealPayload('ep86', lastRows, {
+          alt_texts: ['封面', altText, '矩陣', '排行'],
+        }))
+        const res = await recordFridayPublished({
+          podcastDir: f.root, receivedRoot: f.receivedRoot, episodeArg: 'ep84',
+          write: true, now, fetchOfficialList: f.fetchOfficialList,
+          fetcher: makeFetcher({ closes: twoMissCloses, podcastDir: f.root }), sendAlert: f.sendAlert,
+        })
+        assert.equal(res.status, 'RECORDED', `${label}: ${JSON.stringify(res)}`)
+      })
+    }
+
+    await st.test('POST_LEDGER_DRIFT 通知保留新版替代文字原始錯誤（股名與原字）', async sst => {
+      const f = makeFixture(sst)
+      f.writePublished('ep84', 'friday-published.json', f.sourcePayload('ep84', twoMissNext))
+      f.writePublished('ep86', 'friday-published.json', f.revealPayload('ep86', twoMissLastCanonical))
+      const fetcher = makeFetcher({ closes: twoMissCloses, podcastDir: f.root })
+      const opts = { podcastDir: f.root, receivedRoot: f.receivedRoot, episodeArg: 'ep84', now, fetchOfficialList: f.fetchOfficialList, fetcher, sendAlert: f.sendAlert }
+      assert.equal((await recordFridayPublished({ ...opts, write: true })).status, 'RECORDED')
+      f.writePublished('ep86', 'friday-published-2.json', f.revealPayload('ep86', twoMissLastCanonical, {
+        publication_id: 'pub-ep86-bad-alt',
+        alt_texts: ['封面', '測試丙 輸、測試丁 沒中', '矩陣', '排行'],
+      }))
+      const drift = await recordFridayPublished({ ...opts, write: true })
+      assert.equal(drift.status, 'POST_LEDGER_DRIFT', JSON.stringify(drift))
+      assert.equal(f.alerts.length, 1)
+      assert.match(f.alerts[0].body, /名單、判定或貼文寫法與原帳不同/u)
+      assert.match(f.alerts[0].body, /測試丙.*輸/u)
+    })
+  })
 })

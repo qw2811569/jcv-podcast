@@ -24,6 +24,7 @@ const UNKNOWN_VERDICTS = ['沒有中', '不中', '未中', '沒準', '不準', '
 const UNKNOWN_VERDICT_PAT = [...UNKNOWN_VERDICTS]
   .sort((a, b) => b.length - a.length)
   .join('|')
+const UNKNOWN_VERDICT_TOKEN = `(?:${UNKNOWN_VERDICT_PAT})(?:了|(?![\\p{Script=Han}]))`
 const MULTI_CHAR_VERDICTS = [...VERDICTS, ...VERDICT_ALIASES.keys()]
   .filter(v => v.length > 1)
   .sort((a, b) => b.length - a.length)
@@ -36,16 +37,12 @@ const VERDICT_TOKEN_RE = new RegExp(
   'gu',
 )
 const VERDICT_COUNT_RE = new RegExp(
-  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(${MULTI_CHAR_VERDICTS}|中(?!(?!的)\\p{Script=Han}))`,
+  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${MULTI_CHAR_VERDICTS}|${UNKNOWN_VERDICT_TOKEN}|中(?!(?!的)\\p{Script=Han}))`,
   'gu',
 )
 const UNKNOWN_AFTER_STOCK_RE = new RegExp(
-  `^[\\s,，:：、\\(（]*(${UNKNOWN_VERDICT_PAT})(?![\\p{Script=Han}])`,
+  `^[\\s,，:：、\\(（]*(${UNKNOWN_VERDICT_TOKEN})`,
   'u',
-)
-const UNKNOWN_VERDICT_COUNT_RE = new RegExp(
-  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${UNKNOWN_VERDICT_PAT})(?![\\p{Script=Han}])`,
-  'gu',
 )
 const POS_RE = new RegExp(POSITIONS.join('|'), 'gu')
 const HEX64_RE = /^[0-9a-f]{64}$/u
@@ -118,15 +115,22 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
   const matchedCodes = new Set()
   for (const alt of reveal.alt_texts) {
     const normAlt = alt.normalize('NFKC')
-    const altMasked = maskStockNames(normAlt, normNames).masked
-    for (const m of altMasked.matchAll(UNKNOWN_VERDICT_COUNT_RE)) {
-      fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」使用了不認得的判定「${m[2]}」`)
-    }
+    const { masked: altMasked, hits: altHits } = maskStockNames(normAlt, normNames)
     for (const m of altMasked.matchAll(VERDICT_COUNT_RE)) {
       const canonical = canonicalFridayVerdict(m[2])
-      if (canonical === null || Number(m[1]) !== fileCounts[canonical]) {
-        const expected = canonical === null ? 0 : fileCounts[canonical]
-        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」與檔案（${expected}）不符`)
+      if (canonical === null) {
+        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」使用了不認得的判定「${m[2]}」`)
+      }
+      if (Number(m[1]) !== fileCounts[canonical]) {
+        fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」與檔案（${fileCounts[canonical]}）不符`)
+      }
+    }
+    for (const hit of altHits) {
+      const entry = byName.get(hit.name)
+      if (!entry) continue
+      const unknownAfter = UNKNOWN_AFTER_STOCK_RE.exec(altMasked.slice(hit.end))
+      if (unknownAfter) {
+        fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${unknownAfter[1]}」`)
       }
     }
     for (const clause of normAlt.split(/[\n。；;]+/u)) {
@@ -139,13 +143,8 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
         }))
         : []
       for (const hit of hits) {
-        const entry = byName.get(hit.name)
+        const entry = tokens.length ? byName.get(hit.name) : null
         if (!entry) continue
-        const unknownAfter = UNKNOWN_AFTER_STOCK_RE.exec(masked.slice(hit.end))
-        if (unknownAfter) {
-          fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${unknownAfter[1]}」`)
-        }
-        if (!tokens.length) continue
         const after = tokens.find(t => t.start >= hit.end)
         const found = after ? after.verdict : tokens.filter(t => t.end <= hit.start).at(-1)?.verdict ?? null
         if (found === null) continue
@@ -572,6 +571,8 @@ export async function recordFridayPublished({
         return { status: 'ALREADY_RECORDED', episode: epUpper }
       }
       let same = false
+      /** @type {string | null} */
+      let driftDetail = null
       try {
         const s = JSON.parse(sourceRaw)
         const r = JSON.parse(revealRaw)
@@ -583,14 +584,16 @@ export async function recordFridayPublished({
           .map(c => `${c.pos}|${c.code}|${c.name}|${canonicalFridayVerdict(r.last.find(x => x.code === c.code)?.verdict)}`)
           .sort()
         same = isDeepStrictEqual(oldSet, newSet)
-      } catch {
+      } catch (error) {
         same = false
+        driftDetail = error instanceof Error ? error.message : String(error)
       }
       if (same) return { status: 'ALREADY_RECORDED', episode: epUpper }
+      const detailSuffix = driftDetail ? `（${driftDetail}）` : ''
       return reject(
         'POST_LEDGER_DRIFT',
         '週五圖卡入帳後異動',
-        `${epUpper} 已入帳後收到新檔（${sourceFile.name}／${revealFile.name}），名單、判定或貼文寫法與原帳不同；帳本未動，請人工確認。`,
+        `${epUpper} 已入帳後收到新檔（${sourceFile.name}／${revealFile.name}），名單、判定或貼文寫法與原帳不同${detailSuffix}；帳本未動，請人工確認。`,
       )
     }
 
