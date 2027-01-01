@@ -535,6 +535,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                             pinned_episode = history.episode = episode
                         if local_reason == 'PINNED_EPISODE_CHANGED':
                             raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+                        if local_reason == 'EPISODE_ALREADY_PUBLISHED':
+                            raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
                         if retry:
                             # Never promote a snapshot from before an observed
                             # source failure at cutoff; require another stable read.
@@ -591,6 +593,9 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     return None
                 if index == 1:
                     prep_reason = extract_prepare_reason(result.stdout + result.stderr)
+                    if prep_reason == 'EPISODE_ALREADY_PUBLISHED':
+                        local_reason = prep_reason
+                        raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
                     return handle_brief_failure(prep_reason, brief_is_present=(brief_row is not None))
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
             if index == 0:
@@ -611,6 +616,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             reason = local_reason or ('PACKET_OR_COLLECTION_COMMAND_TIMEOUT'
                     if str(error) == 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY' else 'PACKET_OR_COLLECTION_REJECTED')
             stopped.update(reason=reason, failure_reason=reason, late_first_allowed=False)
+        elif local_reason == 'EPISODE_ALREADY_PUBLISHED':
+            stopped.update(reason=local_reason, failure_reason=local_reason)
         if brief_reason:
             stopped['brief_reason'] = brief_reason
         save_stop(stopped)
@@ -618,8 +625,12 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         raise
     if result is None:
         if args.supplement and last.get('status') == 'NO_NEW_FILES':
-            outcome = {'status': 'NO_NEW_FILES', 'episode': pinned_episode or (None if args.episode == 'auto' else args.episode),
+            ep = pinned_episode or (None if args.episode == 'auto' else args.episode)
+            brief_missing = any(isinstance(g, str) and g.endswith('/cowork/brief.research.json: missing producer brief')
+                                for g in (last.get('core_gaps') or []))
+            outcome = {'status': 'NO_NEW_FILES', 'episode': ep,
                        'feed_number': 'supplement', 'reason': 'NO_NEW_FILES',
+                       **({'brief_missing': True} if brief_missing else {}),
                        'run': str(run), 'models': 0, 'external_mutations': 0}
             (run / 'no_new_files.json').write_text(json.dumps(outcome, indent=2) + '\n')
             print(json.dumps(outcome), flush=True)

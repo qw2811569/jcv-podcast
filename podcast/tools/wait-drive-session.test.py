@@ -1410,5 +1410,61 @@ class SnapshotKeepLastTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in run_dir.glob('*-snapshot.json')), ['02-snapshot.json'])
             self.assertEqual([r['file'] for r in self._pruned(run_dir)], ['01-snapshot.json'])
 
+    def test_jp122_already_published_stops_immediately_and_missing_brief_marks_noop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); helper = self._helper(); methods = helper._make_methods(root)
+            snap1 = self._snap(tick=1, numbers=True)
+            prev = helper._build_pack1(root / 'p1', methods, snap1)
+            calls = []
+            def pub_runner(cmd, **kw):
+                calls.append(cmd)
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    target = Path(cmd[cmd.index('--out') + 1])
+                    stem = str(target)[:-5]
+                    Path(stem + '-plan.json').write_text(json.dumps({'reason': 'EPISODE_ALREADY_PUBLISHED', 'episode': 'ep9999'}))
+                    Path(stem + '-plan-transport.json').write_text(json.dumps({
+                        'source_route': 'mac-local/v1', 'closedObserved': True, 'exitCode': 1,
+                        'models': 0, 'external_mutations': 0}))
+                    Path(stem + '-error.json').write_text(json.dumps({
+                        'source_route': 'mac-local/v1', 'closedObserved': True, 'exitCode': 1,
+                        'models': 0, 'external_mutations': 0, 'stage': 'plan',
+                        'reason': 'EPISODE_ALREADY_PUBLISHED', 'episode': 'ep9999',
+                        'air_date': '2026-11-04', 'slot': 'wed', 'temporary': False,
+                        'isolated_output': stem + '-plan.json',
+                        'isolated_transport': stem + '-plan-transport.json'}))
+                    return subprocess.CompletedProcess(cmd, 1, b'', b'FORMAL_READER_FAILED: plan: EPISODE_ALREADY_PUBLISHED')
+                return subprocess.run(cmd, **kw)
+            args = ['--mac-local', '--root', str(root / 'pub-supp'),
+                    '--method-root', str(methods), '--episode', 'ep9999', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+                m.main(args, wall_now=datetime.datetime(2026, 11, 4, 16, 5, tzinfo=m.TAIPEI),
+                       now=lambda: 0, sleep=self.fail, runner=pub_runner)
+            self.assertEqual(len(calls), 1)
+            stopped = json.loads((root / 'pub-supp/2026-11-04-wed-supplement.STOPPED.json').read_text())
+            self.assertEqual(stopped['failure_reason'], 'EPISODE_ALREADY_PUBLISHED')
+            self.assertEqual(stopped['episode'], 'ep9999')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); helper = self._helper(); methods = helper._make_methods(root)
+            snap1 = self._snap(tick=1, numbers=True)
+            prev = helper._build_pack1(root / 'p1', methods, snap1)
+            clock = [0]
+            def noop_runner(cmd, **kw):
+                if cmd[1].endswith('read-drive-formal-inputs.mjs'):
+                    Path(cmd[cmd.index('--out') + 1]).write_text(json.dumps(snap1))
+                    return subprocess.CompletedProcess(cmd, 0, b'ok', b'')
+                return subprocess.run(cmd, **kw)
+            args = ['--bridge-exec', str(root / 'unused'), '--root', str(root / 'noop-supp'),
+                    '--method-root', str(methods), '--episode', 'ep9999', '--air-date', '2026-11-04',
+                    '--slot', 'wed', '--supplement', '--previous-manifest', str(prev)]
+            out_buf = io.StringIO()
+            with contextlib.redirect_stdout(out_buf):
+                rc = m.main(args, wall_now=datetime.datetime(2026, 11, 4, 17, 5, tzinfo=m.TAIPEI),
+                            now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=noop_runner)
+            self.assertEqual(rc, 0)
+            last_line = json.loads([line for line in out_buf.getvalue().splitlines() if line.startswith('{')][-1])
+            self.assertEqual((last_line['status'], last_line.get('brief_missing')), ('NO_NEW_FILES', True))
+
 
 if __name__ == '__main__': unittest.main()

@@ -57,7 +57,7 @@ for (const spec of registryContract.cases.filter(spec => !spec.omit_bytes)) {
     setBrief(s, { ...readBrief(s), air_date: before.episodes.ep68.air_date, slot_type: before.episodes.ep68.slot_type,
       required_inputs: [...readBrief(s).required_inputs, ref] })
     if (!spec.accepted) {
-      assert.throws(() => run(s, { dataAsOf: current.episodes.ep68.air_date }), /REQUIRED_RESEARCH_RAW_BINDING_MISMATCH|CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED|PACKET_DATE_OR_WEEKDAY_MISMATCH|RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH/u)
+      assert.throws(() => run(s, { dataAsOf: current.episodes.ep68.air_date }), /REQUIRED_RESEARCH_RAW_BINDING_MISMATCH|CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED|EPISODE_ALREADY_PUBLISHED|PACKET_DATE_OR_WEEKDAY_MISMATCH|RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH/u)
       return
     }
     run(s, { inspect(result) {
@@ -2427,4 +2427,258 @@ test('JP-94 item 2: EP84_FEED_2 collapses 44 non-produced files, Wed brief/marke
   ], { episode: 'ep83', priorEpisode: 'ep81', slot: 'wed', dataAsOf: '2026-12-23', feedNumber: 1, supplement: false, presentPaths: new Set(), deliveredPaths: new Set() })
   assert.equal(rDates.collapsed.length, 2, JSON.stringify(rDates.collapsed))
   assert.deepEqual(rDates.expected.map(x => x.key), ['data/cowork-daily/2026-02-30.md'])
+})
+
+test('JP-122 part A: prepare-drive-session throws EPISODE_ALREADY_PUBLISHED only for published status', () => {
+  const s = snapshot()
+  s.registry_entry.status = 'published'
+  const reg = JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+  reg.episodes.ep68.status = 'published'
+  const regRaw = Buffer.from(JSON.stringify(reg))
+  Object.assign(s.files.find(r => r.path === 'episode-registry.json'), { base64: regRaw.toString('base64'), bytes: regRaw.length, sha256: sha(regRaw) })
+  assert.throws(() => run(s), /^Error: EPISODE_ALREADY_PUBLISHED$/u)
+
+  for (const status of ['planned', 'cancelled']) {
+    const s2 = snapshot()
+    s2.registry_entry.status = status
+    const reg2 = JSON.parse(Buffer.from(s2.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+    reg2.episodes.ep68.status = status
+    const raw2 = Buffer.from(JSON.stringify(reg2))
+    Object.assign(s2.files.find(r => r.path === 'episode-registry.json'), { base64: raw2.toString('base64'), bytes: raw2.length, sha256: sha(raw2) })
+    assert.throws(() => run(s2), /^Error: CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED$/u)
+  }
+})
+
+test('JP-122 part B: brief.research.json omitted from upload starting 2027-01-08 while required originals and readiness stay intact', async () => {
+  const { classifyFirstScreenGaps } = await import('./lib/drive-session/start-here-gaps.mjs')
+  // Synthetic stock codes only: 9999, 9998, 9997.
+  const makeEpSnap = ({ episode, num, airDate, slot, withBrief = true, withDataRaw = true, includeMissing = false }) => {
+    const entry = { episode: num, air_date: airDate, slot_type: slot, status: 'in_production' }
+    const priorEp = slot === 'fri' ? 'ep84' : 'ep83'
+    const priorDate = slot === 'fri' ? '2026-12-25' : '2026-12-23'
+    const registry = { active_episode: episode, episodes: { [episode]: entry, [priorEp]: { episode: Number(priorEp.slice(2)), air_date: priorDate, slot_type: slot, status: 'published' } } }
+    const s = {
+      episode, active_episode: episode, registry_entry: entry,
+      at_utc: `${airDate}T08:00:00Z`,
+      identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' },
+      files: [], gaps: [],
+    }
+    addJson(s, 'episode-registry.json', registry)
+    addJson(s, `${episode}/holdings-source.md`, 'synthetic 9999 holding')
+    const news = addRaw(s, `${episode}/editorial-intake-sources/research/news-9999.json`, JSON.stringify({ code: '9999' }))
+    const reqs = [{ role: 'research_news', path: `${episode}/editorial-intake-sources/research/news-9999.json`, bytes: news.bytes, sha256: news.sha256 }]
+    if (withDataRaw) {
+      const rawDoc = addRaw(s, 'data/raw/twse-9998.json', JSON.stringify({ code: '9998' }))
+      reqs.push({ role: 'official_raw', path: 'data/raw/twse-9998.json', bytes: rawDoc.bytes, sha256: rawDoc.sha256 })
+    }
+    if (includeMissing) {
+      reqs.push({ role: 'missing_9997', path: `${episode}/editorial-intake-sources/research/missing-9997.json`, bytes: 12, sha256: sha('missing-9997') })
+    }
+    if (slot === 'fri') {
+      addJson(s, `${episode}/editorial-intake.postclose-delta.json`, {
+        episode, phase: 'postclose_delta', market_delta: { after_as_of: `${airDate}T15:00:00+08:00` },
+        current_source_receipts: [],
+      })
+      for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'event-forward-register.json']) {
+        addJson(s, `${priorEp}/${name}`, { episode: priorEp })
+      }
+    }
+    if (withBrief) {
+      addJson(s, `${episode}/cowork/brief.research.json`, { episode, air_date: airDate, slot_type: slot, phase: 'research', required_inputs: reqs })
+    }
+    return s
+  }
+  const addRaw = (s, p, text) => {
+    const raw = Buffer.from(text)
+    const row = { path: p, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }
+    s.files.push(row)
+    return row
+  }
+
+  // 1) Pre-cutoff (2027-01-01): brief IS still uploaded.
+  const pre = makeEpSnap({ episode: 'ep86', num: 86, airDate: '2027-01-01', slot: 'fri' })
+  run(pre, { dataAsOf: '2027-01-01', inspect(res) {
+    assert.equal(res.core_ready, true)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const sources = m.files.map(r => r.source)
+    assert.ok(sources.includes('ep86/cowork/brief.research.json'))
+    assert.ok(sources.includes('data/raw/twse-9998.json'))
+  } })
+
+  // 2) On cutoff (2027-01-08): brief NOT uploaded, required_inputs (incl. data/raw) ALL uploaded, core_ready === true.
+  const on = makeEpSnap({ episode: 'ep88', num: 88, airDate: '2027-01-08', slot: 'fri' })
+  run(on, { dataAsOf: '2027-01-08', inspect(res) {
+    assert.equal(res.core_ready, true)
+    assert.equal(res.bound_input_count, 2)
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const sources = m.files.map(r => r.source)
+    assert.ok(!sources.includes('ep88/cowork/brief.research.json'))
+    assert.ok(sources.includes('ep88/editorial-intake-sources/research/news-9999.json'))
+    assert.ok(sources.includes('data/raw/twse-9998.json'))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(!note.includes('ep88/cowork/brief.research.json →'))
+  } })
+
+  // 3) START-HERE supplementPromise wording when briefInPack === true vs false (wed & fri) on/after 2027-01-08.
+  const partialFri = makeEpSnap({ episode: 'ep88', num: 88, airDate: '2027-01-08', slot: 'fri', includeMissing: true })
+  run(partialFri, { dataAsOf: '2027-01-08', deadlineReached: true, inspect(res) {
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(!note.includes('研究重點已經在這一包，照它寫。'))
+    assert.ok(note.includes('還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-EP88-supplement.md 就一起讀'))
+  } })
+
+  const noBriefWed = wedNumbersSnapshot({ date: '2027-01-13', episode: 'ep89', withBrief: false })
+  run(noBriefWed, { dataAsOf: '2027-01-13', inspect(res) {
+    assert.ok(res.core_gaps.some(g => g.includes('ep89/cowork/brief.research.json: missing producer brief')))
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('有些原件還沒到。先用這一包寫，不要停下來等'))
+    assert.ok(note.includes('過了 17:30 還沒有，就是今天不會來了，照這一包交。'))
+    assert.ok(!note.includes('研究重點沒到'))
+    assert.ok(!note.includes('研究重點（ep89/cowork/brief.research.json）'))
+  } })
+
+  const noBriefFri = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: false })
+  run(noBriefFri, { dataAsOf: '2027-01-08', inspect(res) {
+    assert.ok(res.core_gaps.some(g => g.includes('ep88/cowork/brief.research.json: missing producer brief')))
+    const m = JSON.parse(fs.readFileSync(res.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.ok(note.includes('有些原件還沒到。先用這一包寫，不要停下來等'))
+    assert.ok(note.includes('過了 17:10 還沒有，就改看 18:40 的 START-HERE-EP88-feed-2.md。'))
+    assert.ok(!note.includes('研究重點沒到'))
+    assert.ok(!note.includes('研究重點（ep88/cowork/brief.research.json）'))
+  } })
+
+  // 4) Supplement headings: 原件補送 / 原件和數字補送 / 數字補送 / 補送.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jp122-supp-'))
+  try {
+    const wNum = wedNumbersSnapshot({ date: '2027-01-13', episode: 'ep89', withBrief: false })
+    const w1 = buildSession({ snapshot: wNum, out: path.join(root, 'w1'), dataAsOf: '2027-01-13' })
+    const wm1 = JSON.parse(fs.readFileSync(w1.manifest))
+    const wBoth = wedNumbersSnapshot({ date: '2027-01-13', episode: 'ep89', withBrief: true })
+    const sOrigOnly = buildSession({ snapshot: wBoth, out: path.join(root, 'w-orig'), dataAsOf: '2027-01-13', supplement: true, previousManifest: wm1 })
+    const mOrigOnly = JSON.parse(fs.readFileSync(sOrigOnly.manifest))
+    assert.ok(!mOrigOnly.files.some(r => r.source === 'ep89/cowork/brief.research.json'))
+    assert.match(fs.readFileSync(mOrigOnly.files.at(-2).local_path, 'utf8'), /^# EP89 原料，原件補送$/mu)
+
+    const fEmpty = makeEpSnap({ episode: 'ep88', num: 88, airDate: '2027-01-08', slot: 'fri', withBrief: false, withDataRaw: false })
+    const f1 = buildSession({ snapshot: fEmpty, out: path.join(root, 'f1'), dataAsOf: '2027-01-08', deadlineReached: true })
+    const fm1 = JSON.parse(fs.readFileSync(f1.manifest))
+    const fBoth = friNumbersSnapshot({ date: '2027-01-08', episode: 'ep88', withBrief: true })
+    addRaw(fBoth, 'data/raw/twse-9997.json', JSON.stringify({ code: '9997' }))
+    const bRef = readBrief(fBoth)
+    const rawRow = fBoth.files.find(r => r.path === 'data/raw/twse-9997.json')
+    bRef.required_inputs.push({ role: 'official_raw', path: rawRow.path, bytes: rawRow.bytes, sha256: rawRow.sha256 })
+    setBrief(fBoth, bRef)
+    const sBoth = buildSession({ snapshot: fBoth, out: path.join(root, 'f-both'), dataAsOf: '2027-01-08', supplement: true, previousManifest: fm1 })
+    const mBoth = JSON.parse(fs.readFileSync(sBoth.manifest))
+    assert.ok(!mBoth.files.some(r => r.source === 'ep88/cowork/brief.research.json'))
+    assert.ok(mBoth.files.some(r => r.source === 'data/raw/twse-9997.json'))
+    assert.match(fs.readFileSync(mBoth.files.at(-2).local_path, 'utf8'), /^# EP88 原料，原件和數字補送$/mu)
+
+    // 5) start-here-gaps hides brief line (both missing and withheld) on/after 2027-01-08.
+    const g = classifyFirstScreenGaps([
+      'ep88/cowork/brief.research.json: missing producer brief',
+      'ep88/cowork/brief.research.json: 研究重點核對不過，先不送（SOURCE_REFERENCE_BINDING_MISMATCH）',
+      'ep88/other-9999.json: missing',
+    ], { episode: 'ep88', slot: 'fri', airDate: '2027-01-08', dataAsOf: '2027-01-08' })
+    assert.deepEqual(g.expected.map(x => x.key), ['ep88/other-9999.json'])
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('JP-122 extra: START-HERE daily lines include turnover_ntd in 億 with own source fetched_at and missing fallback', async () => {
+  const { formatInstitutionalFlowsSummary } = await import('./prepare-drive-session.mjs')
+  const flow = (net, status = 'published') => status === 'published'
+    ? { buy_ntd: Math.max(net, 0) + 100000000, sell_ntd: Math.max(-net, 0) + 100000000, net_ntd: net, data_status: 'published' }
+    : { buy_ntd: 0, sell_ntd: 0, net_ntd: 0, data_status: 'not_published' }
+  const makeRow = (date, market, turnoverNtd, status = 'published', it = 100000000, total = 200000000) => ({
+    date, market,
+    index_id: market === 'twse' ? 'TAIEX' : 'TPEX_WEIGHTED',
+    index_basis: 'price_index', index_close: 20000, index_change_pts: 100,
+    ...(turnoverNtd === undefined ? {} : { turnover_ntd: turnoverNtd }),
+    institutional_flows: { investment_trust: flow(it, status), three_major_total: flow(total, status) },
+  })
+
+  // 1) Same-day 16:02 fetch, flows not_published, turnover present -> single shared timestamp, 當天版.
+  const sameDay = formatInstitutionalFlowsSummary({
+    schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
+    fetched_at: '2026-12-30 16:02:00',
+    rows: [
+      makeRow('2026-12-30', 'twse', 469510000000, 'not_published'),
+      makeRow('2026-12-30', 'tpex', 153602000000, 'not_published'),
+    ],
+    source_evidence: [
+      { role: 'index_primary', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00', metric_paths: ['rows[date=2026-12-30,market=twse].index_close'] },
+      { role: 'index_cross', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00', metric_paths: ['rows[date=2026-12-30,market=twse].index_close', 'rows[date=2026-12-30,market=twse].turnover_ntd'] },
+      { role: 'index_primary', market: 'tpex', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00', metric_paths: ['rows[date=2026-12-30,market=tpex].index_close', 'rows[date=2026-12-30,market=tpex].turnover_ntd'] },
+    ],
+  }).join('\n')
+  assert.ok(sameDay.includes('2026-12-30：上市投信 還沒公布｜三大法人合計 還沒公布｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
+  assert.ok(sameDay.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), sameDay)
+
+  // 2) Next-day fetch -> 已是修正後.
+  const nextDay = formatInstitutionalFlowsSummary({
+    schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
+    fetched_at: '2026-12-31 15:35:00',
+    rows: [
+      makeRow('2026-12-30', 'twse', 475000000000, 'published'),
+      makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
+    ],
+  }).join('\n')
+  assert.ok(nextDay.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 4,750.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
+  assert.ok(nextDay.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,536.0 億（抓取 2026-12-31 15:35，已是修正後）'), nextDay)
+
+  // 3) Missing / 0 / negative turnover_ntd -> 成交值 沒有 (never 0 億 / 0.0 億), other days stay normal.
+  const mixed = formatInstitutionalFlowsSummary({
+    schema_version: 'market-pack/v1', episode: 85,
+    session_dates: ['2026-12-28', '2026-12-29', '2026-12-30'], as_of: '2026-12-30',
+    fetched_at: '2026-12-31 15:35:00',
+    rows: [
+      makeRow('2026-12-28', 'twse', undefined, 'published'),
+      makeRow('2026-12-28', 'tpex', 0, 'published'),
+      makeRow('2026-12-29', 'twse', -500000000, 'published'),
+      makeRow('2026-12-29', 'tpex', 123450000000, 'published'),
+      makeRow('2026-12-30', 'twse', 475020000000, 'published'),
+      makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
+    ],
+  }).join('\n')
+  assert.ok(mixed.includes('2026-12-28：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
+  assert.ok(mixed.includes('2026-12-28：上櫃投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
+  assert.ok(mixed.includes('2026-12-29：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-31 15:35，已是修正後）｜成交值 沒有'), mixed)
+  assert.ok(mixed.includes('2026-12-29：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,234.5 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
+  assert.ok(mixed.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 4,750.2 億（抓取 2026-12-31 15:35，已是修正後）'), mixed)
+  assert.ok(!mixed.includes('成交值 0'), mixed)
+
+  // 4) Different source timestamps: never borrow flow_primary for turnover; use metric_paths -> index_primary -> pack.fetched_at.
+  const split = formatInstitutionalFlowsSummary({
+    schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
+    fetched_at: '2026-12-31 15:35:00',
+    rows: [
+      makeRow('2026-12-30', 'twse', 469510000000, 'published'),
+      makeRow('2026-12-30', 'tpex', 153602000000, 'not_published'),
+    ],
+    source_evidence: [
+      { role: 'flow_primary', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 21:45:00' },
+      { role: 'index_cross', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00', metric_paths: ['rows[date=2026-12-30,market=twse].turnover_ntd'] },
+      { role: 'index_primary', market: 'tpex', returned_date: '2026-12-30', fetched_at: '2026-12-30 16:02:00' },
+    ],
+  }).join('\n')
+  assert.ok(split.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), split)
+  assert.ok(split.includes('2026-12-30：上櫃投信 還沒公布｜三大法人合計 還沒公布（抓取 2026-12-31 15:35，已是修正後）｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), split)
+
+  // 5) No index_primary/index_cross: turnover falls back to pack.fetched_at (16:02), never flow_primary (21:45).
+  const noIdx = formatInstitutionalFlowsSummary({
+    schema_version: 'market-pack/v1', episode: 85, session_dates: ['2026-12-30'], as_of: '2026-12-30',
+    fetched_at: '2026-12-30 16:02:00',
+    rows: [
+      makeRow('2026-12-30', 'twse', 469510000000, 'published'),
+      makeRow('2026-12-30', 'tpex', 153602000000, 'published'),
+    ],
+    source_evidence: [
+      { role: 'flow_primary', market: 'twse', returned_date: '2026-12-30', fetched_at: '2026-12-30 21:45:00' },
+    ],
+  }).join('\n')
+  assert.ok(noIdx.includes('2026-12-30：上市投信 +1.0 億｜三大法人合計 +2.0 億（抓取 2026-12-30 21:45，已是修正後）｜成交值 4,695.1 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), noIdx)
+  assert.ok(noIdx.includes('2026-12-30：上櫃投信 +1.0 億｜三大法人合計 +2.0 億｜成交值 1,536.0 億（抓取 2026-12-30 16:02，當天版，證交所晚上會修正）'), noIdx)
 })

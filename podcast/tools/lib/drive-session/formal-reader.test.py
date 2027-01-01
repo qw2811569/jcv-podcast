@@ -150,4 +150,37 @@ class ReaderTests(unittest.TestCase):
         (self.root/'ep69/link.json').symlink_to(self.root/'ep69/a.json')
         with self.assertRaisesRegex(ValueError,'SOURCE_REQUIRED_SYMLINK'): m.read_source_batch({'anchors':self.anchors,'rows':[{**row,'path':'ep69/link.json'}]})
 
+    def test_jp122_mac_local_published_raises_own_code_and_preserves_other_checks(self):
+        fake_root = self.root
+        with patch.object(m, 'source_context', return_value=({'kind': m.MAC_LOCAL}, fake_root)), \
+                patch.object(m, 'open_original', side_effect=lambda root, path, mac_local: path.open('rb')):
+            # published -> EPISODE_ALREADY_PUBLISHED and on_episode binds the episode
+            reg = {'active_episode': 'ep86', 'episodes': {
+                'ep86': {'episode': 86, 'air_date': '2027-01-01', 'slot_type': 'fri', 'status': 'published'}}}
+            self.write('episode-registry.json', json.dumps(reg).encode())
+            seen = []
+            with self.assertRaisesRegex(ValueError, '^EPISODE_ALREADY_PUBLISHED$'):
+                m.collect({'episode': 'ep86', 'air_date': '2027-01-01', 'slot': 'fri'},
+                          mac_local=True, on_episode=seen.append)
+            self.assertEqual(seen, ['ep86'])
+            # mac_stage carries the bound episode so feed 2 does not mistake it for SECOND_FEED_EPISODE_CHANGED
+            stage = m.mac_stage('plan', {'episode': 'ep86', 'air_date': '2027-01-01', 'slot': 'fri', 'require_active': True})
+            self.assertEqual((stage['error']['reason'], stage['error']['episode']), ('EPISODE_ALREADY_PUBLISHED', 'ep86'))
+            # other statuses -> CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED
+            for bad_status in ('planned', 'cancelled', 'unknown', None):
+                reg['episodes']['ep86']['status'] = bad_status
+                self.write('episode-registry.json', json.dumps(reg).encode())
+                with self.assertRaisesRegex(ValueError, '^CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED$'):
+                    m.collect({'episode': 'ep86', 'air_date': '2027-01-01', 'slot': 'fri'}, mac_local=True)
+            # published with mismatched episode number -> REGISTRY_EPISODE_NUMBER_MISMATCH
+            reg['episodes']['ep86'].update(status='published', episode=9999)
+            self.write('episode-registry.json', json.dumps(reg).encode())
+            with self.assertRaisesRegex(ValueError, '^REGISTRY_EPISODE_NUMBER_MISMATCH$'):
+                m.collect({'episode': 'ep86', 'air_date': '2027-01-01', 'slot': 'fri'}, mac_local=True)
+            # wrong air date -> REGISTRY_DATE_OR_SLOT_MISMATCH
+            reg['episodes']['ep86'].update(status='published', episode=86)
+            self.write('episode-registry.json', json.dumps(reg).encode())
+            with self.assertRaisesRegex(ValueError, '^REGISTRY_DATE_OR_SLOT_MISMATCH$'):
+                m.collect({'episode': 'ep86', 'air_date': '2027-01-08', 'slot': 'fri'}, mac_local=True)
+
 if __name__=='__main__':unittest.main()

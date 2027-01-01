@@ -2555,6 +2555,12 @@ def execute_slot(now, state_root, prepare, upload, *, source_route=None, started
     identity = {'date': date, 'slot': kind, **({'feed_number': number} if kind == 'fri' else {})}
     if source_route is not None:
         identity['source_route'] = source_route
+    if kind == 'fri' and number == 2 and not os.path.lexists(Path(state_root) / (key + '.json')):
+        existing_pub = _existing_already_published_noop(state_root, key, date, kind)
+        if existing_pub is not None:
+            print(f'{existing_pub.get("episode") or "unknown"} {date}-{kind}: {ALREADY_PUBLISHED_MSG}',
+                  file=sys.stderr, flush=True)
+            return existing_pub
     def preparation():
         if kind == 'wed':
             return prepare(date, kind)
@@ -2576,8 +2582,11 @@ def execute_slot(now, state_root, prepare, upload, *, source_route=None, started
     local = now.astimezone(TAIPEI)
     hour, minute = (16, 30) if kind == 'wed' else (16, 0) if number == 1 else (19, 35)
     cutoff = local.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    return execute_once(state_root, key, identity, preparation, upload,
-                        deadline=started + (cutoff - local).total_seconds())
+    result = execute_once(state_root, key, identity, preparation, upload,
+                          deadline=started + (cutoff - local).total_seconds())
+    if result.get('status') == 'ALREADY_PUBLISHED':
+        return _save_noop_receipt(state_root, key, {**result, 'date_label': local.strftime('%Y-%m-%d(%a)')})
+    return result
 
 
 def first_pack_needs_supplement(result):
@@ -2624,6 +2633,47 @@ def pack_numbers_ready(record):
 FRIDAY_SUPPLEMENT_SECONDS_PER_FILE = 7
 
 
+ALREADY_PUBLISHED_MSG = '這集已上架，不用再放'
+
+
+def is_already_published(ready):
+    return (ready.get('reason') == 'EPISODE_ALREADY_PUBLISHED'
+            or (ready.get('pointer') or {}).get('failure_reason') == 'EPISODE_ALREADY_PUBLISHED')
+
+
+def _existing_already_published_noop(state_root, key, date, kind):
+    noop = Path(state_root) / 'noops' / (key + '.json')
+    if noop.is_symlink() or not noop.is_file():
+        return None
+    try:
+        saved = json.loads(noop.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if isinstance(saved, dict) and saved.get('status') == 'ALREADY_PUBLISHED' \
+            and saved.get('date') == date and saved.get('slot') == kind:
+        return {**saved, 'receipt': str(noop)}
+    return None
+
+
+def _save_noop_receipt(state_root, key, payload):
+    receipt = Path(state_root) / 'noops' / (key + '.json')
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with receipt.open('x') as output:
+            output.write(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')
+            output.flush()
+            os.fsync(output.fileno())
+        sync_directory(receipt.parent)
+    except FileExistsError:
+        pass
+    return {**payload, 'receipt': str(receipt)}
+
+
+def _prep_brief_missing(record):
+    core_gaps = (record.get('preparation') or {}).get('core_gaps') or []
+    return any(isinstance(g, str) and g.endswith('/cowork/brief.research.json: missing producer brief') for g in core_gaps)
+
+
 def _existing_supplement_noop(state_root, key, date, kind):
     noop = Path(state_root) / 'noops' / (key + '.json')
     if noop.is_symlink() or not noop.is_file():
@@ -2654,6 +2704,11 @@ def execute_supplement(now, state_root, prepare, upload, first_result, *, source
         identity['source_route'] = source_route
     state_file = Path(state_root) / (key + '.json')
     if not os.path.lexists(state_file):
+        existing_pub = _existing_already_published_noop(state_root, key, date, kind)
+        if existing_pub is not None:
+            print(f'{existing_pub.get("episode") or episode} {date}-{kind}: {ALREADY_PUBLISHED_MSG}',
+                  file=sys.stderr, flush=True)
+            return existing_pub
         existing_noop = _existing_supplement_noop(state_root, key, date, kind)
         if existing_noop is not None:
             return existing_noop
@@ -2679,6 +2734,11 @@ def execute_supplement(now, state_root, prepare, upload, first_result, *, source
                 previous = None
             if isinstance(previous, dict) and previous.get('status') == 'DONE':
                 return {'status': 'ALREADY_DONE', **identity, 'previous': previous}
+        existing_pub = _existing_already_published_noop(state_root, key, date, kind)
+        if existing_pub is not None:
+            print(f'{existing_pub.get("episode") or episode} {date}-{kind}: {ALREADY_PUBLISHED_MSG}',
+                  file=sys.stderr, flush=True)
+            return existing_pub
         existing_noop = _existing_supplement_noop(state_root, key, date, kind)
         if existing_noop is not None:
             return existing_noop
@@ -2689,20 +2749,15 @@ def execute_supplement(now, state_root, prepare, upload, first_result, *, source
         if time.monotonic() >= deadline:
             return {'status': 'STOPPED', **identity, 'stage': 'lock', 'reason': 'DRIVE_WRITER_BUSY',
                     'episode': episode, 'external_mutations': 0}
+    if result.get('status') == 'ALREADY_PUBLISHED':
+        return _save_noop_receipt(state_root, key, {
+            **result, 'episode': result.get('episode') or episode,
+            'date_label': local.strftime('%Y-%m-%d(%a)'),
+        })
     if result.get('status') == 'NO_NEW_FILES':
-        receipt = Path(state_root) / 'noops' / (key + '.json')
-        receipt.parent.mkdir(parents=True, exist_ok=True)
         payload = {**result, 'episode': result.get('episode') or episode,
                    'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
-        try:
-            with receipt.open('x') as output:
-                output.write(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')
-                output.flush()
-                os.fsync(output.fileno())
-            sync_directory(receipt.parent)
-        except FileExistsError:
-            pass
-        return {**payload, 'receipt': str(receipt)}
+        return _save_noop_receipt(state_root, key, payload)
     return result
 
 
@@ -2871,9 +2926,18 @@ def run_preparation(identity, prepare, upload, save, history=None):
                         if retry.episode and ready.get('episode') and ready['episode'] != retry.episode:
                             raise ValueError('PINNED_EPISODE_CHANGED')
                         retry.episode = retry.episode or ready.get('episode')
+                    if is_already_published(ready) and identity.get('feed_number') in (2, 'supplement') \
+                            and identity.get('fallback_first') is not True:
+                        print(f'{ready.get("episode") or "unknown"} {identity.get("date")}-{identity.get("slot")}: {ALREADY_PUBLISHED_MSG}',
+                              file=sys.stderr, flush=True)
+                        return {'status': 'ALREADY_PUBLISHED', **identity, 'episode': ready.get('episode'),
+                                'reason': 'EPISODE_ALREADY_PUBLISHED', 'message': ALREADY_PUBLISHED_MSG,
+                                'external_mutations': 0}
                     if supplement and ready.get('status') == 'NO_NEW_FILES':
                         return {'status': 'NO_NEW_FILES', **identity, 'episode': ready.get('episode'),
-                                'reason': ready.get('reason', 'NO_NEW_FILES'), 'external_mutations': 0}
+                                'reason': ready.get('reason', 'NO_NEW_FILES'),
+                                **({'brief_missing': True} if ready.get('brief_missing') is True else {}),
+                                'external_mutations': 0}
                     if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
                         reason = ready.get('reason', 'preparation did not return a ready packet')
                         if retry and ' Taipei cutoff;' in reason:
@@ -3644,7 +3708,7 @@ def stop_reason_code(stopped):
     code = re.sub(r'^(?:(?:ValueError|RuntimeError): |\d{2}:\d{2} Taipei cutoff; )', '', str(reason)).partition(':')[0]
     if re.fullmatch(r'(?:DRIVE|METHOD|MANIFEST|SECOND|FIRST|LEGACY|SOURCE|LOCAL|FORMAL|MAC|'
                     r'READINESS|RESUME|API|CARD|RPC|BOUNDED|UPLOAD|PREPARATION|FEED|PACKET|SUPPLEMENT|'
-                    r'RESEARCH|REQUIRED|PRECLOSE|PREPARE|PINNED|WITHOUT)'
+                    r'RESEARCH|REQUIRED|PRECLOSE|PREPARE|PINNED|WITHOUT|EPISODE|BRIEF)'
                     r'(?:_[A-Z0-9]{1,16}){1,10}', code):
         return code
     return {'prepare': 'PREPARATION_STOPPED', 'method_preflight': 'METHOD_PREFLIGHT_STOPPED',
@@ -3662,7 +3726,10 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     alertable_retryable = status == 'RETRYABLE' and (is_supplement or slot == 'wed' or is_friday_second)
     brief_withheld = (stopped.get('preparation') or {}).get('brief_withheld')
     is_brief_withheld = bool(brief_withheld) and status in {'DONE', 'ALREADY_DONE'} and (is_supplement or is_friday_second)
-    if slot not in {'wed', 'fri'} or (status not in {'STOPPED', 'ALREADY_STOPPED'} and not alertable_retryable and not is_brief_withheld):
+    is_brief_missing = (not is_brief_withheld and (is_supplement or is_friday_second)
+                        and ((status == 'NO_NEW_FILES' and (result.get('brief_missing') is True or stopped.get('brief_missing') is True))
+                             or (status in {'DONE', 'ALREADY_DONE'} and _prep_brief_missing(stopped))))
+    if slot not in {'wed', 'fri'} or (status not in {'STOPPED', 'ALREADY_STOPPED'} and not alertable_retryable and not is_brief_withheld and not is_brief_missing):
         return None
     mac = platform.system() == 'Darwin'
     if mac:
@@ -3672,7 +3739,12 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
     else:
         coordination = coordination or Path.home() / 'app/test/.tmp/session-coordination.md'
         notification_root = notification_root or Path.home() / 'app/jcv-podcast/podcast'
-    reason = stop_reason_code({'reason': brief_withheld, 'stage': 'prepare'}) if is_brief_withheld else stop_reason_code(stopped)
+    if is_brief_withheld:
+        reason = stop_reason_code({'reason': brief_withheld, 'stage': 'prepare'})
+    elif is_brief_missing:
+        reason = 'BRIEF_NOT_PRODUCED'
+    else:
+        reason = stop_reason_code(stopped)
     episode = (stopped.get('preparation') or {}).get('episode') or stopped.get('episode')
     if not re.fullmatch(r'ep[1-9][0-9]{0,8}', str(episode)):
         episode = 'unknown'
@@ -3687,10 +3759,21 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         # The late fallback still belongs to the second window, even if it prepared feed 1.
         number = 2 if is_late_first else result.get('feed_number')
         key += '-' + (str(number) if number in (1, 2, 'mainline') else '?')
+    unsent = []
     if is_brief_withheld:
-        body = f'{episode} {key} reason={reason} 研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送'
+        body = f'{episode} {key} reason={reason} 研究重點核對不過，它帶的原件這次沒送'
         if (stopped.get('preparation') or {}).get('numbers_ready') is not True:
             body += ' 今天的數字也還沒送到'
+        busy = False
+    elif is_brief_missing:
+        body = f'{episode} {key} reason={reason} 研究重點沒產出，它帶的原件這次沒送'
+        numbers_missing = ((status == 'NO_NEW_FILES' and (stopped.get('first_pack_numbers_ready') is False or result.get('first_pack_numbers_ready') is False))
+                           or (status in {'DONE', 'ALREADY_DONE'} and (stopped.get('preparation') or {}).get('numbers_ready') is False))
+        if numbers_missing:
+            body += ' 今天的數字也還沒送到'
+        busy = False
+    elif reason == 'EPISODE_ALREADY_PUBLISHED':
+        body = f'{episode} {key} reason={reason} 這集已上架，第一包沒送過'
         busy = False
     else:
         detail = google_reason(stopped.get('google_reason') or (stopped.get('upload') or {}).get('google_reason'))
@@ -3716,13 +3799,15 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         if busy:
             body = f'{date} {episode} 本週研究主線名單沒送到寫稿端，原因是鎖忙。請 t11 處理。'
     day = 'FRIDAY' if slot == 'fri' else 'WEDNESDAY'
-    receipt = {'status': day + ('_FEED_BRIEF_WITHHELD' if is_brief_withheld else '_FEED_STOPPED'), 'key': key, 'reason': reason}
+    receipt_kind = ('_FEED_BRIEF_WITHHELD' if is_brief_withheld
+                    else '_FEED_BRIEF_MISSING' if is_brief_missing else '_FEED_STOPPED')
+    receipt = {'status': day + receipt_kind, 'key': key, 'reason': reason}
     if busy:
         receipt['episode'] = episode
     try:
         with coordination.open('a') as output:
             stage = stopped.get('stage', 'unknown')
-            tag = 'BRIEF_WITHHELD' if is_brief_withheld else 'STOPPED'
+            tag = 'BRIEF_WITHHELD' if is_brief_withheld else ('BRIEF_MISSING' if is_brief_missing else 'STOPPED')
             output.write(f'podcast:drive-feed {tag} {episode} {key} stage={stage} reason={reason}\n')
             output.flush(); os.fsync(output.fileno())
         receipt['coordination'] = 'APPENDED'
@@ -3732,9 +3817,9 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
         receipt['notification'] = {'action': 'root_unavailable'}
     else:
         module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
-        is_deferred_to_second = (is_supplement and slot == 'fri' and not is_brief_withheld
+        is_deferred_to_second = (is_supplement and slot == 'fri' and not is_brief_withheld and not is_brief_missing
                                  and reason == 'SUPPLEMENT_DEFERRED_TO_SECOND_FEED')
-        label = '缺研究重點' if is_brief_withheld else ('RETRYABLE' if alertable_retryable else 'STOPPED')
+        label = '缺研究重點' if (is_brief_withheld or is_brief_missing) else ('RETRYABLE' if alertable_retryable else 'STOPPED')
         if is_deferred_to_second:
             title = '週五放料補送改跟第 2 包一起送'
             body = '研究重點會在 18:40 那包送。' + body
@@ -3742,7 +3827,7 @@ def alert_friday_stop(result, *, coordination=None, notification_root=None, runn
             title = f'週五放料補送 {label}' if slot == 'fri' else f'週三放料補送 {label}'
         else:
             title = f'週五放料 {label}' if slot == 'fri' else f'週三放料 {label}'
-        once_flag = is_supplement or alertable_retryable or is_brief_withheld or busy or (not is_brief_withheld and bool(unsent))
+        once_flag = is_supplement or alertable_retryable or is_brief_withheld or is_brief_missing or busy or bool(unsent)
         script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
                   'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
                   'title:' + json.dumps(title) + ',body:process.argv[2],once:' + json.dumps(once_flag) + '})))')
@@ -3922,6 +4007,7 @@ def main(argv=None):
         if supplement and result.returncode == 0 and pointer.get('status') == 'NO_NEW_FILES':
             return {'status': 'NO_NEW_FILES', 'episode': pointer.get('episode'),
                     'reason': pointer.get('reason', 'NO_NEW_FILES'),
+                    **({'brief_missing': True} if pointer.get('brief_missing') is True else {}),
                     'pointer': pointer, 'log': str(run / 'preparation.log')}
         if result.returncode != 0 or pointer.get('status') not in {'READY', 'READY_PARTIAL'}:
             return {'status': 'STOPPED', 'reason': pointer.get('reason', f'readiness exit={result.returncode}'),
@@ -3991,7 +4077,7 @@ def main(argv=None):
             if notice is not None:
                 print(json.dumps(notice, ensure_ascii=False), file=sys.stderr, flush=True)
         record_stop_alert(result, args.run_root)
-        exit_code = 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
+        exit_code = 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'ALREADY_PUBLISHED'} else 3
         needs_supp = (not replay and not args.resume_prepare_key and first_pack_needs_supplement(result))
         can_ambush = (is_friday_slot and ambush_job is not None and result.get('status') in {'DONE', 'ALREADY_DONE'})
         rec_main = result.get('previous', result) if result.get('status') == 'ALREADY_DONE' else result
@@ -4092,7 +4178,13 @@ def main(argv=None):
                 except Exception as error:
                     supp_result['alert_error'] = type(error).__name__
             elif supp_result.get('status') in {'DONE', 'ALREADY_DONE'} \
-                    and ((supp_result.get('previous', supp_result).get('preparation') or {}).get('brief_withheld')):
+                    and ((supp_result.get('previous', supp_result).get('preparation') or {}).get('brief_withheld')
+                         or _prep_brief_missing(supp_result.get('previous', supp_result))):
+                try:
+                    record_stop_alert(supp_result, args.run_root)
+                except Exception as error:
+                    supp_result['alert_error'] = type(error).__name__
+            elif supp_result.get('status') == 'NO_NEW_FILES' and supp_result.get('brief_missing') is True:
                 try:
                     record_stop_alert(supp_result, args.run_root)
                 except Exception as error:

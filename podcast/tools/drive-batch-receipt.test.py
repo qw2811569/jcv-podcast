@@ -1262,5 +1262,91 @@ class SupplementHandoffTest(unittest.TestCase):
             self.assertEqual((receipt['dispatch']['eligible'], receipt['dispatch']['reason']), (False, 'BRIEF_NOT_ON_DRIVE'))
 
 
+class NoBriefUploadReceiptTest(unittest.TestCase):
+    """JP-122 part B: starting 2027-01-08, brief.research.json is not expected on Drive inbox."""
+
+    def _setup(self, tmp, *, brief_withheld=False, drop_input=False):
+        b = Batch(tmp)
+        air_date = '2027-01-08'
+        episode = 'ep88'
+        # Rebuild synthetic EP88 batch on 2027-01-08 reusing the valid EP60 brief schema.
+        b.brief['episode'] = episode
+        b.brief['episode_number'] = 88
+        b.brief['air_date'] = air_date
+        b.brief['slot_type'] = 'fri'
+        b.brief.pop('data_as_of', None)
+        (b.podcast / episode / 'cowork').mkdir(parents=True, exist_ok=True)
+        (b.podcast / 'episode-registry.json').write_text(json.dumps({'episodes': {
+            'ep87': {'air_date': '2027-01-06'}, episode: {'air_date': air_date}}}))
+        b.brief_path = b.podcast / episode / 'cowork/brief.research.json'
+        b.brief_path.write_text(json.dumps(b.brief, ensure_ascii=False, indent=2))
+        raw = b.brief_path.read_bytes()
+        plan = m.contract({'mode': 'plan', 'brief': raw.decode(), 'brief_sha256': sha(raw), 'schema_root': str(PODCAST)})
+        assert plan['valid'], plan['errors']
+        assert plan['brief_uploaded'] is False and plan['brief_name'] is None
+        packet = (json.dumps({'episode': episode, 'air_date': air_date, 'slot': 'fri', 'data_as_of': air_date,
+                              'phase': 'writing', 'feed_number': 1}, indent=2) + '\n').encode()
+        inbox = [Batch.row(m.PACKET_ID, m.PACKET_NAME, len(packet), sha(packet))]
+        methods = []
+        for ref, item in zip(b.brief['required_inputs'], plan['items']):
+            if item['route'] == 'inbox':
+                inbox.append(Batch.row(f'i{len(inbox)}', item['inbox_name'], ref['bytes'], ref['sha256']))
+            elif item['route'] == 'method':
+                methods.append(Batch.row(f'm{len(methods)}', ref['path'], ref['bytes'], ref['sha256']))
+        if drop_input:
+            inbox.pop()
+        prep = {'status': 'READY_PARTIAL' if brief_withheld else 'READY', 'episode': episode}
+        if brief_withheld:
+            prep['brief_withheld'] = 'SOURCE_REFERENCE_BINDING_MISMATCH'
+        (b.feed / f'{air_date}-fri-1.json').write_text(json.dumps({
+            'status': 'DONE', 'date': air_date, 'slot': 'fri', 'feed_number': 1,
+            'preparation': prep,
+            'upload': {'status': 'DONE', 'episode': episode, 'packet_id': m.PACKET_ID,
+                       'packet_raw_sha256': sha(packet), 'verified_files': []},
+        }))
+        return b, episode, air_date, inbox, methods, packet
+
+    def test_jp122_complete_without_brief_and_incomplete_when_other_input_missing_or_withheld(self):
+        now = datetime.datetime(2027, 1, 8, 12, 5, tzinfo=datetime.timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            b, episode, air_date, inbox, methods, packet = self._setup(tmp)
+            receipt = m.evaluate(
+                episode, air_date, b.brief_path,
+                {'inbox': lambda: (json.dumps(inbox).encode(), {'source': 'fixture'}),
+                 'method': lambda: (json.dumps(methods).encode(), {'source': 'fixture'})},
+                now, False, fetch_packet=lambda: packet, feed_state=b.feed,
+            )
+            self.assertEqual((receipt['status'], receipt['complete']), ('COMPLETE', True))
+            self.assertEqual((receipt['dispatch']['eligible'], receipt['dispatch']['reason']), (True, 'BATCH_COMPLETE'))
+            self.assertEqual(receipt['brief']['status'], 'NOT_TRANSPORTED')
+            self.assertIn(f'{episode}/cowork/brief.research.json', receipt['not_transported'])
+            self.assertEqual(receipt['expected'], receipt['verified'])
+            self.assertIn('brief_delivered_by', receipt['handoff'])
+            self.assertEqual(receipt['handoff']['brief_delivered_by'], [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            b, episode, air_date, inbox, methods, packet = self._setup(tmp, drop_input=True)
+            receipt = m.evaluate(
+                episode, air_date, b.brief_path,
+                {'inbox': lambda: (json.dumps(inbox).encode(), {'source': 'fixture'}),
+                 'method': lambda: (json.dumps(methods).encode(), {'source': 'fixture'})},
+                now, False, fetch_packet=lambda: packet, feed_state=b.feed,
+            )
+            self.assertEqual((receipt['status'], receipt['complete']), ('INCOMPLETE', False))
+            self.assertEqual((receipt['dispatch']['eligible'], receipt['dispatch']['reason']), (False, 'BATCH_INCOMPLETE'))
+            self.assertEqual(len(receipt['missing']), 1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            b, episode, air_date, inbox, methods, packet = self._setup(tmp, brief_withheld=True)
+            receipt = m.evaluate(
+                episode, air_date, b.brief_path,
+                {'inbox': lambda: (json.dumps(inbox).encode(), {'source': 'fixture'}),
+                 'method': lambda: (json.dumps(methods).encode(), {'source': 'fixture'})},
+                now, False, fetch_packet=lambda: packet, feed_state=b.feed,
+            )
+            self.assertEqual((receipt['status'], receipt['complete']), ('INCOMPLETE', False))
+            self.assertEqual(receipt['handoff']['status'], 'FEED_BRIEF_NOT_DELIVERED')
+
+
 if __name__ == '__main__':
     unittest.main()

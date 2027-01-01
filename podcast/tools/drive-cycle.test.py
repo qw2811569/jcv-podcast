@@ -2983,7 +2983,7 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
                 command[3] = command[3].replace('sendOpsAlert({',
                     'sendOpsAlert({env:{},transport:async()=>({outcome:"sent"}),')
                 return subprocess.run(command, **kw)
-            expected_text = '研究重點這次核對不過，這一批沒送它（當天前面送過的仍在）；其他新檔已送'
+            expected_text = '研究重點核對不過，它帶的原件這次沒送'
             # Pack 1 already delivered brief + numbers; 18:40 mismatched -> new wording, NO numbers-missing suffix, dedupes.
             st_has_num = {
                 'status': 'DONE', 'date': self.fri_date, 'slot': 'fri', 'feed_number': 2, 'stage': 'upload',
@@ -3064,6 +3064,156 @@ class NumbersFirstSupplementFlow(unittest.TestCase):
             script3, body3 = calls[-1]
             self.assertIn(old_title, script3)
             self.assertNotIn('研究重點會在 18:40 那包送', body3)
+
+    def test_jp122_ep86_1840_already_published_quiet_exit_when_pack1_done(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir(); runs = root / 'runs'
+            date = '2027-01-01'
+            ready1, deliv1, _ = self._pack_fixture(root, episode='ep86', date=date, slot='fri', feed_number=1, core_ready=True)
+            (state / f'{date}-fri-1.json').write_text(json.dumps({
+                'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 1,
+                'preparation': ready1, 'upload': deliv1,
+            }))
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2027, 1, 1, 10, 40, tzinfo=datetime.timezone.utc).astimezone(tz)
+            def wait_pub(command, **kwargs):
+                return subprocess.CompletedProcess(command, 3, json.dumps({
+                    'status': 'STOPPED', 'episode': 'ep86', 'reason': 'EPISODE_ALREADY_PUBLISHED',
+                    'failure_reason': 'EPISODE_ALREADY_PUBLISHED'}), '')
+            stdout_buf, stderr_buf = io.StringIO(), io.StringIO()
+            alert_returns = []
+            orig_alert = m.alert_friday_stop
+            def spy_alert(*a, **kw):
+                val = orig_alert(*a, **kw)
+                alert_returns.append(val)
+                return val
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=wait_pub), \
+                    patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    patch.object(m, 'api_upload', side_effect=AssertionError('must not upload')), \
+                    patch.object(m, 'publish_failure_notice', side_effect=AssertionError('must not publish failure notice')), \
+                    patch.object(m, 'alert_friday_stop', side_effect=spy_alert), \
+                    patch.object(m, 'batch_receipt_after_feed', side_effect=AssertionError('must not run batch receipt')), \
+                    contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+                code = m.main(['--state-root', str(state), '--run-root', str(runs)])
+            self.assertEqual(code, 0)
+            self.assertIn('這集已上架，不用再放', stderr_buf.getvalue())
+            out = json.loads(stdout_buf.getvalue().strip().splitlines()[-1])
+            self.assertEqual((out['status'], out['external_mutations']), ('ALREADY_PUBLISHED', 0))
+            self.assertFalse((state / f'{date}-fri-2.json').exists())
+            self.assertTrue((state / f'noops/{date}-fri-2.json').is_file())
+            self.assertEqual(alert_returns, [None])
+            # Rerun stays quiet with exit 0 and does not call wait-drive-session again.
+            stderr_buf2 = io.StringIO()
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), \
+                    patch.object(m.subprocess, 'run', side_effect=AssertionError('must reuse noop')), \
+                    patch.object(m, 'after_feed', return_value=None), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr_buf2):
+                code2 = m.main(['--state-root', str(state), '--run-root', str(runs)])
+            self.assertEqual(code2, 0)
+            self.assertIn('這集已上架，不用再放', stderr_buf2.getvalue())
+
+    def test_jp122_supplement_already_published_exits_quietly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state = root / 'state'; state.mkdir()
+            date = '2027-01-01'
+            ready1, deliv1, _ = self._pack_fixture(root, episode='ep86', date=date, slot='fri', feed_number=1, core_ready=False)
+            p1_done = {'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 1,
+                       'preparation': ready1, 'upload': deliv1}
+            stderr_buf = io.StringIO()
+            with patch.object(m, 'verify_upload_receipt', side_effect=lambda r, d: d), \
+                    contextlib.redirect_stderr(stderr_buf):
+                res = m.execute_supplement(
+                    datetime.datetime(2027, 1, 1, 16, 10, tzinfo=m.TAIPEI), state,
+                    lambda *a, **kw: {'status': 'STOPPED', 'episode': 'ep86', 'reason': 'EPISODE_ALREADY_PUBLISHED',
+                                      'pointer': {'failure_reason': 'EPISODE_ALREADY_PUBLISHED'}},
+                    self.fail, p1_done)
+            self.assertEqual((res['status'], res['external_mutations']), ('ALREADY_PUBLISHED', 0))
+            self.assertIn('這集已上架，不用再放', stderr_buf.getvalue())
+            self.assertTrue((state / f'noops/{date}-fri-supplement.json').is_file())
+            self.assertIsNone(m.alert_friday_stop(res, coordination=root / 'coord.md', notification_root=root, runner=self.fail))
+
+    def test_jp122_all_five_failure_scenarios_notify(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); coord = root / 'coord.md'
+            calls = []
+            def runner(command, **kw):
+                calls.append((command[3], command[-1]))
+                return subprocess.CompletedProcess(command, 0, '{"action":"notified"}', '')
+            date = '2027-01-08'
+
+            # 1) Registry unreadable -> STOPPED, notifies.
+            r1 = m.alert_friday_stop({
+                'status': 'STOPPED', 'date': date, 'slot': 'fri', 'feed_number': 1,
+                'stage': 'prepare', 'reason': 'LOCAL_SOURCE_IO_EIO', 'episode': 'ep88',
+            }, coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual(r1['reason'], 'LOCAL_SOURCE_IO_EIO')
+
+            # 2) Wrong status -> STOPPED, notifies.
+            r2 = m.alert_friday_stop({
+                'status': 'STOPPED', 'date': date, 'slot': 'fri', 'feed_number': 1,
+                'stage': 'prepare', 'reason': 'CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED', 'episode': 'ep88',
+            }, coordination=coord, notification_root=root, runner=runner)
+            self.assertIsNotNone(r2)
+
+            # 3) Already published BUT pack 1 NOT sent (pack 1 and Friday 18:40 fallback_first) -> notifies clearly.
+            for extra, expected_key in (({'feed_number': 1}, f'{date}-fri-1'),
+                                        ({'feed_number': 1, 'fallback_first': True}, f'{date}-fri-2')):
+                r3 = m.alert_friday_stop({
+                    'status': 'STOPPED', 'date': date, 'slot': 'fri',
+                    'stage': 'prepare', 'reason': 'EPISODE_ALREADY_PUBLISHED', 'episode': 'ep88', **extra,
+                }, coordination=coord, notification_root=root, runner=runner)
+                self.assertEqual((r3['key'], r3['reason']), (expected_key, 'EPISODE_ALREADY_PUBLISHED'))
+                self.assertIn('這集已上架，第一包沒送過', calls[-1][1])
+
+            # 4) Brief not produced (NO_NEW_FILES with brief_missing=True AND DONE terminal with missing producer brief) -> notifies.
+            r4a = m.alert_friday_stop({
+                'status': 'NO_NEW_FILES', 'date': date, 'slot': 'fri', 'feed_number': 'supplement',
+                'brief_missing': True, 'first_pack_numbers_ready': False, 'episode': 'ep88',
+            }, coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual((r4a['status'], r4a['reason']), ('FRIDAY_FEED_BRIEF_MISSING', 'BRIEF_NOT_PRODUCED'))
+            self.assertIn(json.dumps('缺研究重點')[1:-1], calls[-1][0])
+            self.assertIn('研究重點沒產出，它帶的原件這次沒送', calls[-1][1])
+            self.assertIn('今天的數字也還沒送到', calls[-1][1])
+
+            r4b = m.alert_friday_stop({
+                'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 2, 'stage': 'upload',
+                'preparation': {'episode': 'ep88', 'status': 'READY_PARTIAL', 'numbers_ready': True,
+                                'core_gaps': ['ep88/cowork/brief.research.json: missing producer brief']},
+            }, coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual((r4b['status'], r4b['reason']), ('FRIDAY_FEED_BRIEF_MISSING', 'BRIEF_NOT_PRODUCED'))
+            self.assertIn('研究重點沒產出，它帶的原件這次沒送', calls[-1][1])
+            self.assertNotIn('今天的數字也還沒送到', calls[-1][1])
+
+            # 5) Brief verification failed -> notifies with updated wording.
+            r5 = m.alert_friday_stop({
+                'status': 'DONE', 'date': date, 'slot': 'fri', 'feed_number': 2, 'stage': 'upload',
+                'preparation': {'episode': 'ep88', 'status': 'READY_PARTIAL', 'numbers_ready': True,
+                                'brief_withheld': 'SOURCE_REFERENCE_BINDING_MISMATCH: ep88/r.json'},
+            }, coordination=coord, notification_root=root, runner=runner)
+            self.assertEqual(r5['status'], 'FRIDAY_FEED_BRIEF_WITHHELD')
+            self.assertIn('研究重點核對不過，它帶的原件這次沒送', calls[-1][1])
+
+            # End-to-end: main() with pack 1 absent and EPISODE_ALREADY_PUBLISHED returns exit 3 and notifies.
+            state = root / 'state-nopack1'; state.mkdir()
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return cls(2027, 1, 8, 10, 40, tzinfo=datetime.timezone.utc).astimezone(tz)
+            def wait_pub(command, **kwargs):
+                return subprocess.CompletedProcess(command, 3, json.dumps({
+                    'status': 'STOPPED', 'episode': 'ep88', 'reason': 'EPISODE_ALREADY_PUBLISHED',
+                    'failure_reason': 'EPISODE_ALREADY_PUBLISHED'}), '')
+            with patch.object(m.datetime, 'datetime', Clock), patch.object(m.platform, 'system', return_value='Darwin'), \
+                    patch.object(m, 'require_development_host'), patch.object(m.subprocess, 'run', side_effect=wait_pub), \
+                    patch.object(m, 'publish_failure_notice', return_value=None), \
+                    patch.object(m, 'record_stop_alert') as alert_mock, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                code = m.main(['--state-root', str(state), '--run-root', str(root / 'runs-nopack1')])
+            self.assertEqual(code, 3)
+            self.assertEqual(alert_mock.call_args.args[0]['status'], 'STOPPED')
+            self.assertEqual(alert_mock.call_args.args[0]['reason'], 'EPISODE_ALREADY_PUBLISHED')
 
 
 if __name__ == '__main__': unittest.main()

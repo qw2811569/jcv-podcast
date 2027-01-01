@@ -179,8 +179,10 @@ def load_brief(path, episode, air_date, schema_root):
     items = [{'role': ref['role'], 'path': ref['path'], 'bytes': ref['bytes'], 'sha256': ref['sha256'],
               'route': item['route'], 'inbox_name': item['inbox_name']}
              for ref, item in zip(brief['required_inputs'], plan['items'])]
+    brief_uploaded = plan.get('brief_uploaded', True)
     brief_item = {'role': 'brief', 'path': episode + '/cowork/brief.research.json', 'bytes': len(raw),
-                  'sha256': sha256_bytes(raw), 'route': 'inbox', 'inbox_name': plan['brief_name']}
+                  'sha256': sha256_bytes(raw), 'route': 'inbox' if brief_uploaded else 'boundary',
+                  'inbox_name': plan['brief_name']}
     return brief, brief_item, items, plan['registry_probe']
 
 
@@ -441,6 +443,11 @@ def check_handoff(state_root, episode, brief, packet_sha, brief_row):
         return {**out, 'status': 'FEED_OTHER_BATCH'}
     if upload.get('packet_id') != PACKET_ID or packet_sha is None or upload.get('packet_raw_sha256') != packet_sha:
         return {**out, 'status': 'FEED_PACKET_MISMATCH'}
+    if brief_row.get('status') == 'NOT_TRANSPORTED':
+        out['brief_delivered_by'] = []
+        if (state.get('preparation') or {}).get('brief_withheld'):
+            return {**out, 'status': 'FEED_BRIEF_NOT_DELIVERED'}
+        return {**out, 'status': 'VERIFIED'}
     delivered_by = []
     for key, run in states.items():
         done = run.get('upload') if isinstance(run.get('upload'), dict) else {}
@@ -515,7 +522,7 @@ def evaluate(episode, air_date, brief_path, listings, now, replay, tags=(), fetc
     complete = arrived and packet['status'] == 'VERIFIED' and handoff['status'] == 'VERIFIED'
     if complete:
         reason = 'REPLAY_ONLY' if replay else 'BATCH_COMPLETE'
-    elif brief_row['status'] != 'VERIFIED':
+    elif brief_row['status'] not in ('VERIFIED', 'NOT_TRANSPORTED'):
         reason = 'BRIEF_NOT_ON_DRIVE'
     elif conflicts:
         reason = 'BATCH_CONFLICT'

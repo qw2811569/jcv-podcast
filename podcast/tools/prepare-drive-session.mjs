@@ -32,6 +32,8 @@ const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', im
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 // 每日產業地圖評分底稿有效期限；續簽恢復當日供應後移除此常數與說明。
 const INDUSTRY_MAP_LAST_DATE = '2026-12-31'
+// 2027-01-08 (EP88) 起 brief.research.json 照產照讀，但不再上傳到寫稿端 inbox。
+export const NO_BRIEF_UPLOAD_FROM = '2027-01-08'
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // The formal reader routes these brief inputs by a separate method/code boundary, not through the raw packet.
 export const routedOutsidePacket = (relative, episode, slot) => METHOD_FILES.includes(relative)
@@ -119,6 +121,15 @@ function formatFlowYi(flow) {
   return `${value > 0 ? '+' : ''}${value.toFixed(1)} 億`
 }
 
+function formatTurnoverYi(turnoverNtd) {
+  if (typeof turnoverNtd !== 'number' || !Number.isFinite(turnoverNtd) || turnoverNtd <= 0) {
+    return '沒有'
+  }
+  const rounded = Math.round((turnoverNtd / 1e8) * 10) / 10
+  if (rounded <= 0) return '沒有'
+  return `${rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} 億`
+}
+
 function flowFreshnessTag(tradeDate, fetched) {
   if (!fetched || !isValidCalendarDate(tradeDate)) return '抓取時間不明'
   return fetched.comparable < `${tradeDate} 21:30:00.000` ? '當天版，證交所晚上會修正' : '已是修正後'
@@ -187,18 +198,26 @@ function evaluateMarketPackCandidate(rawOrPack) {
       if (!byKey.has(`twse:${d}`) || !byKey.has(`tpex:${d}`)) return { ok: false }
     }
     const evidenceFetched = new Map()
+    const turnoverMetricFetched = new Map()
+    const indexPrimaryFetched = new Map()
+    const recordFetched = (map, key, parsed) => {
+      if (!map.has(key)) map.set(key, parsed)
+      else if (parsed === null || map.get(key) === null) map.set(key, null)
+      else map.set(key, parsed)
+    }
     if (Array.isArray(pack.source_evidence)) {
       for (const item of pack.source_evidence) {
-        if (item?.role === 'flow_primary' && item.market && item.returned_date) {
-          const key = `${item.market}:${item.returned_date}`
-          const parsed = normalizeTaipeiTimestamp(item.fetched_at)
-          if (!evidenceFetched.has(key)) {
-            evidenceFetched.set(key, parsed)
-          } else if (parsed === null || evidenceFetched.get(key) === null) {
-            evidenceFetched.set(key, null)
-          } else {
-            evidenceFetched.set(key, parsed)
-          }
+        if (!item?.market || !item?.returned_date) continue
+        const key = `${item.market}:${item.returned_date}`
+        const parsed = normalizeTaipeiTimestamp(item.fetched_at)
+        if (item.role === 'flow_primary') {
+          recordFetched(evidenceFetched, key, parsed)
+        }
+        if (Array.isArray(item.metric_paths) && item.metric_paths.includes(`rows[date=${item.returned_date},market=${item.market}].turnover_ntd`)) {
+          recordFetched(turnoverMetricFetched, key, parsed)
+        }
+        if (item.role === 'index_primary') {
+          recordFetched(indexPrimaryFetched, key, parsed)
         }
       }
     }
@@ -210,11 +229,24 @@ function evaluateMarketPackCandidate(rawOrPack) {
       lines.push(`  - ${label}法人淨額（億元）：`)
       for (const row of rows) {
         const evKey = `${row.market}:${row.date}`
-        const fetched = evidenceFetched.has(evKey) ? evidenceFetched.get(evKey) : fallbackFetched
+        const flowFetched = evidenceFetched.has(evKey) ? evidenceFetched.get(evKey) : fallbackFetched
+        const turnoverFetched = turnoverMetricFetched.has(evKey)
+          ? turnoverMetricFetched.get(evKey)
+          : (indexPrimaryFetched.has(evKey) ? indexPrimaryFetched.get(evKey) : fallbackFetched)
         const it = formatFlowYi(row.institutional_flows.investment_trust)
         const total = formatFlowYi(row.institutional_flows.three_major_total)
-        const tag = flowFreshnessTag(row.date, fetched)
-        lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${fetched ? fetched.display : '不明'}，${tag}）`)
+        const turnover = formatTurnoverYi(row.turnover_ntd)
+        const flowTag = flowFreshnessTag(row.date, flowFetched)
+        const turnoverTag = flowFreshnessTag(row.date, turnoverFetched)
+        const flowDisplay = flowFetched ? flowFetched.display : '不明'
+        const turnoverDisplay = turnoverFetched ? turnoverFetched.display : '不明'
+        if (turnover === '沒有') {
+          lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${flowDisplay}，${flowTag}）｜成交值 沒有`)
+        } else if (flowDisplay === turnoverDisplay && flowTag === turnoverTag) {
+          lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}｜成交值 ${turnover}（抓取 ${flowDisplay}，${flowTag}）`)
+        } else {
+          lines.push(`    - ${row.date}：${shortLabel} ${it}｜三大法人合計 ${total}（抓取 ${flowDisplay}，${flowTag}）｜成交值 ${turnover}（抓取 ${turnoverDisplay}，${turnoverTag}）`)
+        }
       }
     }
     lines.push('  - 這週合計用這張表加，不要拿上一集口播的數字加。')
@@ -265,7 +297,7 @@ export function selectBestInstitutionalPack(shippedCandidateRows, episode) {
   }
 }
 
-function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath }) {
+function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressedIndustryMapPath, omitBriefPath = null }) {
   return [...new Set(allGaps)].filter(gap => {
     const isCardGap = gap.startsWith('card-materials: ')
     let body = isCardGap ? gap.slice('card-materials: '.length) : gap
@@ -274,6 +306,7 @@ function selectFirstScreenGaps(allGaps, { supplement, deliveredPaths, suppressed
     if (colon <= 0) return true
     const gapPath = body.slice(0, colon)
     const reason = body.slice(colon + 1).trim()
+    if (omitBriefPath && gapPath === omitBriefPath) return false
     if (!FILTERABLE_MISSING_REASONS.has(reason)) return true
     if (suppressedIndustryMapPath && gapPath === suppressedIndustryMapPath) return false
     if (supplement && isCardGap && deliveredPaths?.has(gapPath)) return false
@@ -291,7 +324,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
   if (supplement && (dryrun || lateFirst || feedNumber !== 1 || !previousManifest)) throw Error('SUPPLEMENT_REQUIRES_FIRST_FEED_MANIFEST')
   if (lateFirst && (dryrun || feedNumber !== 1 || entry.slot_type !== 'fri')) throw Error('LATE_FIRST_FRIDAY_FEED_1_ONLY')
-  if (!dryrun && (snapshot.active_episode !== episode || entry.status !== 'in_production' || !isFormalIdentity(snapshot.identity, macLocal, { formalRoot }))) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+  if (!dryrun) {
+    if (snapshot.active_episode !== episode || !isFormalIdentity(snapshot.identity, macLocal, { formalRoot })) throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+    if (entry.status === 'published') throw Error('EPISODE_ALREADY_PUBLISHED')
+    if (entry.status !== 'in_production') throw Error('CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED')
+  }
   const files = new Map()
   for (const row of snapshot.files) {
     safeRelative(row.path)
@@ -334,6 +371,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   if (replayPacket && !dryrun) throw Error('REPLAY_ONLY_IN_DRYRUN')
   if (packet.episode !== episode || packet.air_date !== entry.air_date || packet.slot !== entry.slot_type) throw Error('PACKET_REGISTRY_MISMATCH')
   if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
+  const omitBriefUpload = packet.air_date >= NO_BRIEF_UPLOAD_FROM
   const warnings = []
   const coreGaps = [], otherGaps = []
   const brief = readJson(`${episode}/cowork/brief.research.json`)
@@ -584,6 +622,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   }
   const candidateFiles = [], heldChanges = [], superseded = [], skippedCardFiles = []
   for (const [relative, raw] of files) {
+    if (omitBriefUpload && relative === `${episode}/cowork/brief.research.json`) continue
     if (mainlineSupplement && relative === mainline?.path) continue
     const old = previouslyDelivered.get(relative)
     if (old) {
@@ -695,10 +734,16 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
   const briefInPack = files.has(`${episode}/cowork/brief.research.json`) && boundCount > 0
   const supplementPromise = (feedNumber === 1 && !supplement && !lateFirst && !dryrun && !researchReadyCore)
     ? (briefInPack
-      ? `\n研究重點已經在這一包，照它寫。還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就一起讀，兩份說法不同時以那一份為準。已經錄完就不改稿，也不換 Notion 頁。`
+      ? (omitBriefUpload
+        ? `\n還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就一起讀，兩份說法不同時以那一份為準。已經錄完就不改稿，也不換 Notion 頁。`
+        : `\n研究重點已經在這一包，照它寫。還缺的原件列在上面「本次缺件」。交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就一起讀，兩份說法不同時以那一份為準。已經錄完就不改稿，也不換 Notion 頁。`)
       : packet.slot === 'wed'
-        ? `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。`
-        : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`)
+        ? (omitBriefUpload
+          ? `\n有些原件還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交。已經錄完就不改稿，也不換 Notion 頁。`
+          : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:30 還沒有，就是今天不會來了，照這一包交，缺件寫「研究重點沒到」。已經錄完就不改稿，也不換 Notion 頁。`)
+        : (omitBriefUpload
+          ? `\n有些原件還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`
+          : `\n研究重點還沒到。先用這一包寫，不要停下來等；交件前再看一次 inbox，有 START-HERE-${episode.toUpperCase()}-supplement.md 就讀完再交，兩份說法不同時以那一份為準。過了 17:10 還沒有，就改看 18:40 的 START-HERE-${episode.toUpperCase()}-feed-2.md。已經錄完就不改稿，也不換 Notion 頁。`))
     : ''
   const numbersMissingNote = (!dryrun && !numbersReady)
     ? (supplement
@@ -713,7 +758,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
           : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字還沒到齊。包裡的盤前檔是更早的數字，不要寫成當天的；到了會跟補送一起來。`)
         : `\n${fullDate(expectedNumbersDate)} 的官方收盤數字到這一批還是沒到齊。`)
     : ''
-  const supplementHasBrief = supplement && candidateFiles.some(row => row.relative === `${episode}/cowork/brief.research.json`)
+  const briefInputPaths = new Set((brief?.required_inputs ?? []).map(ref => ref.path))
+  const supplementHasBrief = omitBriefUpload
+    ? (supplement && files.has(`${episode}/cowork/brief.research.json`) && boundCount > 0
+      && candidateFiles.some(row => briefInputPaths.has(row.relative)))
+    : (supplement && candidateFiles.some(row => row.relative === `${episode}/cowork/brief.research.json`))
   const supplementBroughtNumbers = !dryrun && supplement && numbersReady && previousManifest.numbers_ready !== true
   const supplementNumbersNote = supplementBroughtNumbers
     ? `\n${fullDate(expectedNumbersDate)} 的官方收盤數字在這一包，第一包沒有。`
@@ -771,6 +820,8 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       priorEpisode,
       slot: packet.slot,
       dataAsOf: packet.data_as_of,
+      airDate: packet.air_date,
+      omitBriefUpload,
       feedNumber,
       supplement,
       lateFirst,
@@ -788,12 +839,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, macLocal
       supplement,
       deliveredPaths: supplementDeliveredPaths,
       suppressedIndustryMapPath: industryMapNote ? `${episode}/cowork/industry-map-packet.json` : null,
+      omitBriefPath: omitBriefUpload ? `${episode}/cowork/brief.research.json` : null,
     })
     firstScreenGapBlock = firstScreenGaps.length ? firstScreenGaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無缺件'
   }
   const supplementKind = (supplementHasBrief && supplementBroughtNumbers)
-    ? '研究重點和數字補送'
-    : supplementHasBrief ? '研究重點補送'
+    ? (omitBriefUpload ? '原件和數字補送' : '研究重點和數字補送')
+    : supplementHasBrief ? (omitBriefUpload ? '原件補送' : '研究重點補送')
     : supplementBroughtNumbers ? '數字補送' : '補送'
   const heading = supplement ? `# ${episode.toUpperCase()} 原料，${supplementKind}` : `# ${episode.toUpperCase()} 原料，第 ${feedNumber} 次放料`
   const supersededSection = superseded.length
