@@ -98,8 +98,12 @@ Path({str(args_file)!r}).write_text(json.dumps({{"argv": sys.argv[1:], "reasons"
 
 cfg = json.loads(Path({str(mode_file)!r}).read_text())
 mode = cfg["mode"]
+if cfg.get("stderr"):
+    sys.stderr.write(cfg["stderr"])
+    sys.stderr.flush()
 if mode == "crash":
-    sys.stderr.write("boom\\n")
+    if not cfg.get("stderr"):
+        sys.stderr.write("boom\\n")
     sys.exit(2)
 if mode == "timeout":
     import subprocess as sp
@@ -108,8 +112,13 @@ if mode == "timeout":
         Path(cfg["child_pid_file"]).write_text(str(child.pid))
     time.sleep(5)
     sys.exit(0)
+if mode == "signal":
+    import os, signal
+    os.kill(os.getpid(), signal.SIGKILL)
+if mode == "busy":
+    sys.exit(75)
 if mode == "no_receipt":
-    sys.exit(0)
+    sys.exit(int(cfg.get("rc", 0)))
 
 out_dir = Path(cfg["receipts_dir"]) / args.target
 out_dir.mkdir(parents=True, exist_ok=True)
@@ -291,22 +300,55 @@ class ReplayGateTest(unittest.TestCase):
             proc = self._run_cli(env, env["sha_a"], sha_b)
             self.assertEqual(proc.returncode, 76, proc.stderr)
 
-    def test_program_errors_and_timeout_exit_1(self) -> None:
+    def test_program_errors_and_bad_results_exit_1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            for case_name, payload in (
+                ("crash", {"mode": "crash", "receipts_dir": str(env["receipts"]), "receipt": {}}),
+                ("short_compared", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, compared_ep82=1)}),
+                ("bad_expectation", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, expect_ok=False)}),
+            ):
+                with self.subTest(case=case_name):
+                    env["mode"].write_text(json.dumps(payload))
+                    proc = self._run_cli(env, env["sha_a"], sha_b, timeout="10")
+                    self.assertEqual(proc.returncode, 1, f"{case_name}: out={proc.stdout} err={proc.stderr}")
+            # Missing replay.py -> still exit 1 (not 75)
+            missing_env = {**env, "script": Path(tmp) / "nonexistent-replay.py"}
+            proc_miss = self._run_cli(missing_env, env["sha_a"], sha_b, timeout="10")
+            self.assertEqual(proc_miss.returncode, 1, f"missing script: out={proc_miss.stdout} err={proc_miss.stderr}")
+
+    def test_unfinished_four_cases_return_75_with_tail_and_kill_grandchild(self) -> None:
+        head_mark = "HEAD_SHOULD_BE_CUT_"
+        tail_mark = "TAIL_MUST_SHOW"
+        long_err = head_mark + ("x" * 340) + tail_mark + "\n"
         with tempfile.TemporaryDirectory() as tmp:
             env = self._setup_env(Path(tmp))
             sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
             child_pid_file = Path(tmp) / "grandchild.pid"
-            for case_name, payload, timeout in (
-                ("crash", {"mode": "crash", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
-                ("no_receipt", {"mode": "no_receipt", "receipts_dir": str(env["receipts"]), "receipt": {}}, "10"),
-                ("short_compared", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, compared_ep82=1)}, "10"),
-                ("bad_expectation", {"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, expect_ok=False)}, "10"),
-                ("timeout", {"mode": "timeout", "receipts_dir": str(env["receipts"]), "receipt": {}, "child_pid_file": str(child_pid_file)}, "1"),
-            ):
+            unfinished_file = env["state"] / f"unfinished-{env['sha_a']}-{sha_b}.json"
+            cases = (
+                ("timeout", "超過時限", {"mode": "timeout", "receipts_dir": str(env["receipts"]), "receipt": {}, "child_pid_file": str(child_pid_file), "stderr": long_err}, "1"),
+                ("signal", "被訊號砍掉", {"mode": "signal", "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": long_err}, "10"),
+                ("busy", "結束碼 75", {"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": long_err}, "10"),
+                ("no_receipt_rc0", "未產出收據", {"mode": "no_receipt", "rc": 0, "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": long_err}, "10"),
+                ("no_receipt_rc1", "未產出收據", {"mode": "no_receipt", "rc": 1, "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": long_err}, "10"),
+            )
+            for case_name, kind_label, payload, timeout in cases:
                 with self.subTest(case=case_name):
+                    unfinished_file.unlink(missing_ok=True)
                     env["mode"].write_text(json.dumps(payload))
                     proc = self._run_cli(env, env["sha_a"], sha_b, timeout=timeout)
-                    self.assertEqual(proc.returncode, 1, f"{case_name}: out={proc.stdout} err={proc.stderr}")
+                    self.assertEqual(proc.returncode, 75, f"{case_name}: out={proc.stdout} err={proc.stderr}")
+                    self.assertIn(kind_label, proc.stdout)
+                    self.assertIn(kind_label, proc.stderr)
+                    self.assertIn(tail_mark, proc.stdout)
+                    self.assertNotIn(head_mark, proc.stdout)
+                    self.assertIn(tail_mark, proc.stderr)
+                    self.assertNotIn(head_mark, proc.stderr)
+                    saved = json.loads(unfinished_file.read_text(encoding="utf-8"))
+                    self.assertEqual(saved["count"], 1)
+                    self.assertEqual(saved["last_kind"], kind_label)
             self.assertTrue(child_pid_file.is_file(), "timeout fake replay must spawn grandchild")
             child_pid = int(child_pid_file.read_text().strip())
             deadline = time.monotonic() + 1.0
@@ -319,6 +361,60 @@ class ReplayGateTest(unittest.TestCase):
                     alive = False
                     break
             self.assertFalse(alive, f"grandchild process {child_pid} survived replay timeout")
+
+    def test_unfinished_third_consecutive_returns_76_and_finished_resets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = self._setup_env(Path(tmp))
+            sha_b = self._commit_manifest_and_result(env["repo"], "B", H1, [])
+            unfinished_file = env["state"] / f"unfinished-{env['sha_a']}-{sha_b}.json"
+
+            # 1st -> 75, 2nd -> 75, 3rd -> 76 with exact message and last reason
+            env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": "disk slow 1\n"}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 2)
+            env["mode"].write_text(json.dumps({"mode": "no_receipt", "rc": 1, "receipts_dir": str(env["receipts"]), "receipt": {}, "stderr": "last-cause-marker\n"}))
+            r3 = self._run_cli(env, env["sha_a"], sha_b)
+            self.assertEqual(r3.returncode, 76, f"out={r3.stdout} err={r3.stderr}")
+            self.assertIn("重跑工具連 3 次沒跑完", r3.stdout)
+            self.assertIn("last-cause-marker", r3.stdout)
+            self.assertIn("未產出收據", r3.stdout)
+            self.assertIn("重跑工具連 3 次沒跑完", r3.stderr)
+            self.assertIn("last-cause-marker", r3.stderr)
+
+            # Reset on finished pass (rc=0)
+            unfinished_file.unlink(missing_ok=True)
+            env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            env["mode"].write_text(json.dumps({"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b)}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 0)
+            self.assertFalse(unfinished_file.exists())
+            env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+            (env["receipts"] / "formal-root" / f"{sha_b}.json").unlink()
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
+
+            # Reset on finished fail (bad expectation -> rc=1)
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            env["mode"].write_text(json.dumps({"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, expect_ok=False)}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 1)
+            self.assertFalse(unfinished_file.exists())
+            env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
+
+            # Reset on finished unreasoned diff (rc=76)
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            diff_raw = {"episode": "EP84", "file": "out.json", "old_sha256": H0, "new_sha256": H1, "reason": None}
+            env["mode"].write_text(json.dumps({"mode": "ok", "receipts_dir": str(env["receipts"]), "receipt": _make_receipt("formal-root", env["sha_a"], sha_b, diffs=[diff_raw], result="fail")}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 76)
+            self.assertFalse(unfinished_file.exists())
+            (env["receipts"] / "formal-root" / f"{sha_b}.json").unlink()
+            env["mode"].write_text(json.dumps({"mode": "busy", "receipts_dir": str(env["receipts"]), "receipt": {}}))
+            self.assertEqual(self._run_cli(env, env["sha_a"], sha_b).returncode, 75)
+            self.assertEqual(json.loads(unfinished_file.read_text(encoding="utf-8"))["count"], 1)
 
     def test_multi_commit_first_parent_chaining_amendment_and_off_mainline(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
