@@ -702,6 +702,8 @@
     "tools/testlib/q3-reveal-fixture.mjs",
     "tools/testlib/r059-job-mutations.mjs",
     "tools/testlib/workspace-fixture.mjs",
+    "tools/lib/tpex-corporate-actions.mjs",
+    "tools/lib/tpex_ledger.py",
     "tools/transcribe-mlx.py",
     "tools/transcribe-words-parallel.py",
     "tools/transcribe.py",

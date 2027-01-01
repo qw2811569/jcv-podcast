@@ -19,6 +19,7 @@ import crypto from 'node:crypto'
 import { supportsOfficialRelay, fetchViaOfficialRelay, officialRelayEnabled } from './official-vm-transport.mjs'
 import { recordPostcloseStepResult } from './postclose-step-result.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
+import { readTpexLedger, selectTpexEvents } from './tpex-corporate-actions.mjs'
 
 export const TWSE_NO_DATA_STATUS = '很抱歉，沒有符合條件的資料!'
 
@@ -579,15 +580,20 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
     })
   }
 
-  const ledgerPath = path.join(podcastDir, 'data/tpex-corporate-actions.json')
+  const excluded = { twse: new Map(), tpex: new Map() }
+  const { ledger } = readTpexLedger({ podcastDir })
   const ledgerUsed = []
-  if (fs.existsSync(ledgerPath)) {
-    const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'))
-    for (const [code, codeEvents] of Object.entries(ledger.events ?? {})) {
+  if (ledger) {
+    const selected = selectTpexEvents(ledger, { start: baseline, end: endDate, includeStart: false, ignoreKeys: liveKeys })
+    for (const item of selected.excluded) {
+      const list = excluded.tpex.get(item.stock_id) ?? []
+      list.push(item)
+      excluded.tpex.set(item.stock_id, list)
+    }
+    for (const [code, codeEvents] of selected.events.entries()) {
       if (!/^[1-9]\d{3}$/.test(code)) continue
       for (const event of codeEvents) {
         const date = String(event.date ?? '')
-        if (!date || date <= baseline || date > endDate || liveKeys.has(`${code}:${date}`)) continue
         const validated = validateCorporateActionNumbers(
           {
             cash_dividend: parseOfficialNumber(event.cash, { table: 'corporate_action_event', field: 'cash_dividend', strictNumericType: true }),
@@ -605,7 +611,7 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
         ledgerUsed.push(`${code}:${date}`)
       }
     }
-    if (ledgerUsed.length) {
+    if (ledgerUsed.length || excluded.tpex.size) {
       sources.push({
         source_id: 'tpex_corporate_actions_ledger',
         market: 'tpex',
@@ -623,7 +629,7 @@ export async function loadOfficialCorporateActions(baseline, endDate) {
       codeEvents.sort((a, b) => a.date.localeCompare(b.date))
     }
   }
-  return { events, sources }
+  return { events, sources, excluded }
 }
 
 /**

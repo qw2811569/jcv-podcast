@@ -1463,6 +1463,7 @@ test('13. 第一輪審查回歸：M1/M2/M3、m1-m5、同錯新輪再通知、v1.
     const weekly = runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-01T21:10:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         ran.push(script)
         if (script === 'run-research-mainline-writer-picks.mjs') throw Object.assign(Error('writer failed'), { exitCode: 1 })
@@ -1757,6 +1758,7 @@ test('15. 第二輪審查回歸：外層逾時、財報降級重抓、上週結�
     const res = runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-01T18:30:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         if (script === 'run-research-mainline-writer-picks.mjs') {
           throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
@@ -1878,6 +1880,7 @@ for item in src.iterdir():
     const res = runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-08T21:10:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         ran.push(script)
         if (script === 'settle-research-mainline.mjs') throw Object.assign(Error('ex-div missing'), { exitCode: 1 })
@@ -1898,6 +1901,7 @@ for item in src.iterdir():
     const badRes = runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-08T21:10:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) { ran2.push(script) },
       notify(_dir, title, body) { alerts2.push({ title, body }) },
     })
@@ -2456,6 +2460,7 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-01T18:30:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         if (script === 'run-research-mainline-writer-picks.mjs') {
           throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
@@ -2473,6 +2478,7 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-01T21:10:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         if (script === 'run-research-mainline-writer-picks.mjs') {
           throw Object.assign(Error('COMMAND_FAILED'), { exitCode: 124, timedOut: true, errorCode: 'ETIMEDOUT' })
@@ -2556,6 +2562,7 @@ test('16. 第三輪審查回歸：M1 main() 時鐘重試與跨午夜、M2 指令
     const res = runWeekly({
       podcastDir: f.root,
       now: new Date('2027-01-15T21:10:00+08:00'),
+      updateLedger: () => {},
       run(_dir, script) {
         events.push(`run:${script}`)
         if (writerThrows && script === 'run-research-mainline-writer-picks.mjs') {

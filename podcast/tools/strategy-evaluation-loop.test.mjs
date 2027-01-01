@@ -24,6 +24,7 @@ import {
   discoverCanonicalIssuances,
   discoverCanonicalStrategyCohorts,
   assertOperationalAsOf,
+  collectCanonicalMarketRequests,
   projectEvaluationIndex,
   produceCanonicalOutcome,
   registerCanonicalIssuances,
@@ -2268,4 +2269,58 @@ test('決議副本 bytes 被改 → BLOCK（identity 靠 SHA，不靠路徑）',
     () => runAutomaticEvaluationLoop({ podcastDir: fixture.podcastDir, asOfDate: '2026-08-16', dryRun: true }),
     /未命中已裁定 immutable SHA-256/,
   )
+})
+
+test('JP-131 collectCanonicalMarketRequests：將合併帳本凍成 data/raw/<sha>.json，live 長大後舊收據仍可重驗', async (t) => {
+  const fixture = makeLegacyFixture(t)
+  const podcastDir = fixture.podcastDir
+  const paths = canonicalEvaluationPaths(podcastDir)
+  mkdirSync(paths.sources, { recursive: true })
+  mkdirSync(join(podcastDir, 'data'), { recursive: true })
+  const sourcePath = join(paths.sources, '2026-08-14-ep48-union-total-returns.json')
+  const adapted = {
+    selectionWeekEnd: '2026-08-14',
+    evaluationWindow: { start: '2026-08-17', end: '2026-08-21' },
+    rosters: {
+      a2_live: { actual_selected_stock_ids: ['1001'] },
+      a1_shadow: { actual_selected_stock_ids: ['1001'] },
+    },
+  }
+  const basePath = join(podcastDir, 'data/tpex-corporate-actions.json')
+  const livePath = join(podcastDir, 'data/tpex-corporate-actions.live.json')
+  writeJson(basePath, {
+    windows: [{ from: '2026-08-01', to: '2026-08-14', source: 'base' }],
+    events: {},
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-14',
+    gaps: [],
+  })
+  const fetcher = fakeOfficialFetcher(podcastDir)
+
+  const c1 = await collectCanonicalMarketRequests({ podcastDir, sourcePath, adapted, fetcher })
+  const r1 = c1.requests.find((r) => r.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER')
+  assert.ok(r1)
+  assert.equal(r1.request.url, 'local:data/tpex-corporate-actions.json')
+  assert.equal(r1.response.path, `../../raw/${r1.response.sha256}.json`)
+  const snap1 = join(podcastDir, 'data/raw', `${r1.response.sha256}.json`)
+  assert.equal(existsSync(snap1), true)
+
+  // live 增加新事件後再收集一次 → 兩份 SHA 副本都存在，且第一次收集仍可重驗
+  writeJson(livePath, {
+    windows: [{ from: '2026-08-15', to: '2026-08-21', source: 'exDailyQ', as_of: '2026-08-21', source_sha256: H('live-1'), row_count: 1 }],
+    events: { '9999': [{ date: '2026-08-19', cash: 2, stock_ratio: 0, sub_ratio: 0, sub_price: 0, kind: '除息', source: 'exDailyQ', as_of: '2026-08-21' }] },
+    covered_from: '2026-08-15',
+    covered_to: '2026-08-21',
+    gaps: [],
+  })
+  const c2 = await collectCanonicalMarketRequests({ podcastDir, sourcePath, adapted, fetcher })
+  const r2 = c2.requests.find((r) => r.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER')
+  assert.notEqual(r2.response.sha256, r1.response.sha256)
+  assert.equal(existsSync(snap1), true)
+  assert.equal(existsSync(join(podcastDir, 'data/raw', `${r2.response.sha256}.json`)), true)
+
+  // 內容不變再收集一次 → 重用同一個 SHA 副本
+  const c3 = await collectCanonicalMarketRequests({ podcastDir, sourcePath, adapted, fetcher })
+  const r3 = c3.requests.find((r) => r.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER')
+  assert.equal(r3.response.sha256, r2.response.sha256)
 })

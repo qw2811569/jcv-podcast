@@ -19,12 +19,19 @@
 //
 // 用法：
 //   node tools/build-corporate-action-ledger.mjs --seed <cache.json@YYYY-MM-DD> [<cache.json@YYYY-MM-DD> ...] [--ledger <path>]
+//   node tools/build-corporate-action-ledger.mjs --update [--now <ISO>] [--podcast-dir <dir>] [--ledger <path>] [--live <path>]
 //   node tools/build-corporate-action-ledger.mjs --status [--ledger <path>]
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { fetchPinned, isTpexCommonStockId, parseTpexExDailyQActions, tpexExDailyQUrl } from './collect-reveal-scan.mjs'
+import { addCalendarDays } from './lib/calendar-date.mjs'
+import { fetchOfficial } from './lib/market-fetch.mjs'
+import { atomicWriteJson, taipeiParts } from './lib/post-close/runtime.mjs'
+import { sha256, sha256File } from './lib/sha256.mjs'
 import { parseOfficialNumber, validateCorporateActionNumbers } from './lib/strict-number.mjs'
+import { readTpexLedger, tpexLedgerPaths } from './lib/tpex-corporate-actions.mjs'
+import { sendOpsAlert } from './send-ops-alert.mjs'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const LEDGER = path.join(podcastDir, 'data/tpex-corporate-actions.json')
@@ -302,7 +309,161 @@ const parseSeedSpec = (spec, today) => {
   return { filePath, asOf }
 }
 
-function main() {
+const SETTLE_DAYS = 35
+const REV_TOL = 1e-8
+const REV_FIELDS = ['cash', 'stock_ratio', 'sub_ratio', 'sub_price']
+const monthRange = (ym) => {
+  const [y, m] = ym.split('-').map(Number)
+  const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`
+  return { from: `${ym}-01`, to: addCalendarDays(next, -1) }
+}
+const fileHash = (p) => fs.existsSync(p) ? sha256File(p) : null
+const listMonths = (fromYm, toYm) => {
+  let [y, m] = fromYm.split('-').map(Number)
+  const [ey, em] = toYm.split('-').map(Number)
+  const out = []
+  while (y < ey || (y === ey && m <= em)) {
+    out.push(`${y}-${String(m).padStart(2, '0')}`)
+    if (++m > 12) { m = 1; y += 1 }
+  }
+  return out
+}
+const numsOf = (e) => ({ cash: Number(e.cash), stock_ratio: Number(e.stock_ratio), sub_ratio: Number(e.sub_ratio), sub_price: Number(e.sub_price) })
+const diffFields = (a, b) => REV_FIELDS.filter((f) => Math.abs(Number(a[f]) - Number(b[f])) > REV_TOL)
+const taipeiSec = (iso) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(iso))
+const deriveKind = (a) => (a.cash_dividend > 0 ? ((a.stock_dividend_ratio > 0 || a.subscription_ratio > 0) ? '除權息' : '除息') : (a.stock_dividend_ratio > 0 ? '除權' : (a.subscription_ratio > 0 ? '現金增資' : '')))
+const clipWindowOutside = (w, ms, me) => {
+  if (!w || !isValidIsoDate(w.from) || !isValidIsoDate(w.to) || w.to < ms || w.from > me) return [w]
+  const out = []
+  if (w.from < ms) out.push({ ...w, to: addCalendarDays(ms, -1) })
+  if (w.to > me) out.push({ ...w, from: addCalendarDays(me, 1) })
+  return out
+}
+
+/** @param {{ podcastDir?: string, basePath?: string, livePath?: string, now?: Date, env?: NodeJS.ProcessEnv, fetcher?: typeof fetchOfficial, alert?: typeof sendOpsAlert }} [opts] */
+export async function updateTpexLedger({
+  podcastDir: targetDir = podcastDir, basePath: customBase, livePath: customLive,
+  now = new Date(), env = process.env, fetcher = fetchOfficial, alert = sendOpsAlert,
+} = {}) {
+  const nowDate = now instanceof Date ? now : new Date(now)
+  if (!Number.isFinite(nowDate.getTime())) throw new Error(`不合法的 now 時間：${String(now)}`)
+  const today = taipeiParts(nowDate).isoDate
+  const nowIso = nowDate.toISOString()
+  const defaults = tpexLedgerPaths(targetDir)
+  const basePath = customBase ?? defaults.basePath
+  const livePath = customLive ?? defaults.livePath
+  let expectedLiveHash = fileHash(livePath)
+  const saveLive = () => { if (fileHash(livePath) !== expectedLiveHash) throw new Error('別的程式剛寫過，這次不寫'); atomicWriteJson(livePath, ledger); expectedLiveHash = fileHash(livePath) }
+  const ledger = structuredClone(readTpexLedger({ basePath, livePath, includeLive: true }).ledger ?? { windows: [], events: {} })
+  ledger.windows ??= []; ledger.events ??= {}; ledger.excluded ??= []; ledger.revisions ??= []
+  const startDates = [ledger.covered_from, ...ledger.windows.map((w) => w?.from)].filter(isValidIsoDate).sort()
+  const failedChunks = []
+  let monthsQueried = 0, monthsReplaced = 0
+  const inMonth = (d, ms, me) => isValidIsoDate(d) && d >= ms && d <= me
+  const exclInMonth = (e, ms, me) => (e?.from === ms && e?.to === me) || (e?.date && inMonth(e.date, ms, me))
+
+  for (const ym of listMonths((startDates[0] ?? today).slice(0, 7), today.slice(0, 7))) {
+    const { from: ms, to: me } = monthRange(ym)
+    const queryEnd = me < today ? me : today
+    const settledAsOf = addCalendarDays(me, SETTLE_DAYS)
+    if (ledger.windows.some((w) => w?.source === 'exDailyQ' && w.from === ms && w.to === me && hasWindowProof(w) && w.as_of >= settledAsOf)) continue
+    monthsQueried += 1
+    try {
+      const fetched = await fetchPinned(fetcher, tpexExDailyQUrl({ start: ms, end: queryEnd }), `tpex_exdailyq_${ms.replaceAll('-', '')}_${queryEnd.replaceAll('-', '')}`)
+      const stats = { rows: 0 }, rowIssues = []
+      const actions = parseTpexExDailyQActions(fetched.json, { start: ms, end: queryEnd }, null, 'TPEx exDailyQ', { skipped: [], stats, includeStart: true, rowIssues })
+      const prevValid = new Map()
+      for (const [sid, list] of Object.entries(ledger.events)) {
+        if (!isTpexCommonStockId(sid)) continue
+        for (const ev of list) if (inMonth(ev?.date, ms, me)) prevValid.set(`${sid}:${ev.date}`, { date: ev.date, ...numsOf(ev) })
+      }
+      for (const ex of ledger.excluded) {
+        if (!isTpexCommonStockId(ex?.stock_id) || !exclInMonth(ex, ms, me) || !ex.last) continue
+        for (const item of Array.isArray(ex.last) ? ex.last : [ex.last]) if (item && inMonth(item.date, ms, me)) prevValid.set(`${ex.stock_id}:${item.date}`, { date: item.date, ...numsOf(item) })
+      }
+      const monthEvents = new Map(), conflictKeys = new Set()
+      for (const a of actions) {
+        const key = `${a.code}:${a.date}`
+        if (conflictKeys.has(key)) continue
+        const ev = { date: a.date, cash: a.cash_dividend, stock_ratio: a.stock_dividend_ratio, sub_ratio: a.subscription_ratio, sub_price: a.subscription_price, kind: deriveKind(a), source: 'exDailyQ' }
+        const prev = monthEvents.get(key)
+        if (prev && diffFields(prev, ev).length > 0) {
+          monthEvents.delete(key); conflictKeys.add(key)
+          rowIssues.push({ stock_id: a.code, date: a.date, field: 'duplicate', reason: '同股同日官方數值衝突', source: 'TPEx exDailyQ' })
+        } else if (!prev) monthEvents.set(key, ev)
+      }
+      const exclDated = new Set(), exclNullStocks = new Set()
+      const monthExcluded = rowIssues.map((issue) => {
+        const date = isValidIsoDate(issue.date) ? issue.date : null
+        let last = null
+        if (date) {
+          exclDated.add(`${issue.stock_id}:${date}`); monthEvents.delete(`${issue.stock_id}:${date}`)
+          last = prevValid.get(`${issue.stock_id}:${date}`) ?? null
+        } else {
+          exclNullStocks.add(issue.stock_id)
+          const matches = [...prevValid.entries()].filter(([k]) => k.startsWith(`${issue.stock_id}:`)).map(([, v]) => v)
+          last = matches.length ? matches : null
+        }
+        return { stock_id: issue.stock_id, date, field: issue.field, reason: issue.reason, from: ms, to: me, last }
+      })
+      const missingCount = [...prevValid.keys()].filter((k) => !monthEvents.has(k)).length
+      if (missingCount >= 3) throw new Error(`官方這次少了 ${missingCount} 筆，先不換`)
+      for (const [key, prev] of prevValid.entries()) {
+        const sid = key.slice(0, key.indexOf(':'))
+        if (exclDated.has(key) || exclNullStocks.has(sid)) continue
+        const next = monthEvents.get(key)
+        if (!next || diffFields(prev, next).length > 0) ledger.revisions.push({ stock_id: sid, date: prev.date, before: numsOf(prev), after: next ? numsOf(next) : null, revised_at: nowIso, notified: false })
+      }
+      for (const [sid, list] of Object.entries(ledger.events)) {
+        if (!isTpexCommonStockId(sid)) continue
+        const kept = list.filter((ev) => !inMonth(ev?.date, ms, me))
+        if (kept.length) ledger.events[sid] = kept; else delete ledger.events[sid]
+      }
+      for (const [key, ev] of monthEvents.entries()) {
+        const sid = key.slice(0, key.indexOf(':')), list = (ledger.events[sid] ??= [])
+        list.push(ev); list.sort((a, b) => a.date.localeCompare(b.date))
+      }
+      ledger.excluded = [...ledger.excluded.filter((ex) => !(isTpexCommonStockId(ex?.stock_id) && exclInMonth(ex, ms, me))), ...monthExcluded]
+      ledger.windows = [...ledger.windows.flatMap((w) => clipWindowOutside(w, ms, me)), { from: ms, to: queryEnd, source: 'exDailyQ', as_of: today, source_sha256: fetched.raw_sha256, row_count: stats.rows }]
+      monthsReplaced += 1
+    } catch (error) {
+      failedChunks.push({ from: ms, to: queryEnd, error: error instanceof Error ? error.message : String(error) })
+    }
+  }
+
+  Object.assign(ledger, computeCoverage(ledger.windows))
+  let alertSaveError = null
+  if (monthsReplaced > 0) saveLive()
+  const batches = new Map()
+  for (const r of ledger.revisions) if (r && r.notified === false) { const k = r.revised_at ?? ''; if (!batches.has(k)) batches.set(k, []); batches.get(k).push(r) }
+  for (const [revisedAt, batch] of batches.entries()) {
+    const lines = batch.slice(0, 20).map((r) => `${r.stock_id} ${r.date}：${r.after === null ? '官方移除' : diffFields(r.before, r.after).map((f) => `${f} ${r.before[f]}→${r.after[f]}`).join('、')}`)
+    if (revisedAt) lines.unshift(`發現時間：${taipeiSec(revisedAt)}`)
+    if (batch.length > 20) lines.push(`還有 ${batch.length - 20} 筆，看 live 檔的 revisions`)
+    let sentOk = false
+    try {
+      const res = await alert({ podcastDir: targetDir, title: `韭菜之聲｜上櫃除權息官方修訂（${batch.length} 筆）`, body: lines.join('\n'), env, now: nowDate, once: true })
+      sentOk = res?.action === 'notified' || res?.action === 'deduped'
+    } catch { /* next run retries */ }
+    if (sentOk) {
+      for (const r of batch) r.notified = true
+      try { saveLive() } catch (error) { for (const r of batch) r.notified = false; alertSaveError = error instanceof Error ? error.message : String(error); console.error(`TPEx ledger notified 狀態寫回失敗：${alertSaveError}`) }
+    }
+  }
+  return { ok: failedChunks.length === 0 && !alertSaveError, monthsQueried, monthsReplaced, failedChunks,
+    ...(alertSaveError ? { alertSaveError } : {}),
+    revisionsPending: ledger.revisions.filter((r) => r && r.notified === false).length,
+    covered_from: ledger.covered_from, covered_to: ledger.covered_to, gaps: ledger.gaps, livePath }
+}
+
+async function main() {
+  const flagVal = (flag) => {
+    const i = args.indexOf(flag)
+    if (i === -1) return null
+    const v = args[i + 1]
+    if (!v || v.startsWith('--')) { console.error(`${flag} 後缺參數值`); process.exit(2) }
+    return v
+  }
   if (args.filter((a) => a === '--seed').length > 1) {
     console.error('--seed 不可重複出現；同一個 --seed 後面可以接多個檔（例如：--seed a.json@YYYY-MM-DD b.json@YYYY-MM-DD）')
     process.exit(2)
@@ -311,19 +472,20 @@ function main() {
     console.error('--ledger 不可重複出現（每次只能指定一個帳本路徑）')
     process.exit(2)
   }
-  const ledgerIdx = args.indexOf('--ledger')
-  let ledgerPath = LEDGER
-  if (ledgerIdx !== -1) {
-    const val = args[ledgerIdx + 1]
-    if (!val || val.startsWith('--')) {
-      console.error('--ledger 後缺帳本檔案路徑')
-      process.exit(2)
-    }
-    ledgerPath = path.resolve(val)
+  const targetDir = flagVal('--podcast-dir') ? path.resolve(flagVal('--podcast-dir')) : podcastDir
+  const explicitLedger = flagVal('--ledger')
+  const ledgerPath = explicitLedger ? path.resolve(explicitLedger) : tpexLedgerPaths(targetDir).basePath
+  const livePath = flagVal('--live') ? path.resolve(flagVal('--live')) : tpexLedgerPaths(targetDir).livePath
+
+  if (args.includes('--update')) {
+    const nowArg = flagVal('--now')
+    const result = await updateTpexLedger({ podcastDir: targetDir, basePath: ledgerPath, livePath, now: nowArg ? new Date(nowArg) : new Date() })
+    console.log(JSON.stringify(result))
+    process.exit(result.ok ? 0 : 1)
   }
 
   if (args.includes('--status')) {
-    const l = load(ledgerPath)
+    const l = explicitLedger ? load(ledgerPath) : (readTpexLedger({ basePath: ledgerPath, livePath }).ledger ?? load(ledgerPath))
     const cov = computeCoverage(l.windows)
     console.log('=== TPEx 公司行動累積帳本 ===\n')
     console.log(`抓取窗 ${l.windows.length} 個｜個股 ${Object.keys(l.events).length} 檔｜事件 ${Object.values(l.events).flat().length} 筆`)
@@ -420,7 +582,7 @@ function main() {
   let total = 0
   for (const { filePath, asOf } of seedEntries) {
     const rawBytes = fs.readFileSync(filePath)
-    const sourceSha256 = crypto.createHash('sha256').update(rawBytes).digest('hex')
+    const sourceSha256 = sha256(rawBytes)
     const rows = JSON.parse(rawBytes.toString('utf8'))
     const beforePending = pendingUnresolved.length
     const { added, window, skippedFuture } = ingest(ledger, rows, path.basename(path.dirname(filePath)), {
@@ -485,5 +647,5 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  main()
+  await main()
 }

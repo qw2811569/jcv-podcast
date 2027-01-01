@@ -14,6 +14,7 @@ import {
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path'
 import { addCalendarDays as sharedAddCalendarDays } from './calendar-date.mjs'
 import { twseCorporateActionTable } from './market-fetch.mjs'
+import { selectTpexEvents } from './tpex-corporate-actions.mjs'
 import { parseOfficialNumber, parseTwseDetailNumber, validateCorporateActionNumbers } from './strict-number.mjs'
 
 export const INDEX_VERSION = 'strategy-experiment-issuance-index-v1'
@@ -749,24 +750,40 @@ function validateMarketRequest(record, index, sourcePath) {
     || record.request.url !== 'local:data/tpex-corporate-actions.json'
     || record.request.cache_key !== null
   )) fail(`${label}.request local ledger descriptor 不合法`)
-  if (record.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER') {
-    const actual = resolveRef(sourcePath, record.response.path)
-    const expectedPath = resolve(dirname(sourcePath), '../../tpex-corporate-actions.json')
-    if (actual !== expectedPath) fail(`${label}.response 不是 canonical TPEx corporate-action ledger`)
-  }
   if (record.request_sha256 !== sha256Object(record.request)) fail(`${label}.request_sha256 不一致`)
   const { dataRoot } = canonicalEvaluationLayout(sourcePath, 'sources')
-  const responseRoot = record.request.provider === 'LOCAL_CANONICAL'
-    ? dataRoot
-    : resolve(dataRoot, 'raw')
-  if (record.request.provider !== 'LOCAL_CANONICAL') {
-    assertRealDirectoryContained(dataRoot, responseRoot, 'official raw root')
-  }
-  const pinned = readPinnedBytes(sourcePath, record.response, `${label}.response`, {
-    canonicalRoot: responseRoot,
-  })
-  if (record.request.provider !== 'LOCAL_CANONICAL' && !pinned.path.endsWith(`/${record.response.sha256}.json`)) {
-    fail(`${label}.response 必須是以自身 SHA 命名的 content-addressed raw`)
+  const rawRoot = resolve(dataRoot, 'raw')
+  let pinned
+  if (record.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER') {
+    const actual = resolveRef(sourcePath, record.response.path)
+    const expectedRawPath = resolve(rawRoot, `${record.response.sha256}.json`)
+    if (actual === expectedRawPath) {
+      assertRealDirectoryContained(dataRoot, rawRoot, 'official raw root')
+      pinned = readPinnedBytes(sourcePath, record.response, `${label}.response`, { canonicalRoot: rawRoot })
+    } else if (actual === resolve(dataRoot, 'tpex-corporate-actions.json')) {
+      try {
+        pinned = readPinnedBytes(sourcePath, record.response, `${label}.response`, { canonicalRoot: dataRoot })
+      } catch {
+        if (!existsSync(expectedRawPath)) fail(`${label}.response 舊底表已變更且找不到原始備份 data/raw/${record.response.sha256}.json`)
+        assertRealDirectoryContained(dataRoot, rawRoot, 'official raw root')
+        pinned = readPinnedBytes(sourcePath, { path: `../../raw/${record.response.sha256}.json`, sha256: record.response.sha256 }, `${label}.response`, { canonicalRoot: rawRoot })
+      }
+    } else {
+      fail(`${label}.response 不是 canonical TPEx corporate-action ledger 或 content-addressed raw`)
+    }
+  } else {
+    const responseRoot = record.request.provider === 'LOCAL_CANONICAL'
+      ? dataRoot
+      : rawRoot
+    if (record.request.provider !== 'LOCAL_CANONICAL') {
+      assertRealDirectoryContained(dataRoot, responseRoot, 'official raw root')
+    }
+    pinned = readPinnedBytes(sourcePath, record.response, `${label}.response`, {
+      canonicalRoot: responseRoot,
+    })
+    if (record.request.provider !== 'LOCAL_CANONICAL' && !pinned.path.endsWith(`/${record.response.sha256}.json`)) {
+      fail(`${label}.response 必須是以自身 SHA 命名的 content-addressed raw`)
+    }
   }
   return { ...record, pinned }
 }
@@ -926,7 +943,24 @@ export function parseCorporateActionRequests(records, baseline, endDate, { targe
       }
     }
     if (record.request.dataset === 'TPEX_CORPORATE_ACTION_LEDGER') {
-      for (const [stockId, rows] of Object.entries(record.pinned.value?.events ?? {})) {
+      const prepostKeys = new Set(records
+        .filter((o) => o.request.dataset === 'TPEX_EXRIGHT_PREPOST' && Array.isArray(o.pinned.value))
+        .flatMap((o) => o.pinned.value.map((r) => `${String(r.SecuritiesCompanyCode ?? '').trim()}:${rocDate(r.ExRrightsExDividendDate)}`)))
+      const selected = selectTpexEvents(record.pinned.value, { start: baseline, end: endDate, includeStart: false, ignoreKeys: prepostKeys })
+      for (const issue of selected.excluded) {
+        if (targetSet && !targetSet.has(issue.stock_id)) {
+          skipped?.push({
+            source: 'TPEX_CORPORATE_ACTION_LEDGER',
+            stock_id: issue.stock_id,
+            event_date: issue.date ?? null,
+            reason: 'INVALID_NON_TARGET_LEDGER_ROW',
+            field: issue.field,
+          })
+          continue
+        }
+        fail(`TPEX_CORPORATE_ACTION_LEDGER ${issue.stock_id} ${issue.date ?? '日期不明'} 欄位 ${issue.field} 資料不全：${issue.reason}`)
+      }
+      for (const [stockId, rows] of selected.events.entries()) {
         if (!STOCK_ID.test(stockId)) continue
         for (const row of rows) {
           if (!row?.date || row.date <= baseline || row.date > endDate) continue

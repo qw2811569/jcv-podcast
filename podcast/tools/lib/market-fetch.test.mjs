@@ -25,7 +25,7 @@ function sectorFixture(t) {
   const write = (file, body) => fs.writeFileSync(path.join(root, file), JSON.stringify(body))
   const cache = (key, body) => write(`.cache/official/${key}.json`, body)
   for (const dir of ['tools/lib', 'data', '.cache/official']) fs.mkdirSync(path.join(root, dir), { recursive: true })
-  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/calendar-date', 'lib/sha256', 'lib/shared-rules', 'lib/strict-number', 'lib/official-vm-transport',
+  for (const file of ['collect-sector-board', 'check-sector-board', 'lib/market-fetch', 'lib/tpex-corporate-actions', 'lib/calendar-date', 'lib/sha256', 'lib/shared-rules', 'lib/strict-number', 'lib/official-vm-transport',
     'lib/postclose-step-result', 'lib/ordinary-share', 'lib/market-pack-quote-raw', 'lib/slot-params', 'lib/sector-card-window']) {
     const name = `tools/${file}.mjs`
     fs.copyFileSync(path.join(podcastDir, name), path.join(root, name))
@@ -644,4 +644,75 @@ test('JP-83 sameMonth 與兩張表空物件：月表同月日期（西元/民國
     isTpexNotPublishedResponse({ date: '20261224', stat: 'ok', tables: [[], { data: [] }] }, '2026-12-24'),
     false,
   )
+})
+
+test('TPEx 單一合併表 live.json：回傳好股事件與 frozen raw、excluded 壞股在族群榜標資料不全不拖垮好股', t => {
+  const { root, collect, run, cache } = sectorFixture(t)
+  const write = (rel, body) => fs.writeFileSync(path.join(root, rel), JSON.stringify(body, null, 2))
+  // 三檔上櫃：live.json 已是合併好的整張表（9998 與 9997 正常、9996 在 excluded）
+  write('market-pack.json', {
+    episode: 85, baseline_date: '2026-08-14', as_of: '2026-08-21', session_dates: ['2026-08-21'], source_evidence: [],
+    rows: [
+      { market: 'twse', date: '2026-08-21', breadth: { universe_count: 1 } },
+      { market: 'tpex', date: '2026-08-21', breadth: { universe_count: 3 } },
+    ],
+  })
+  for (const date of ['20260814', '20260821']) {
+    cache(`tpex_q_${date}`, {
+      tables: [{
+        fields: ['代號', '名稱', '收盤', '成交金額'],
+        data: [
+          ['9998', '假股甲', 100, 1],
+          ['9997', '假股乙', 100, 1],
+          ['9996', '假股丙', 100, 1],
+        ],
+      }],
+    })
+  }
+  cache('tpex_master', [
+    { SecuritiesCompanyCode: '9998', Date: '1150821' },
+    { SecuritiesCompanyCode: '9997', Date: '1150821' },
+    { SecuritiesCompanyCode: '9996', Date: '1150821' },
+  ])
+  write('data/tpex-corporate-actions.json', {
+    windows: [{ from: '2026-08-01', to: '2026-08-14', source: 'base' }],
+    events: {},
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-14',
+    gaps: [],
+  })
+  write('data/tpex-corporate-actions.live.json', {
+    windows: [
+      { from: '2026-08-01', to: '2026-08-14', source: 'base' },
+      { from: '2026-08-15', to: '2026-08-21', source: 'exDailyQ', as_of: '2026-08-21', source_sha256: 'a'.repeat(64), row_count: 2 },
+    ],
+    events: {
+      '9998': [{ date: '2026-08-19', cash: 2, stock_ratio: 0, sub_ratio: 0, sub_price: 0, kind: '除息', source: 'base' }],
+      '9997': [{ date: '2026-08-18', cash: 5, stock_ratio: 0, sub_ratio: 0, sub_price: 0, kind: '除息', source: 'exDailyQ', as_of: '2026-08-21' }],
+    },
+    excluded: [
+      { stock_id: '9996', date: '2026-08-20', field: '現金增資認購價', reason: '認購率 > 0 但認購價無效：0', from: '2026-08-01', to: '2026-08-31', last: null },
+    ],
+    revisions: [],
+    covered_from: '2026-08-01',
+    covered_to: '2026-08-21',
+    gaps: [],
+  })
+  const result = collect(noActions)
+  assert.equal(result.status, 0, result.stderr)
+  const draft = 'sector-board.draft.json'
+  const scan = JSON.parse(fs.readFileSync(path.join(root, draft), 'utf8'))
+  const ledgerEvidence = scan.source_evidence.find(item => item.source_id === 'tpex_corporate_actions_ledger')
+  assert.ok(ledgerEvidence && fs.existsSync(path.join(root, 'data/raw', `${ledgerEvidence.raw_sha256}.json`)))
+  const row9998 = scan.rows.find(r => r.security.stock_id === '9998')
+  const row9997 = scan.rows.find(r => r.security.stock_id === '9997')
+  const row9996 = scan.rows.find(r => r.security.stock_id === '9996')
+  assert.equal(row9998.measures.published_return_pct, 2)
+  assert.equal(row9997.measures.published_return_pct, 5)
+  assert.equal(row9996.measures.return_status, 'corporate_action_incomplete')
+  assert.equal(row9996.measures.published_return_pct, null)
+  assert.equal(row9996.measures.eligible, false)
+  assert.ok(scan.universe.tpex.excluded.some(e => e.code === '9996' && e.reason === 'corporate_action_incomplete'))
+  const check = run('tools/check-sector-board.mjs', '--scan', draft, '--market-pack', 'market-pack.json')
+  assert.equal(check.status, 0, check.stderr)
 })

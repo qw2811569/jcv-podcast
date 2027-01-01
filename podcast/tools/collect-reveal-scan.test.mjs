@@ -16,6 +16,7 @@ import {
   exclusionCoverageWindow,
   fetchPinned,
   parseTpexDay,
+  parseTpexExDailyQActions,
   parseTwseDay,
   resolveRevealScanWindows,
   sealTradingCalendar,
@@ -1780,4 +1781,156 @@ test('TPEx 舊檔相容：一筆 tpex_spendi_history 配舊 _source_policy 離�
 
   // 完整離線 checkStoredRevealScan 重播（沿用 replayEmptyTwseActions 的舊 tpex_spendi_history 檔）
   replayEmptyTwseActions(t, { stat: '很抱歉，沒有符合條件的資料!' })
+})
+
+test('parseTpexExDailyQActions：預設遇目標股壞列整段停；rowIssues 模式只排除壞股、保留正常股，且回應級錯誤仍停', () => {
+  const fields = ['除權息日期', '代號', '現金股利', '每仟股無償配股', '現金增資股數', '現金增資認購價', '原股東認購股數', '按持股比例仟股認購']
+  const body = {
+    stat: 'ok',
+    date: '20260801~20260831',
+    tables: [{
+      fields,
+      totalCount: 2,
+      data: [
+        ['115/08/05', '9999', '0', '0', '1000', '0', '2000', '200'],
+        ['115/08/06', '9998', '2.5', '0', '0', '0', '0', '0'],
+      ],
+    }],
+  }
+  const win = { start: '2026-08-01', end: '2026-08-31' }
+  // 預設行為不變：目標股缺認購價直接丟錯
+  assert.throws(
+    () => parseTpexExDailyQActions(body, win, null, 'TPEx exDailyQ', { skipped: [], stats: { rows: 0 }, includeStart: true }),
+    /subscription_price/u,
+  )
+  // 明確開啟 rowIssues：只排除 9999 並寫明欄位，9998 正常回傳
+  const rowIssues = []
+  const stats = { rows: 0 }
+  const actions = parseTpexExDailyQActions(body, win, null, 'TPEx exDailyQ', {
+    skipped: [],
+    stats,
+    includeStart: true,
+    rowIssues,
+  })
+  assert.equal(stats.rows, 2)
+  assert.equal(actions.length, 1)
+  assert.equal(actions[0].code, '9998')
+  assert.equal(actions[0].cash_dividend, 2.5)
+  assert.equal(rowIssues.length, 1)
+  assert.equal(rowIssues[0].stock_id, '9999')
+  assert.equal(rowIssues[0].date, '2026-08-05')
+  assert.equal(rowIssues[0].field, '現金增資認購價')
+  assert.equal(rowIssues[0].source, 'TPEx exDailyQ')
+  // 壞格式數字也會帶欄名進入 rowIssues
+  const badNumBody = {
+    ...body,
+    tables: [{
+      fields,
+      totalCount: 2,
+      data: [
+        ['115/08/07', '9997', '--', '0', '0', '0', '0', '0'],
+        ['115/08/06', '9998', '2.5', '0', '0', '0', '0', '0'],
+      ],
+    }],
+  }
+  const badNumIssues = []
+  const badNumActions = parseTpexExDailyQActions(badNumBody, win, null, 'TPEx exDailyQ', {
+    skipped: [], stats: { rows: 0 }, includeStart: true, rowIssues: badNumIssues,
+  })
+  assert.equal(badNumActions.length, 1)
+  assert.equal(badNumIssues.length, 1)
+  assert.equal(badNumIssues[0].stock_id, '9997')
+  assert.equal(badNumIssues[0].field, '現金股利')
+  // 回應級錯誤即使開啟 rowIssues 仍須拋錯
+  assert.throws(
+    () => parseTpexExDailyQActions({ ...body, stat: 'error' }, win, null, 'TPEx exDailyQ', { rowIssues: [] }),
+    /stat=error/u,
+  )
+  assert.throws(
+    () => parseTpexExDailyQActions({ ...body, tables: [{ ...body.tables[0], totalCount: 9 }] }, win, null, 'TPEx exDailyQ', { rowIssues: [] }),
+    /totalCount/u,
+  )
+  // 全部目標列都壞掉仍須保留 rowIssues 並回傳空陣列（不拋錯，交上層記錄）
+  const allBadBody = {
+    ...body,
+    tables: [{ fields, totalCount: 1, data: [['115/08/05', '9999', '0', '0', '1000', '0', '2000', '200']] }],
+  }
+  const allBadIssues = []
+  assert.deepEqual(
+    parseTpexExDailyQActions(allBadBody, win, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: allBadIssues }),
+    [],
+  )
+  assert.equal(allBadIssues.length, 1)
+
+  // 缺後面幾欄的列：認得出四碼代號進 rowIssues、不拖垮同月正常列；認不出代號仍整段失敗
+  const shortRowIssues = []
+  const shortRowActions = parseTpexExDailyQActions({
+    ...body,
+    tables: [{
+      fields,
+      totalCount: 2,
+      data: [
+        ['115/08/05', '9997', '1.5'],
+        ['115/08/06', '9998', '2.5', '0', '0', '0', '0', '0'],
+      ],
+    }],
+  }, win, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: shortRowIssues })
+  assert.equal(shortRowActions.length, 1)
+  assert.equal(shortRowActions[0].code, '9998')
+  assert.equal(shortRowIssues.length, 1)
+  assert.equal(shortRowIssues[0].stock_id, '9997')
+  assert.equal(shortRowIssues[0].date, '2026-08-05')
+  assert.equal(shortRowIssues[0].field, '欄數')
+  assert.throws(
+    () => parseTpexExDailyQActions({
+      ...body,
+      tables: [{ fields, totalCount: 1, data: [['115/08/05', 'BAD', '1.5']] }],
+    }, win, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: [] }),
+    /代號不合法/u,
+  )
+  // 沒開 rowIssues 時，即使是非目標股的短列也照舊整段停（與正式版行為一致）
+  assert.throws(
+    () => parseTpexExDailyQActions({
+      ...body,
+      tables: [{ fields, totalCount: 1, data: [['115/08/05', '00999B', '1.5']] }],
+    }, win, null, 'TPEx exDailyQ', { skipped: [], includeStart: true }),
+    /欄數必須 exact 等於 fields/u,
+  )
+  // R4 小 1：短列若日期讀得出來且不在查詢月範圍內，直接丟掉、不排除該股
+  const outOfRangeShortIssues = []
+  parseTpexExDailyQActions({
+    ...body,
+    date: '20270101~20270131',
+    tables: [{ fields, totalCount: 1, data: [['115/12/31', '9999', '1.5']] }],
+  }, { start: '2027-01-01', end: '2027-01-31' }, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: outOfRangeShortIssues })
+  assert.deepEqual(outOfRangeShortIssues, [])
+  // R4 小 2：整筆數值全為 0 時，欄位寫「整筆全為 0」
+  const allZeroIssues = []
+  parseTpexExDailyQActions({
+    ...body,
+    tables: [{ fields, totalCount: 1, data: [['115/08/05', '9999', '0', '0', '0', '0', '0', '0']] }],
+  }, win, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: allZeroIssues })
+  assert.equal(allZeroIssues.length, 1)
+  assert.equal(allZeroIssues[0].field, '整筆全為 0')
+  // R5 B1：官方壞逗號 "1,2" 預設拋錯、rowIssues 模式排除；合法千分位 "1,234.5" 正常讀入
+  const badCommaBody = {
+    ...body,
+    tables: [{
+      fields,
+      totalCount: 2,
+      data: [
+        ['115/08/05', '9999', '1,2', '0', '0', '0', '0', '0'],
+        ['115/08/06', '9998', '1,234.5', '0', '0', '0', '0', '0'],
+      ],
+    }],
+  }
+  assert.throws(() => parseTpexExDailyQActions(badCommaBody, win, null, 'TPEx exDailyQ', { includeStart: true }), /數值無法解析/u)
+  const commaIssues = []
+  const commaActions = parseTpexExDailyQActions(badCommaBody, win, null, 'TPEx exDailyQ', { includeStart: true, rowIssues: commaIssues })
+  assert.equal(commaActions.length, 1)
+  assert.equal(commaActions[0].code, '9998')
+  assert.equal(commaActions[0].cash_dividend, 1234.5)
+  assert.equal(commaIssues.length, 1)
+  assert.equal(commaIssues[0].stock_id, '9999')
+  assert.equal(commaIssues[0].field, '現金股利')
 })

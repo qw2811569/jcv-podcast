@@ -17,7 +17,7 @@ NOW = '2025-06-09T01:00:00+08:00'
 IDS = ('release drive-receive postclose research-brief published-calls mainline-weekly mainline-deadline '
        'research-mainline biaotai-preview recording-preflight drive-feed blocked-data-mirror '
        'weekly-market local-airing registry-sync postrecord card-ledger weekly-scorecard '
-       'ops-notify lane-exits cd-puller weekly-groups weekly-groups-grade').split()
+       'ops-notify lane-exits cd-puller weekly-groups weekly-groups-grade tpex-ledger').split()
 
 
 def write(path, value):
@@ -64,6 +64,8 @@ class ProductionCheck(unittest.TestCase):
         self.script = self.root / 'tools/prod-check.py'
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, self.script)
+        (self.root / 'tools/lib').mkdir(parents=True)
+        shutil.copyfile(SCRIPT.parent / 'lib/tpex_ledger.py', self.root / 'tools/lib/tpex_ledger.py')
         self.calendar = self.root / 'app-tools/twse-fetch/trading-calendar-2025-v1.0.json'
         write(self.calendar, calendar_fixture(2025))
         self.registry = self.root / 'episode-registry.json'
@@ -114,6 +116,15 @@ class ProductionCheck(unittest.TestCase):
               dict(status='CARD_READY', generated_at='2025-06-03T10:31:00.123Z', episode='ep11'))
         self.notify = self.root / 'data/production-notify/log.jsonl'
         write(self.notify, dict(channel='telegram', outcome='sent', at='2025-06-06T08:00:00Z'))
+        self.tpex_base = self.root / 'data/tpex-corporate-actions.json'
+        self.tpex_live = self.root / 'data/tpex-corporate-actions.live.json'
+        write(self.tpex_base, dict(
+            windows=[{'from': '2025-05-01', 'to': '2025-06-06', 'source': 'base'}],
+            events={},
+            covered_from='2025-05-01',
+            covered_to='2025-06-06',
+            gaps=[],
+        ))
 
     def evening(self, day_of_month, *names, status='DONE'):
         path = self.mirror / f'batches/2025060{day_of_month}T221004000000+0800/report.json'
@@ -1510,10 +1521,10 @@ class ProductionCheck(unittest.TestCase):
         (corrupt_dir / '族群名單-EP88-2027-01-08.md').write_text('# x\n', encoding='utf-8')
         (corrupt_dir / 'grades.jsonl').write_text('{broken\n', encoding='utf-8')
         variants = [run_raw_items(d) for d in (missing_dir, empty_dir, valid_dir, corrupt_dir)]
-        baseline_21 = json.dumps(variants[0][:-2], ensure_ascii=False, separators=(',', ':'))
+        baseline_21 = json.dumps(variants[0][:-3], ensure_ascii=False, separators=(',', ':'))
         for idx, rows in enumerate(variants):
-            self.assertEqual(len(rows) - 2, 21)
-            self.assertEqual(json.dumps(rows[:-2], ensure_ascii=False, separators=(',', ':')), baseline_21, f'variant {idx}')
+            self.assertEqual(len(rows) - 3, 21)
+            self.assertEqual(json.dumps(rows[:-3], ensure_ascii=False, separators=(',', ':')), baseline_21, f'variant {idx}')
         # Exact d8fb32d3 baseline comparison on fresh setUp() fixture at NOW across all 4 --groups-dir states
         fresh = ProductionCheck('test_weekly_groups_f1_to_f16_and_f20_to_f25')
         fresh.setUp()
@@ -1528,7 +1539,7 @@ class ProductionCheck(unittest.TestCase):
                                       stdin=subprocess.DEVNULL, timeout=10)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 rows = json.loads(proc.stdout)['items']
-                self.assertEqual(len(rows), 23)
+                self.assertEqual(len(rows), 24)
                 self.assertEqual(json.dumps(rows[:21], ensure_ascii=False, separators=(',', ':')), baseline_21_json)
         finally:
             fresh.doCleanups()
@@ -1639,6 +1650,56 @@ class ProductionCheck(unittest.TestCase):
             bad_items = self.execute('2027-01-15T19:20:00+08:00')
             self.assertEqual(bad_items['weekly-groups']['status'], 'empty', bad)
             self.assertEqual(bad_items['weekly-groups']['detail'], '臨時停市表無效', bad)
+
+    def test_tpex_ledger_lag_live_holidays_and_corruption(self):
+        write(self.tpex_base, dict(
+            windows=[{'from': '2025-05-01', 'to': '2025-06-01', 'source': 'base'}],
+            events={}, covered_to='2025-06-01',
+        ))
+        item_8d = self.execute('2025-06-09T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(item_8d['status'], 'ok')
+        self.assertEqual(item_8d['latest'], '2025-06-01')
+        self.assertEqual(item_8d['expected'], '2025-06-01')
+        self.assertEqual(self.execute('2025-06-10T01:00:00+08:00')['tpex-ledger']['status'], 'stale')
+        self.assertEqual(self.execute('2025-06-15T01:00:00+08:00')['tpex-ledger']['status'], 'stale')
+        write(self.tpex_live, dict(
+            windows=[{'from': '2025-05-20', 'to': '2025-06-14', 'source': 'exDailyQ'}],
+            events={}, covered_to='2025-06-14',
+        ))
+        item_live = self.execute('2025-06-15T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(item_live['status'], 'ok')
+        self.assertEqual(item_live['latest'], '2025-06-14')
+        write(self.tpex_base, dict(
+            windows=[{'from': '2026-11-01', 'to': '2026-12-18', 'source': 'base'}],
+            events={}, covered_to='2026-12-18',
+        ))
+        write(self.tpex_live, dict(
+            windows=[
+                {'from': '2026-12-19', 'to': '2026-12-25', 'source': 'exDailyQ'},
+                {'from': '2026-12-26', 'to': '2027-01-01', 'source': 'exDailyQ'},
+            ],
+            events={}, covered_to='2027-01-01',
+        ))
+        hol = self.execute('2027-01-02T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(hol['status'], 'ok')
+        self.assertEqual(hol['latest'], '2027-01-01')
+        write(self.tpex_live, '{corrupt')
+        corrupt = self.execute('2027-01-02T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(corrupt['status'], 'log_error')
+        self.assertIn('tpex-corporate-actions.live.json', corrupt['detail'])
+        self.assertIn('JSON 損壞', corrupt['detail'])
+        write(self.tpex_live, dict(windows=[{'from': '2026-12-01', 'to': '2027-01-01', 'source': 'exDailyQ'}]))
+        missing_events = self.execute('2027-01-02T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(missing_events['status'], 'log_error')
+        self.assertIn('tpex-corporate-actions.live.json', missing_events['detail'])
+        self.assertIn('events', missing_events['detail'])
+        write(self.tpex_live, dict(events={}, covered_to='2027-01-01', excluded={}))
+        bad_excluded = self.execute('2027-01-02T01:00:00+08:00')['tpex-ledger']
+        self.assertEqual(bad_excluded['status'], 'log_error')
+        self.assertIn('tpex-corporate-actions.live.json', bad_excluded['detail'])
+        self.tpex_base.unlink()
+        self.tpex_live.unlink()
+        self.assertEqual(self.execute('2027-01-02T01:00:00+08:00')['tpex-ledger']['status'], 'empty')
 
 
 if __name__ == '__main__':

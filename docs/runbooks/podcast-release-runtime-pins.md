@@ -14,7 +14,7 @@ G13 登記：新測試由兩個 command 均已選中的 `run-temporary-vm-lane.t
 
 | 檔案 | 寫入工具與位置 | 手動操作後的義務 |
 |---|---|---|
-| `podcast/data/tpex-corporate-actions.json` | `podcast/tools/build-corporate-action-ledger.mjs:43` 的 `save` | 重新登記本次產物 SHA，檢查並經審查後交付 |
+| `podcast/data/tpex-corporate-actions.json` | 底表走 PR（`build-corporate-action-ledger.mjs --seed` 或由 t11 以 `--update --live` 產出置換）；正式機動態檔 `podcast/data/tpex-corporate-actions.live.json` 只由 `--update` 寫入（按月整段置換），已列進 `deploy/runtime-external-inputs.json`、不進 git、不進 manifest | 底表變動時重新登記本次產物 SHA，檢查並經審查後交付 |
 | `podcast/data/flow-tolerance-calibration.json` | `podcast/tools/calibrate-flow-tolerance.mjs:221` 的 `writeFileSync` | 重新登記本次產物 SHA，檢查並經審查後交付 |
 
 手動執行會改寫這些資料。若未重新登記，`run-temporary-vm-lane.mjs` 的 `verifyRuntime` 與 `run-drive-receive-tick.py` 的 `verify_release` 仍會拒絕，所有依賴同份 manifest 的 lane 可再次停住。不可只為過 gate 更新 SHA：先核產物、來源與變更範圍，再依 release operator 流程修改該筆 pin，保留其他 pin；重跑 runtime-manifest／closure／CI，交同 head 審查。正式機 manifest／consumer pin 接線與部署需要各自授權，本文件不授權操作正式機。

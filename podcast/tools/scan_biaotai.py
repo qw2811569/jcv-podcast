@@ -133,6 +133,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, NamedTuple
 from zoneinfo import ZoneInfo
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.tpex_ledger import TpexLedgerError, load_tpex_ledger
 
 
 RULE_VERSION = "v5.1-a2-provisional-r1-2026-08-15"
@@ -3655,6 +3657,83 @@ def parse_tpex_exdailyq_actions(
     return dict(events), skipped
 
 
+def _tpex_iso(v: Any) -> date | None:
+    try:
+        return date.fromisoformat(v) if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else None
+    except ValueError:
+        return None
+
+
+def read_tpex_ledger(ledger_path: Path, live_path: Path | None = None) -> dict[str, Any] | None:
+    try:
+        return load_tpex_ledger(ledger_path, live_path)[0]
+    except TpexLedgerError as exc:
+        raise DataAbort(str(exc)) from exc
+
+
+def tpex_ledger_events(
+    ledger: dict[str, Any], action_start: date, week_end: date, *,
+    ignore_keys: set[tuple[str, str]] | None = None,
+    record_bad: Callable[..., None] | None = None,
+    table: str = "tpex-corporate-actions.json",
+) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]], set[str]]:
+    excl_issues: list[dict[str, Any]] = []
+    excl_codes: set[str] = set()
+    for item in ledger.get("excluded") or []:
+        sid = item.get("stock_id") if isinstance(item, dict) else None
+        if not isinstance(sid, str) or not is_common_stock(sid):
+            continue
+        d = _tpex_iso(item.get("date"))
+        if d is not None:
+            if not (action_start <= d <= week_end) or (ignore_keys and (sid, date_label(d)) in ignore_keys):
+                continue
+        else:
+            d_from, d_to = _tpex_iso(item.get("from")), _tpex_iso(item.get("to"))
+            if d_from and d_to and (d_to < action_start or d_from > week_end):
+                continue
+        excl_issues.append(item)
+        excl_codes.add(sid)
+        if record_bad is not None:
+            record_bad(
+                day_iso=d.isoformat() if d else "",
+                stock_id=sid, field=str(item.get("field") or "corporate_action"),
+                raw_value="<excluded>", reason=str(item.get("reason") or "TPEx ledger excluded"),
+            )
+    selected: dict[str, list[dict[str, Any]]] = {}
+    for sid, ev_list in (ledger.get("events") or {}).items():
+        if not is_common_stock(sid) or sid in excl_codes or not isinstance(ev_list, list):
+            continue
+        picked: list[dict[str, Any]] = []
+        for ev in ev_list:
+            if not isinstance(ev, dict):
+                continue
+            d = _tpex_iso(ev.get("date"))
+            if d is None or not (action_start <= d <= week_end) or (ignore_keys and (sid, date_label(d)) in ignore_keys):
+                continue
+            try:
+                cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
+                    ev, table=table, strict_numeric_type=True, allow_missing_keys=False,
+                    keys=("cash", "stock_ratio", "sub_ratio", "sub_price"),
+                )
+            except DataAbort as ev_exc:
+                if record_bad is None:
+                    raise
+                bad_field = getattr(ev_exc, "field", "corporate_action")
+                record_bad(
+                    day_iso=d.isoformat(), stock_id=sid, field=bad_field,
+                    raw_value=ev.get(bad_field, _MISSING) if bad_field in ("cash", "stock_ratio", "sub_ratio", "sub_price") else ev,
+                    reason=str(ev_exc),
+                )
+                continue
+            picked.append({
+                "date": date_label(d), "cash_dividend": cash, "stock_dividend_ratio": stock_ratio,
+                "subscription_ratio": sub_ratio, "subscription_price": sub_price, "source": "TPEx 累積帳本",
+            })
+        if picked:
+            selected[sid] = sorted(picked, key=lambda e: e["date"])
+    return selected, excl_issues, excl_codes
+
+
 def fetch_corporate_actions(
     fetcher: OfficialFetcher, action_start: date, week_end: date, *, ledger_path: Path | None = None
 ) -> tuple[dict[str, tuple[float, float]], dict[str, list[dict[str, Any]]], dict[str, Any]]:
@@ -3945,12 +4024,11 @@ def fetch_corporate_actions(
     live_from = min(source_days).isoformat() if source_days else None
     live_to = max(source_days).isoformat() if source_days else None
     ledger_file = ledger_path or (Path(__file__).resolve().parent.parent / "data" / "tpex-corporate-actions.json")
-    ledger: dict[str, Any] | None = None
-    ledger_from = ledger_to = None
-    if ledger_file.exists():
-        with ledger_file.open(encoding="utf-8") as handle:
-            ledger = json.load(handle)
-        ledger_from, ledger_to = ledger.get("covered_from"), ledger.get("covered_to")
+    live_file = ledger_file.with_name("tpex-corporate-actions.live.json") if ledger_file.name == "tpex-corporate-actions.json" else None
+    ledger = read_tpex_ledger(ledger_file, live_file)
+    ledger_name = live_file.name if (live_file and live_file.exists()) else ledger_file.name
+    ledger_from = ledger.get("covered_from") if ledger else None
+    ledger_to = ledger.get("covered_to") if ledger else None
 
     tpex_exdailyq_skipped: list[dict[str, str]] = []
     tpex_exdailyq_error: str | None = None
@@ -4021,41 +4099,14 @@ def fetch_corporate_actions(
                         continue
                     seen_dates.add(ev["date"])
                     merged[stock_id].append(ev)
-            for stock_id, events in ((ledger or {}).get("events") or {}).items():
-                if not is_common_stock(stock_id):
-                    continue
-                known = {e["date"] for e in merged.get(stock_id, [])}
-                for ev in events:
-                    iso = ev.get("date")
-                    if not iso:
-                        continue
-                    event_day = date.fromisoformat(iso)
-                    label = date_label(event_day)
-                    if action_start <= event_day <= week_end and label not in known:
-                        try:
-                            cash, stock_ratio, sub_ratio, sub_price = _validate_corporate_action_event(
-                                ev, table="tpex-corporate-actions.json", strict_numeric_type=True,
-                                allow_missing_keys=False,
-                                keys=("cash", "stock_ratio", "sub_ratio", "sub_price"),
-                            )
-                        except DataAbort as ev_exc:
-                            bad_field = getattr(ev_exc, "field", "corporate_action")
-                            _record_bad_cell(
-                                unreadable_cells, unverified_action_stocks,
-                                file="tpex-corporate-actions.json", day_iso=event_day.isoformat(),
-                                stock_id=stock_id, field=bad_field,
-                                raw_value=ev.get(bad_field, _MISSING) if bad_field in ("cash", "stock_ratio", "sub_ratio", "sub_price") else ev,
-                                reason=str(ev_exc),
-                            )
-                            continue
-                        merged[stock_id].append({
-                            "date": label,
-                            "cash_dividend": cash,
-                            "stock_dividend_ratio": stock_ratio,
-                            "subscription_ratio": sub_ratio,
-                            "subscription_price": sub_price,
-                            "source": "TPEx 累積帳本",
-                        })
+            if ledger is not None:
+                prepost_keys = {(sid, ev["date"]) for sid, evs in merged.items() for ev in evs if ev.get("date")}
+                fb_events, _, _ = tpex_ledger_events(
+                    ledger, action_start, week_end, ignore_keys=prepost_keys, table=ledger_name,
+                    record_bad=lambda **kw: _record_bad_cell(unreadable_cells, unverified_action_stocks, file=ledger_name, **kw),
+                )
+                for stock_id, evs in fb_events.items():
+                    merged[stock_id].extend(evs)
             tpex_events = dict(merged)
             tpex_source, tpex_covers_window, effective_from = "TPEx tpex_exright_prepost+ledger_unverified", False, live_from
 
