@@ -1316,5 +1316,21 @@ console.log(JSON.stringify(await sendOpsAlert({podcastDir, title, body, transpor
             self.assertIn('找到 2 段',out_dup_sec['message'])
             for other in ('誰選的','空手原因','候選池'):
                 self.assertNotIn(other,out_dup_sec['message'])
+            # Pkg round 4: two pool rows both 6 cols -> count 2; 10 pasted sections -> count 1, 找到 10 段
+            two_6_cols=(
+                '## 偷偷埋伏\n- 結果：空手\n- 誰選的：寫稿對話，test-model\n- 本人說好：還沒\n'
+                '- 空手原因：沒有合適標的\n### 候選池\n'
+                '|代號|名稱|市場|怎麼找到的|完整研究過|這週漲跌|選或不選的原因|\n'
+                '|---|---|---|---|---|---|---|\n'
+                '|9999|假股甲|上市|下週有法說或公告|是|1%|先觀察|\n'
+                '|9998|假股乙|上櫃|同一條供應鏈|是|1%|先觀察|\n'
+                '|9997|假股丙|上市|同一條供應鏈|是|1%|\n'
+                '|9996|假股丁|上市|同一條供應鏈|是|1%|\n'
+            )
+            out_two_6=run_fmt(13,'2027-01-08',two_6_cols)
+            self.assertEqual((out_two_6['status'],out_two_6['count']),('FORMAT_ERROR',2),out_two_6)
+            out_dup_10=run_fmt(14,'2027-01-08','\n'.join([valid_cash]*10))
+            self.assertEqual((out_dup_10['status'],out_dup_10['count']),('FORMAT_ERROR',1),out_dup_10)
+            self.assertIn('找到 10 段',out_dup_10['message'])
 
 if __name__ == '__main__': unittest.main()

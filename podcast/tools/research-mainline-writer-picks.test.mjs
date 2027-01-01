@@ -15,7 +15,8 @@ import {
   parseResearchMainlineTradingCalendar,
   validateResearchMainlineIssuance,
 } from './lib/research-mainline-strategy.mjs'
-import { organizeAmbushErrors } from './lib/ambush-format-errors.mjs'
+import { ambushSectionCount, isMissingAmbushSectionErrors, organizeAmbushErrors } from './lib/ambush-format-errors.mjs'
+import { checkRoundAmbushFormat } from './check-drive-receive-ambush-format.mjs'
 import {
   AMBUSH_RESULTS_DIR_REL,
   DEFAULT_AMBUSH_CHECKER_REL,
@@ -1302,7 +1303,7 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.doesNotMatch(fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8'), /沒交/)
   }
 
-  // 4c) miss_cash (delete only 空手原因) -> deduped to 1 line and 有交，差 1 欄
+  // 4c) miss_cash (delete only 空手原因) -> deduped to 1 line and 有交，差 1 處
   {
     const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] }).replace(/^- 空手原因：.*\n/mu, '') })
     const { sent, notify } = makeFakeNotify()
@@ -1313,12 +1314,12 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.equal(errLines.length, 1, sent[0].body)
     assert.match(errLines[0], /\[FORMAT\].*缺欄/)
     const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
-    assert.match(md, /- 結果：沒過（有交，差 1 欄）/)
-    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 欄，補好再交新的一輪）/)
+    assert.match(md, /- 結果：沒過（有交，差 1 處）/)
+    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 處，見下面明細）/)
     assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
   }
 
-  // 4d) blank 誰選的 label kept -> 1 line, 有交，差 1 欄
+  // 4d) blank 誰選的 label kept -> 1 line, 有交，差 1 處
   {
     const f = setupReal(0, { review: buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [], who: '' }) })
     const { sent, notify } = makeFakeNotify()
@@ -1328,8 +1329,8 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.equal(errLines.length, 1, sent[0].body)
     assert.match(errLines[0], /寫稿對話 或 排程任務/)
     const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
-    assert.match(md, /- 結果：沒過（有交，差 1 欄）/)
-    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 欄，補好再交新的一輪）/)
+    assert.match(md, /- 結果：沒過（有交，差 1 處）/)
+    assert.match(md, /- 入帳狀態：未入帳（有交，差 1 處，見下面明細）/)
     assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
   }
 
@@ -1347,7 +1348,7 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     const md = fs.readFileSync(path.join(f.root, `${AMBUSH_RESULTS_DIR_REL}/ep86.md`), 'utf8')
     assert.match(md, /- 結果：沒過（找到 2 段「## 偷偷埋伏」，請只留 1 段）/)
     assert.match(md, /- 入帳狀態：未入帳（找到 2 段「## 偷偷埋伏」，請只留 1 段）/)
-    assert.doesNotMatch(md, /差 6 欄|空手原因|候選池/)
+    assert.doesNotMatch(md, /差 6 處|空手原因|候選池/)
     assert.equal((md.match(/^- \[[^\]]+\] 欄位/gmu) ?? []).length, 1, md)
   }
 
@@ -1372,15 +1373,68 @@ test('12. 真 ambush-picks-v1.0.0.py 端到端：通過、空手、沒說好、�
     assert.doesNotMatch(md, /數字核對不合/)
   }
 
-  // 4g) Same field with two different errors -> 1 row combining expected with ；也要
+  // 4g) Pkg round 4: four reference merge cases + section counts 0, 2, 10, 19
   {
-    const org = organizeAmbushErrors([
+    const r1 = organizeAmbushErrors([
+      { code: 'FORMAT', field: '候選池列', got: '6 欄', expected: '7 欄' },
+      { code: 'FORMAT', field: '候選池列', got: '5 欄', expected: '7 欄' },
+    ])
+    assert.equal(r1.total, 2)
+    const r2 = organizeAmbushErrors([
+      { code: 'FORMAT', field: '候選池列', got: '6 欄', expected: '7 欄' },
+      { code: 'FORMAT', field: '候選池列', got: '6 欄', expected: '7 欄' },
+    ])
+    assert.equal(r2.total, 2)
+    const r3 = organizeAmbushErrors([
       { code: 'FORMAT', field: '偷偷埋伏.誰選的', got: '空白', expected: '要求A' },
       { code: 'FORMAT', field: '誰選的', got: '（空白）', expected: '要求B' },
     ])
-    assert.equal(org.total, 1)
-    assert.equal(org.errors.length, 1)
-    assert.equal(org.errors[0].expected, '要求A；也要 要求B')
+    assert.equal(r3.total, 1)
+    assert.equal(r3.errors[0].expected, '要求A；也要 要求B')
+    const r4 = organizeAmbushErrors([
+      { code: 'FORMAT', field: '欄位甲', got: '寫一', expected: '要求A' },
+      { code: 'FORMAT', field: '欄位甲', got: '寫二', expected: '要求B' },
+    ])
+    assert.equal(r4.total, 2)
+    for (const n of [0, 2, 10, 19]) {
+      const errs = [{ code: 'FORMAT', field: '## 偷偷埋伏', got: `找到 ${n} 段`, expected: '需有 1 段' }]
+      assert.equal(ambushSectionCount(errs), n)
+      assert.equal(isMissingAmbushSectionErrors(errs), n === 0)
+      const org = organizeAmbushErrors(errs)
+      assert.equal(org.total, 1)
+      assert.equal(org.sectionError, n === 0 ? 'missing' : 'duplicate')
+      assert.match(org.errors[0].summary, new RegExp(n === 0 ? '找不到' : `找到 ${n} 段`))
+    }
+  }
+
+  // 4h) Pkg round 4: receive checker and formal writer-picks report identical counts on same bad drafts
+  {
+    const baseCash = buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [] })
+    const parityCases = [
+      ['two_rows_6_5', `${baseCash}| 9993 | 測試丁 | 上市 | 同一條供應鏈 | 是 | 1% |\n| 9994 | 測試戊 | 上市 | 同一條供應鏈 | 是 |\n`, 2],
+      ['two_rows_6_6', `${baseCash}| 9993 | 測試丁 | 上市 | 同一條供應鏈 | 是 | 1% |\n| 9994 | 測試戊 | 上市 | 同一條供應鏈 | 是 | 1% |\n`, 2],
+      ['blank_who', buildReviewMd({ result: '空手', cashReason: '本週無符合條件標的', picks: [], who: '' }), 1],
+      ['miss_cash', baseCash.replace(/^- 空手原因：.*\n/mu, ''), 1],
+      ['dup_10', Array(10).fill(baseCash).join('\n'), 1],
+    ]
+    for (const [label, review, expectedCount] of parityCases) {
+      const f = setupReal(0, { review })
+      const recv = checkRoundAmbushFormat({
+        podcastDir: f.root, receivedRoot: path.join(f.root, 'data/drive-received'),
+        episode: 'ep86', revision: 0, selectionDate: '2027-01-01',
+      })
+      assert.equal(recv.status, 'FORMAT_ERROR', label)
+      const { sent, notify } = makeFakeNotify()
+      const res = await runWriterPicks({ podcastDir: f.root, mode: 'verify', now: new Date('2027-01-01T18:30:00+08:00'), priorYearCalendar: f.priorCal, notify })
+      assert.equal(res.status, 'VERIFY_FAILED', label)
+      const formalCount = sent[0].body.split('\n').filter(l => l.includes('｜寫了：')).length
+      assert.equal(recv.count, expectedCount, label)
+      assert.equal(formalCount, recv.count, `${label}: receive=${recv.count} formal=${formalCount}`)
+      if (label === 'dup_10') {
+        assert.match(recv.message, /找到 10 段/)
+        assert.match(sent[0].body, /找到 10 段/)
+      }
+    }
   }
 
   // 5) Blank or invalid 誰選的 -> blocked by formal side with FORMAT error naming 寫稿對話 / 排程任務

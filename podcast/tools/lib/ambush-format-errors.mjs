@@ -6,38 +6,49 @@ export const FORMAT_CHECK_ERROR_CODES = new Set(['FORMAT', 'COUNT', 'POOL', 'CAT
 /** @param {unknown} f */ export const normField = f => String(f ?? '').trim().replace(/^偷偷埋伏\./u, '').replace(/^入選\s+(\d+)\./u, '入選$1.')
 /** @param {any} e @returns {FormatError} */ export const normErr = e => ({ code: String(e?.code ?? 'FORMAT'), field: String(e?.field ?? '未知欄位'), got: String(e?.got ?? e?.written ?? '—'), expected: String(e?.expected ?? e?.official ?? '—'), ...(e?.message ? { message: String(e.message) } : {}) })
 /** @param {string} s */ export const truncLine = s => { const cs = Array.from(s); return cs.length > MAX_LINE_CHARS ? `${cs.slice(0, MAX_LINE_CHARS - 1).join('')}…` : s }
+/** @param {string} g */ const normGot = g => (g === '空白' || g === '（空白）' || g === '缺欄' ? '' : g)
+
+/** @param {unknown} errors @returns {number | null} */
+export function ambushSectionCount(errors) {
+  if (!Array.isArray(errors)) return null
+  for (const err of errors) {
+    if (String(err?.code ?? '') !== 'FORMAT' || String(err?.field ?? '') !== '## 偷偷埋伏') continue
+    const m = /^找到\s*(\d+)\s*段/u.exec(String(err?.got ?? err?.written ?? ''))
+    if (m) return Number(m[1])
+  }
+  return null
+}
 
 /** @param {unknown} errors */
-export function isMissingAmbushSectionErrors(errors) {
-  return Array.isArray(errors) && errors.some(err => String(err?.code ?? '') === 'FORMAT'
-    && String(err?.field ?? '') === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(String(err?.got ?? err?.written ?? '')))
-}
+export const isMissingAmbushSectionErrors = errors => ambushSectionCount(errors) === 0
 
 /** @param {any[]} rawErrors @returns {{ errors: FormatError[], total: number, allFormat: boolean, sectionError: 'missing' | 'duplicate' | null }} */
 export function organizeAmbushErrors(rawErrors) {
   const list = rawErrors.map(normErr)
-  if (isMissingAmbushSectionErrors(list)) {
-    const first = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*0\s*段/u.test(e.got)) ?? list[0]
+  const secCount = ambushSectionCount(list)
+  if (secCount === 0) {
     const summary = '找不到「## 偷偷埋伏」這一段（空手也要交）'
-    return { errors: [{ ...first, expected: summary, summary }], total: 1, allFormat: true, sectionError: 'missing' }
+    return { errors: [{ code: 'FORMAT', field: '## 偷偷埋伏', got: `找到 ${secCount} 段`, expected: summary, summary }], total: 1, allFormat: true, sectionError: 'missing' }
   }
-  const dup = list.find(e => e.code === 'FORMAT' && e.field === '## 偷偷埋伏' && /^找到\s*[2-9]\d*\s*段/u.test(e.got))
-  if (dup) {
-    const summary = `${dup.got}「## 偷偷埋伏」，請只留 1 段`
-    return { errors: [{ ...dup, expected: summary, summary }], total: 1, allFormat: true, sectionError: 'duplicate' }
+  if (secCount !== null && secCount >= 2) {
+    const got = `找到 ${secCount} 段`
+    const summary = `${got}「## 偷偷埋伏」，請只留 1 段`
+    return { errors: [{ code: 'FORMAT', field: '## 偷偷埋伏', got, expected: summary, summary }], total: 1, allFormat: true, sectionError: 'duplicate' }
   }
-  /** @type {Map<string, { item: FormatError, exps: string[] }>} */
-  const byField = new Map()
+  /** @type {Array<{ item: FormatError, key: string, seen: Set<string>, exps: string[] }>} */
+  const entries = []
   for (const item of list) {
-    const key = normField(item.field)
-    const entry = byField.get(key)
-    if (!entry) { byField.set(key, { item: { ...item }, exps: [item.expected] }); continue }
-    if (!entry.exps.includes(item.expected)) {
-      entry.exps.push(item.expected)
-      entry.item.expected = entry.exps.join('；也要 ')
+    const key = `${normField(item.field)}\0${normGot(item.got)}`
+    const sig = `${item.code}\0${item.expected}`
+    const target = entries.find(e => e.key === key && !e.seen.has(sig))
+    if (!target) { entries.push({ item: { ...item }, key, seen: new Set([sig]), exps: [item.expected] }); continue }
+    target.seen.add(sig)
+    if (!target.exps.includes(item.expected)) {
+      target.exps.push(item.expected)
+      target.item.expected = target.exps.join('；也要 ')
     }
   }
-  const errors = [...byField.values()].map(v => v.item)
+  const errors = entries.map(e => e.item)
   return { errors, total: errors.length, allFormat: list.length > 0 && list.every(e => FORMAT_CHECK_ERROR_CODES.has(e.code)), sectionError: null }
 }
 
