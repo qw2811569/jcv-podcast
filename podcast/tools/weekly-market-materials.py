@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 REPO=Path(__file__).resolve().parents[2]
@@ -45,6 +46,7 @@ class Offline:
 def collect(root, through, transport, calendar_file=None, now=None, supersede_final=False):
     """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
     now=now or dt.datetime.now(market.TAIPEI)
+    today=now.astimezone(market.TAIPEI).date().isoformat()
     end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
     week=market.week_dates(start.isoformat(),through)
     try:
@@ -65,9 +67,10 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
         for name,url,form in market.source_specs(iso):
             if name not in ('MI_INDEX','T86'):continue
             relative='twse/'+name+'-'+compact+'.json';path=cache/relative
+            sidecar=path.with_name(path.name+'.meta.json')
             # Once valid, retain the same official bytes. Failed sidecars do not mark success.
             try:
-                raw=path.read_bytes();meta=market.json_object(path.with_name(path.name+'.meta.json').read_bytes())
+                raw=path.read_bytes();meta=market.json_object(sidecar.read_bytes())
                 if (meta.get('error') or meta.get('source_endpoint')!=url or not meta.get('fetched_at')
                     or meta.get('sha256')!=mirror.digest(raw) or type(meta.get('bytes')) is not int
                     or meta['bytes']!=len(raw)):raise ValueError('MIRROR_META_OR_SHA_INVALID')
@@ -78,16 +81,24 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
                 if path.exists():
                     # A prior failure followed by success may have an immutable versioned sidecar.
                     probe=market.collect(iso,iso,[],Offline(),folder,calendar_file,{name})
-                    if probe['days'][0]['sources'][name]['data'] is not None: continue
-                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
-                    continue
-            sidecar=path.with_name(path.name+'.meta.json')
-            if iso<now.astimezone(market.TAIPEI).date().isoformat() and not supersede_final and sidecar.exists():
-                meta=market.json_object(sidecar.read_bytes())
-                if meta.get('status')=='final_failure':
-                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),
-                                 'status':'final_failure','error':meta.get('error')})
-                    continue
+                    if probe['days'][0]['sources'][name]['data'] is not None:
+                        mirror.supersede_failure(root,relative,None,relative,path.read_bytes())
+                        continue
+                    try:
+                        unattributed=not sidecar.exists() or market.json_object(sidecar.read_bytes()).get('status')=='final_failure'
+                    except (OSError,ValueError):
+                        unattributed=False
+                    if not unattributed:
+                        gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
+                        continue
+                    uploads_path=root/'state/uploads.json'
+                    uploads=mirror.load_state(uploads_path)
+                    if isinstance(uploads.get('pending'),dict) and relative in uploads['pending']:
+                        uploads['pending'].pop(relative)
+                        mirror.save(uploads_path,uploads)
+                    orphan=root/'state/orphans'/(relative+'.'+mirror.digest(path.read_bytes()))
+                    orphan.parent.mkdir(parents=True,exist_ok=True)
+                    os.replace(path,orphan)
             raw,meta=transport.fetch(url);error=meta.get('error')
             try:
                 if error:raise ValueError(error)
@@ -97,10 +108,10 @@ def collect(root, through, transport, calendar_file=None, now=None, supersede_fi
             except (ValueError,KeyError,TypeError,StopIteration) as problem:error=str(problem) or type(problem).__name__
             meta.update(data_date=iso,date_label=market.label(iso))
             if error:
-                # Pending failures never enter the public cache; final slot publishes one terminal sidecar.
+                # Pending failures never enter the public cache; only the data day's own final slot writes final_failure.
                 mirror.record(root/'state/failures',relative,raw,meta,error)
                 cutoff=mirror.collection_cutoff('weekly',iso)
-                if now>=cutoff and not mirror.final_failure(root,relative,meta,error):
+                if iso==today and now>=cutoff and not mirror.final_failure(root,relative,meta,error):
                     gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'FINAL_FAILURE_COLLISION'})
                 gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':error})
             else:
