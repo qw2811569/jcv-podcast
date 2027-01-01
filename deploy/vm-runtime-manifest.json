@@ -1003,7 +1003,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-published-ledger.mjs",
-      "sha256": "3d58c98e80c9250446808bc838b0cefe89a2b01790511a588e864392fc71b379"
+      "sha256": "246fdd49441fbb6301511dc9f7ab84b5a227ac739866f2e607fdf33dc8f3796f"
     },
     {
       "path": "podcast/tools/lib/friday-release-markers.mjs",

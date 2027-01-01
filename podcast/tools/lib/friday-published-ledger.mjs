@@ -20,6 +20,10 @@ export const POSITION_TO_QUADRANT = Object.freeze({ 偷偷埋伏: 1, 追高別�
 
 const VERDICTS = ['大中', '中', '失準', '平手']
 const VERDICT_ALIASES = new Map([['沒中', '失準']])
+const UNKNOWN_VERDICTS = ['沒有中', '不中', '未中', '沒準', '不準', '輸', '贏', '錯']
+const UNKNOWN_VERDICT_PAT = [...UNKNOWN_VERDICTS]
+  .sort((a, b) => b.length - a.length)
+  .join('|')
 const MULTI_CHAR_VERDICTS = [...VERDICTS, ...VERDICT_ALIASES.keys()]
   .filter(v => v.length > 1)
   .sort((a, b) => b.length - a.length)
@@ -33,6 +37,14 @@ const VERDICT_TOKEN_RE = new RegExp(
 )
 const VERDICT_COUNT_RE = new RegExp(
   `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(${MULTI_CHAR_VERDICTS}|中(?!(?!的)\\p{Script=Han}))`,
+  'gu',
+)
+const UNKNOWN_AFTER_STOCK_RE = new RegExp(
+  `^[\\s,，:：、\\(（]*(${UNKNOWN_VERDICT_PAT})(?![\\p{Script=Han}])`,
+  'u',
+)
+const UNKNOWN_VERDICT_COUNT_RE = new RegExp(
+  `(?<![\\d./%])(\\d{1,2})(?!\\d)\\s*(?:檔\\s*)?(${UNKNOWN_VERDICT_PAT})(?![\\p{Script=Han}])`,
   'gu',
 )
 const POS_RE = new RegExp(POSITIONS.join('|'), 'gu')
@@ -106,7 +118,11 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
   const matchedCodes = new Set()
   for (const alt of reveal.alt_texts) {
     const normAlt = alt.normalize('NFKC')
-    for (const m of maskStockNames(normAlt, normNames).masked.matchAll(VERDICT_COUNT_RE)) {
+    const altMasked = maskStockNames(normAlt, normNames).masked
+    for (const m of altMasked.matchAll(UNKNOWN_VERDICT_COUNT_RE)) {
+      fail('TEXT', `開獎篇替代文字統計「${m[1]} ${m[2]}」使用了不認得的判定「${m[2]}」`)
+    }
+    for (const m of altMasked.matchAll(VERDICT_COUNT_RE)) {
       const canonical = canonicalFridayVerdict(m[2])
       if (canonical === null || Number(m[1]) !== fileCounts[canonical]) {
         const expected = canonical === null ? 0 : fileCounts[canonical]
@@ -123,8 +139,13 @@ function validateRevealAltVerdicts(reveal, calls, allNames) {
         }))
         : []
       for (const hit of hits) {
-        const entry = tokens.length ? byName.get(hit.name) : null
+        const entry = byName.get(hit.name)
         if (!entry) continue
+        const unknownAfter = UNKNOWN_AFTER_STOCK_RE.exec(masked.slice(hit.end))
+        if (unknownAfter) {
+          fail('TEXT', `開獎篇替代文字 ${entry.call.name} 寫了不認得的判定「${unknownAfter[1]}」`)
+        }
+        if (!tokens.length) continue
         const after = tokens.find(t => t.start >= hit.end)
         const found = after ? after.verdict : tokens.filter(t => t.end <= hit.start).at(-1)?.verdict ?? null
         if (found === null) continue
@@ -235,7 +256,7 @@ function validateLastRows(rows, label) {
       fail('ROSTER', `${label}last[${i}].name 缺失`)
     }
     if (canonicalFridayVerdict(row.verdict) === null) {
-      fail('ROSTER', `${label}last[${i}].verdict 無效`)
+      fail('ROSTER', `${label}last[${i}].verdict 無效：${String(row.verdict)}`)
     }
     const k = `${row.pos}|${row.code}|${row.name}`
     if (seen.has(k)) fail('ROSTER', `${label}last 重複：${row.code} ${row.name}`)
