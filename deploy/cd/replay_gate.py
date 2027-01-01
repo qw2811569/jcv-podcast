@@ -21,6 +21,7 @@ from typing import Any
 
 EXIT_BUSY = 75
 EXIT_NEEDS_HUMAN = 76
+UNFINISHED_LIMIT = 3
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REPLAY_RESULT_REL = "deploy/cd/replay-result.json"
@@ -359,6 +360,62 @@ def _emit_needs_human(unreasoned_count: int, *, fixture_changed: bool = False, m
     return EXIT_NEEDS_HUMAN
 
 
+class _ReplayUnfinished(RuntimeError):
+    def __init__(self, kind: str, detail: str = "") -> None:
+        self.kind = kind
+        self.detail = detail
+        super().__init__(f"{kind}：{detail}" if detail else kind)
+
+
+def _to_str(val: str | bytes | None) -> str:
+    if val is None:
+        return ""
+    if isinstance(val, bytes):
+        return val.decode("utf-8", errors="replace")
+    return val
+
+
+def _tail_output(out: str | bytes | None, err: str | bytes | None, limit: int = 300) -> str:
+    text = _to_str(err).strip() or _to_str(out).strip()
+    return text[-limit:] if len(text) > limit else text
+
+
+def _clear_unfinished(path: Path) -> None:
+    if path.exists() and not path.is_symlink():
+        path.unlink(missing_ok=True)
+
+
+def _record_unfinished(path: Path, target: str, prev_sha: str, sha: str, exc: _ReplayUnfinished) -> int:
+    count = 0
+    if path.is_file() and not path.is_symlink():
+        try:
+            prev_doc = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(prev_doc, dict) and isinstance(prev_doc.get("count"), int) and not isinstance(prev_doc.get("count"), bool) and prev_doc["count"] >= 0:
+                count = prev_doc["count"]
+        except (OSError, UnicodeDecodeError, ValueError):
+            count = 0
+    count += 1
+    _atomic_write_json(path, {
+        "target": target,
+        "prev_sha": prev_sha,
+        "sha": sha,
+        "count": count,
+        "last_kind": exc.kind,
+        "last_reason": str(exc),
+    }, mode=0o600)
+    if count >= UNFINISHED_LIMIT:
+        msg = (
+            f"重跑工具連 3 次沒跑完：{exc}"
+            if count == UNFINISHED_LIMIT
+            else f"重跑工具連 3 次沒跑完（累計 {count} 次）：{exc}"
+        )
+        return _emit_needs_human(0, msg=msg)
+    line = f"重跑工具沒跑完（第 {count}/{UNFINISHED_LIMIT} 次，下一輪再試）：{exc}"
+    print(line)
+    print(line, file=sys.stderr)
+    return EXIT_BUSY
+
+
 def _run_replay(
     replay_script: Path, receipts_dir: Path, target: str, prev_sha: str, sha: str,
     repo_dir: Path, python_bin: str, timeout_sec: float,
@@ -385,20 +442,36 @@ def _run_replay(
             raise RuntimeError(f"replay.py failed to start: {type(exc).__name__}") from None
         try:
             out, err = proc.communicate(timeout=timeout_sec)
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            proc.wait()
-            raise RuntimeError(f"replay.py timed out after {timeout_sec:.1f}s") from None
+            try:
+                rem_out, rem_err = proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.wait()
+                rem_out, rem_err = "", ""
+            tail = _tail_output(_to_str(exc.stdout) + _to_str(rem_out), _to_str(exc.stderr) + _to_str(rem_err))
+            detail = f"replay.py 超過 {timeout_sec:.1f}s" + (f"；{tail}" if tail else "")
+            raise _ReplayUnfinished("超過時限", detail) from None
     finally:
         tmp_reasons.unlink(missing_ok=True)
 
+    tail = _tail_output(out, err)
+    if proc.returncode < 0:
+        detail = f"replay.py 收到訊號 {-proc.returncode} (rc={proc.returncode})" + (f"；{tail}" if tail else "")
+        raise _ReplayUnfinished("被訊號砍掉", detail)
+    if proc.returncode == EXIT_BUSY:
+        detail = "replay.py 回傳 75" + (f"；{tail}" if tail else "")
+        raise _ReplayUnfinished("結束碼 75", detail)
     if proc.returncode not in (0, 1):
-        raise RuntimeError(f"replay.py exited with {proc.returncode}: {(err or out).strip()[:300]}")
-    if not receipt_path.is_file() or receipt_path.is_symlink():
-        raise RuntimeError(f"replay.py did not produce receipt: {receipt_path}")
+        raise RuntimeError(f"replay.py exited with {proc.returncode}: {tail}")
+    if receipt_path.is_symlink():
+        raise RuntimeError(f"receipt path is symlink: {receipt_path}")
+    if not receipt_path.is_file():
+        detail = f"replay.py 結束碼 {proc.returncode} 但未產出收據 {receipt_path}" + (f"；{tail}" if tail else "")
+        raise _ReplayUnfinished("未產出收據", detail)
     return proc.returncode, _read_json_regular(receipt_path, "replay receipt")
 
 
@@ -414,6 +487,7 @@ def run_gate(args: argparse.Namespace) -> int:
     state_dir = Path(args.state_dir) if args.state_dir else (runtime_root / ".cd-replay-state")
     target = args.target
     inputs_sha = _read_inputs_sha(receipts_dir)
+    unfinished_path = state_dir / f"unfinished-{prev_sha}-{sha}.json"
     receipt_path = receipts_dir / target / f"{sha}.json"
     existing: Any = None
     existing_bytes: bytes | None = None
@@ -428,6 +502,7 @@ def run_gate(args: argparse.Namespace) -> int:
             busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, existing_bytes)
             if busy_rc is not None:
                 return busy_rc
+            _clear_unfinished(unfinished_path)
             print(json.dumps({"ok": True, "status": "RECEIPT_VALID", "receipt": str(receipt_path)}, ensure_ascii=False))
             return 0
 
@@ -447,13 +522,19 @@ def run_gate(args: argparse.Namespace) -> int:
 
     fresh_rc: int | None = None
     if receipt_data is None:
-        fresh_rc, receipt_data = _run_replay(
-            replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
-            args.python_bin, float(args.timeout_sec), merged_reasons,
-        )
+        try:
+            fresh_rc, receipt_data = _run_replay(
+                replay_script, receipts_dir, target, prev_sha, sha, repo_dir,
+                args.python_bin, float(args.timeout_sec), merged_reasons,
+            )
+        except _ReplayUnfinished as exc:
+            return _record_unfinished(unfinished_path, target, prev_sha, sha, exc)
+        _clear_unfinished(unfinished_path)
         busy_rc = _recheck_before_pass(receipts_dir, inputs_sha, receipt_path, None)
         if busy_rc is not None:
             return busy_rc
+    else:
+        _clear_unfinished(unfinished_path)
 
     core_errs = _validate_receipt_core(receipt_data, target, prev_sha, sha, inputs_sha)
     if core_errs:
