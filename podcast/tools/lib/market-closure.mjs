@@ -161,6 +161,7 @@ function rawClosureLookup(day) {
   return CLOSED_AIR_DATES[day] ?? null
 }
 
+// 休市回推以這裡為準，含當天。要前一交易日的流程從前一天開始找。
 /**
  * Resolve the last trading session on or before `iso`, walking back across
  * weekends and any consecutive closures reported by `closureFor`.
