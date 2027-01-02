@@ -279,7 +279,7 @@
     },
     {
       "path": "podcast/tools/analyze-pre-spike-chips.py",
-      "sha256": "bb4d1bdf5e5dc5908780b49219a5a87ed45ab0a769bf94af0171e9171890d990"
+      "sha256": "c6d6e9b12501b95c8fddd5d304f468c1493801b145e6b147d633b0a9fe0f66c0"
     },
     {
       "path": "podcast/tools/apply-ep62-copy-cleanup.mjs",
