@@ -900,7 +900,6 @@ def derive_finmind(
     sums: defaultdict[str, float] = defaultdict(float)
     for item in institutional:
         actor_by_date[str(item["date"])].add(str(item["name"]))
-        # 飆漲前籌碼研究按 FinMind 身分分列累加，以便比對掃描舊值。埋伏週表則把外資自營併入外資。
         sums[str(item["name"])] += float(item["buy"]) - float(item["sell"])
     local_metrics = row.get("metrics") or {}
     institutional_complete = (
@@ -910,7 +909,6 @@ def derive_finmind(
     if institutional_complete:
         result["institutional"] = {
             "status": "available",
-            # 飆漲前籌碼研究按身分保留到一股，才能核對掃描小數張，不能套用埋伏週表的整張數。
             "foreign_investor_lots": rounded(sums["Foreign_Investor"] / 1000, 3),
             "foreign_dealer_self_lots": rounded(sums["Foreign_Dealer_Self"] / 1000, 3),
             "investment_trust_lots": rounded(sums["Investment_Trust"] / 1000, 3),

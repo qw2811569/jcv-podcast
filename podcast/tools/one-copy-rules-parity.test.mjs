@@ -870,6 +870,8 @@ print(json.dumps({'ambush': a['fl_cols'][:4], 'scan': [s['foreign_lots'], s['tru
   ])
   assert.deepEqual(result.ambush, [2, -1, 0, 2])
   assert.deepEqual(result.scan, [0.5, -0.5, 0])
+  // 飆漲前籌碼研究按 FinMind 身分分列、留到一股，才能核對掃描的小數張；埋伏週表把外資自營併入外資、取整張。
+  // 原因寫在這裡：那支研究程式的檢查碼被 2026-08-30 的研究結果綁住，不能加註解。
   assert.deepEqual(result.chips, [0.5, 1.2, -0.5, 0.3])
 })
 
