@@ -323,6 +323,7 @@ export function researchMainlineCalendarYears(selectionDate) {
 
 // 只有本 parser 產生的日曆能當交易日證據；手捏 { isTradingDay: () => true } 不算。值是官方列示的「日期→名稱」。
 const TRADING_CALENDARS = new WeakMap()
+const EMERGENCY_DATES = new WeakMap()
 const ROC_WEEKDAY = '日一二三四五六'
 
 // 兩種官方原件逐列內容相同、欄位長相不同，先化成同一種列再判斷交易或休市；source 由格式決定，不由呼叫端宣告。
@@ -397,6 +398,7 @@ export function parseResearchMainlineTradingCalendar(raw) {
     fail(`trading calendar 不是合法 JSON：${error.message}`)
   }
   const closed = new Set()
+  const emergency = []
   const trading = new Set()
   const years = new Set()
   const names = new Map()
@@ -405,6 +407,7 @@ export function parseResearchMainlineTradingCalendar(raw) {
     for (const original of holidayScheduleOriginals(value)) {
       years.add(original.year)
       sources.push(original.sources[0])
+      emergency.push(...EMERGENCY_DATES.get(original))
       for (const date of original.closed_dates) closed.add(date)
       for (const date of original.trading_exception_dates) trading.add(date)
       for (const [date, name] of TRADING_CALENDARS.get(original)) names.set(date, name)
@@ -432,6 +435,7 @@ export function parseResearchMainlineTradingCalendar(raw) {
     const reason = nonEmptyString(entry?.reason, `emergency_closures[${date}].reason`)
     if (!years.has(Number(date.slice(0, 4)))) continue
     if (trading.has(date)) fail(`trading calendar ${date} 同時被標成交易與臨時停市`)
+    if (!closed.has(date)) emergency.push(date)
     closed.add(date)
     if (!names.has(date)) names.set(date, reason)
   }
@@ -445,7 +449,32 @@ export function parseResearchMainlineTradingCalendar(raw) {
     trading_exception_dates: Object.freeze([...trading].sort()),
   })
   TRADING_CALENDARS.set(calendar, names)
+  EMERGENCY_DATES.set(calendar, emergency)
   return calendar
+}
+
+// 已發行名單可沿用發行當天的日曆，年度表原有的休市日仍須保留。
+function calendarAsIssued(calendar, issuedAt) {
+  const issued = dateInTaipei(issuedAt, 'issuance.issued_at')
+  const emergency = EMERGENCY_DATES.get(calendar)
+  const later = new Set(emergency.filter(date => date > issued))
+  if (!later.size) return calendar
+  const view = Object.freeze({
+    ...calendar,
+    closed_dates: Object.freeze(calendar.closed_dates.filter(date => !later.has(date))),
+  })
+  TRADING_CALENDARS.set(view, TRADING_CALENDARS.get(calendar))
+  EMERGENCY_DATES.set(view, emergency.filter(date => !later.has(date)))
+  return view
+}
+
+function expectedExecution(issuance, options) {
+  const current = resolveResearchMainlineExecutionWindow(options)
+  const { entry_date, exit_date, skipped_closed_dates } = issuance.execution
+  if (entry_date === current.entry_date && exit_date === current.exit_date
+    && isDeepStrictEqual(skipped_closed_dates, current.skipped_closed_dates)) return current
+  const calendar = calendarAsIssued(options.calendar, issuance.issued_at)
+  return calendar === options.calendar ? current : resolveResearchMainlineExecutionWindow({ ...options, calendar })
 }
 
 function assertTradingCalendar(calendar, label) {
@@ -1514,7 +1543,7 @@ function validateIssuanceV4(issuance, { policy = null, calendar = null, allowCro
     fail('v4 issuance 必須附已驗 TWSE 交易日曆（CALENDAR source_ref 的原始 bytes）')
   }
   assertTradingCalendar(calendar, 'v4 issuance calendar')
-  const expected = resolveResearchMainlineExecutionWindow({
+  const expected = expectedExecution(issuance, {
     selectionDate: issuance.selection_date,
     entryTiming: 'FIRST_TRADING_DAY_OPEN',
     exitRule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE',
@@ -1753,7 +1782,7 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
       fail('v2 issuance 必須附已驗 TWSE 交易日曆（CALENDAR source_ref 的原始 bytes）；不能只驗 schema')
     }
     assertTradingCalendar(calendar, 'v2 issuance calendar')
-    const expected = resolveResearchMainlineExecutionWindow({
+    const expected = expectedExecution(issuance, {
       selectionDate: issuance.selection_date,
       entryTiming: 'FIRST_TRADING_DAY_OPEN',
       exitRule: lastTradingDayExit ? 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE' : 'SAME_WEEK_FRIDAY_CLOSE',
