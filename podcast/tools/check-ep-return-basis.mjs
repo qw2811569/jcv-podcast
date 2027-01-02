@@ -276,6 +276,7 @@ for (const r of rows) {
       const noSub = subRatio === 0
       if (nTypes <= 1 && noSub && cash >= 0 && stock >= 0) {
         if (p0 !== null && p1 !== null && pubPct !== null) {
+          // 這條單集報酬公式專門拿來驗算，不准改成呼叫正本 market-fetch.mjs，否則兩邊會一起算錯。
           const expect = ((p1 * (1 + stock) + cash) / p0 - 1) * 100
           if (Math.abs(expect - pubPct) > 0.5)
             B(`【${tag}】published_return_pct=${pubPct} 與還原公式重算 ${expect.toFixed(2)} 差 >0.5pp（公式或欄位錯）`)

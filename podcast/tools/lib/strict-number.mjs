@@ -288,6 +288,7 @@ export function validateCorporateActionNumbers(event, { table, rawValues = {}, f
 }
 
 /**
+ * JS 每千股換算以這裡為準。Python 掃描直接讀官方欄位，無須啟動 Node。
  * 每千股配股／認購股數換算為每股比率（÷ 1000）。
  * 僅接受非負有限數，拒絕 null／空字串／字串／負數。
  * @param {unknown} perThousandShares
@@ -324,6 +325,7 @@ export function parseTwseDetailCorporateAction(detailMap, { table = 'TWSE TWT49U
     parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.stockPerThousand, { table }),
     { table, field: TWSE_DETAIL_FIELDS.stockPerThousand },
   )
+  // JS 上市明細認購率以這裡為準。scan_biaotai.py 在 Python 端直接解析同一欄。
   const subscriptionRatio = perThousandToRatio(
     parseTwseDetailNumber(detailMap, TWSE_DETAIL_FIELDS.subscriptionPerThousand, { table }),
     { table, field: TWSE_DETAIL_FIELDS.subscriptionPerThousand },

@@ -17,6 +17,7 @@ import {
   reportAutomaticReconcile,
 } from './lib/cowork-handoff-receipt.mjs'
 import { recordPostcloseStepResult } from './lib/postclose-step-result.mjs'
+import { configuredPinnedPython, resolvePinnedPython } from './lib/pinned-python.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const IMAP_POLICY = loadIndustryMapPolicy()
@@ -334,7 +335,12 @@ export function executeCoworkHandoffPlan({
     protectConsumedResearch()
     const toolPath = path.join(root, 'tools', step.tool)
     const transcriptReview = step.tool === 'script-vs-delivery.py' && step.advisory === true
-    const child = runner(transcriptReview ? 'python3' : process.execPath, [toolPath, ...step.args, '--podcast-dir', root], {
+    const bin = transcriptReview
+      ? (runner === spawnSync
+        ? resolvePinnedPython({ env: process.env, podcastDir: root })
+        : configuredPinnedPython({ env: process.env }))
+      : process.execPath
+    const child = runner(bin, [toolPath, ...step.args, '--podcast-dir', root], {
       cwd: root,
       encoding: 'utf8',
       ...(transcriptReview ? { timeout: 30000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } } : {}),

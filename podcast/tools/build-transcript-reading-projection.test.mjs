@@ -199,7 +199,10 @@ test('format compatibility mutation：移除新 heading 支援，真 consumer �
   const copied = path.join(f.root, 'tools')
   fs.mkdirSync(path.join(copied, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'sync-transcript-to-notion.mjs'), path.join(copied, 'sync-transcript-to-notion.mjs'))
-  fs.writeFileSync(path.join(copied, 'lib/transcript-reading-heading.mjs'), 'export function isCanonicalTranscriptHeading(h) { return /^逐字稿（真集錄音/u.test(h) }\nexport function isUnproofreadTranscriptHeading() { return false }\n')
+  const headingModule = new URL('./lib/transcript-reading-heading.mjs', import.meta.url)
+  fs.writeFileSync(path.join(copied, 'lib/transcript-reading-heading.mjs'),
+    `export { TRANSCRIPT_PARAGRAPH_MAX_CHARS } from ${JSON.stringify(headingModule.href)}\n` +
+    'export function isCanonicalTranscriptHeading(h) { return /^逐字稿（真集錄音/u.test(h) }\nexport function isUnproofreadTranscriptHeading() { return false }\n')
   fs.writeFileSync(f.output, expected)
   const result = spawnSync(process.execPath, [path.join(copied, 'sync-transcript-to-notion.mjs'),
     '--page-id', 'fixture', '--transcript', f.output, '--out-dir', path.join(f.root, 'out')], { encoding: 'utf8' })

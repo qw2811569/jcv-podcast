@@ -603,6 +603,7 @@ for (const code of jsonCodes) {
     if (!(p0 > 0) || !(p1 > 0)) {
       throw new Error(`${code} ${window} close_start/close_end 不是有效價格（${section.close_start} → ${section.close_end}）`)
     }
+    // 這條週報公式專門拿來驗算，不准改成呼叫正本 market-fetch.mjs，否則兩邊會一起算錯。
     const expected = ((p1 * (1 + stock) + cash) / p0 - 1) * 100
     if (Math.abs(expected - publishedReturnPct) > 0.01) {
       throw new Error(

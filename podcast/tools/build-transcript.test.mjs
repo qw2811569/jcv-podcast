@@ -58,16 +58,24 @@ function makeCase() {
   }
   copyFileSync(path.join(toolsDir, 'lib', 'shorts-candidates.mjs'), path.join(lib, 'shorts-candidates.mjs'))
   copyFileSync(path.join(toolsDir, 'lib', 'post-transcript-voice.mjs'), path.join(lib, 'post-transcript-voice.mjs'))
+  copyFileSync(path.join(toolsDir, 'lib', 'pinned-python.mjs'), path.join(lib, 'pinned-python.mjs'))
+  copyFileSync(path.join(toolsDir, 'lib', 'pinned-python.json'), path.join(lib, 'pinned-python.json'))
   writeFileSync(path.join(tools, 'asr-fixes.json'), JSON.stringify({ global: [], ep99: [] }))
   writeFileSync(path.join(ep, 'fixture.srt'), fixtureSrt)
   return { root, tools, ep }
 }
 
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : 'python3'
+})()
+
 function runBuild(tools, extraArgs = []) {
   return spawnSync(
     process.execPath,
     [path.join(tools, 'build-transcript.mjs'), 'ep99', '--srt', 'ep99/fixture.srt', ...extraArgs],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', env: { ...process.env, PODCAST_PYTHON_BIN: TEST_PYTHON_BIN } },
   )
 }
 
@@ -1185,7 +1193,7 @@ test('真實 asr-fixes.json：ep55、ep63、ep65、ep78 集別規則經真 build
       const result = spawnSync(
         process.execPath,
         [path.join(toolsDir, 'build-transcript.mjs'), ep, '--root', root, '--srt', `${ep}/fixture.srt`],
-        { encoding: 'utf8' },
+        { encoding: 'utf8', env: { ...process.env, PODCAST_PYTHON_BIN: TEST_PYTHON_BIN } },
       )
       assert.equal(result.status, 0, `${ep}: ${result.stdout}\n${result.stderr}`)
       const timing = JSON.parse(readFileSync(path.join(epDir, 'transcript-timing.json'), 'utf8'))

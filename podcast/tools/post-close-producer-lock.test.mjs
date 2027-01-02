@@ -26,6 +26,9 @@ function fixture(t) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'postclose-step-result.mjs'), path.join(tools, 'lib', 'postclose-step-result.mjs'))
   fs.cpSync(path.join(import.meta.dirname, 'lib', 'post-close'), path.join(tools, 'lib', 'post-close'), { recursive: true })
+  for (const file of ['pinned-python.mjs', 'pinned-python.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', file), path.join(tools, 'lib', file))
+  }
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'cowork-handoff-receipt-store.mjs'), path.join(tools, 'lib', 'cowork-handoff-receipt-store.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(tools, 'lib', 'calendar-date.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'episode-artifacts.mjs'), path.join(tools, 'lib', 'episode-artifacts.mjs'))

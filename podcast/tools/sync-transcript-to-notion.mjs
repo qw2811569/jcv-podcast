@@ -29,7 +29,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { isCanonicalTranscriptHeading, isUnproofreadTranscriptHeading } from './lib/transcript-reading-heading.mjs'
+import { isCanonicalTranscriptHeading, isUnproofreadTranscriptHeading, TRANSCRIPT_PARAGRAPH_MAX_CHARS as MAX_BLOCK_TEXT_CHARS } from './lib/transcript-reading-heading.mjs'
 
 const API_BASE = 'https://api.notion.com/v1'
 const DEFAULT_NOTION_VERSION = '2022-06-28'
@@ -43,7 +43,6 @@ const EXPECTED_LEGACY_SECTION_PREFIXES = [
   '第三段 持倉概況＋本週動作',
 ]
 const ASR_MARKER = '〔ASR·待確認〕'
-const MAX_BLOCK_TEXT_CHARS = 1999
 const MUTATION_INTERVAL_MS = 375
 let lastMutationAt = 0
 let appendOnlyActive = false

@@ -14,6 +14,13 @@ import zlib from 'node:zlib'
 const sourceTool = path.join(import.meta.dirname, 'check-card-source-alignment.mjs')
 const sourceHelper = path.join(import.meta.dirname, 'lib/card-output-applicability.mjs')
 const sourceRoleHelper = path.join(import.meta.dirname, 'lib/card-role-projection.mjs')
+const sourcePinnedPython = path.join(import.meta.dirname, 'lib/pinned-python.mjs')
+const sourcePinnedPythonJson = path.join(import.meta.dirname, 'lib/pinned-python.json')
+const TEST_PYTHON_BIN = (() => {
+  if (process.env.PODCAST_PYTHON_BIN) return process.env.PODCAST_PYTHON_BIN
+  const found = spawnSync('which', ['python3'], { encoding: 'utf8' })
+  return found.status === 0 ? found.stdout.trim() : '/usr/bin/python3'
+})()
 const sha = (value) => createHash('sha256').update(value).digest('hex')
 
 // ── 真正可解碼的最小 RGBA PNG ─────────────────────────────────────────────
@@ -102,6 +109,8 @@ function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
   fs.copyFileSync(sourceTool, path.join(toolsDir, 'check-card-source-alignment.mjs'))
   fs.copyFileSync(sourceHelper, path.join(libDir, 'card-output-applicability.mjs'))
   fs.copyFileSync(sourceRoleHelper, path.join(libDir, 'card-role-projection.mjs'))
+  fs.copyFileSync(sourcePinnedPython, path.join(libDir, 'pinned-python.mjs'))
+  fs.copyFileSync(sourcePinnedPythonJson, path.join(libDir, 'pinned-python.json'))
 
   const html = Buffer.from('<!doctype html><html><body>published fixture</body></html>\n')
   const png = makeDefaultPng()
@@ -118,13 +127,13 @@ function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
   const run = (...args) => spawnSync(process.execPath, [tool, episode, ...args], {
     cwd: podcastDir,
     encoding: 'utf8',
-    env: { ...process.env, NODE_OPTIONS: '--jitless' },
+    env: { ...process.env, NODE_OPTIONS: '--jitless', PODCAST_PYTHON_BIN: TEST_PYTHON_BIN },
     timeout: 30_000,
   })
   const runEpisode = (episodeArg, ...args) => spawnSync(process.execPath, [tool, episodeArg, ...args], {
     cwd: podcastDir,
     encoding: 'utf8',
-    env: { ...process.env, NODE_OPTIONS: '--jitless' },
+    env: { ...process.env, NODE_OPTIONS: '--jitless', PODCAST_PYTHON_BIN: TEST_PYTHON_BIN },
     timeout: 30_000,
   })
   return { podcastDir, epDir, cardDir, run, runEpisode, html, png }
@@ -1808,7 +1817,12 @@ function rejectAfterDecoderChange(t, { shimPython3 }) {
   for (const name of ['ffmpeg', 'ffprobe', ...(shimPython3 ? ['python3'] : [])]) {
     fs.writeFileSync(path.join(shims, name), '#!/bin/sh\nexit 127\n', { mode: 0o755 })
   }
-  const env = { ...process.env, PATH: `${shims}:/usr/bin:/bin`, NODE_OPTIONS: '--jitless' }
+  const env = {
+    ...process.env,
+    PATH: `${shims}:/usr/bin:/bin`,
+    NODE_OPTIONS: '--jitless',
+    PODCAST_PYTHON_BIN: shimPython3 ? path.join(shims, 'python3') : '/usr/bin/python3',
+  }
   const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
   const rejected = spawnSync(process.execPath, [
     tool, 'ep52', '--record', '--scope-extend', '--reason', '測試解碼方式不同',

@@ -408,6 +408,7 @@ export function parseTpexExDailyQActions(json, priceWindow, codeSet, label = TPE
           currentField = '原股東認購股數'
           fail(`${label} ${code}:${date} 有現金增資股數 ${subShares} 但原股東認購股數為 0`)
         }
+        // 開獎的上櫃認購率以此處為準。Python 掃描另讀同一張 exDailyQ，不依賴 Node。
         subscriptionRatio = perThousandToRatio(perThousandSub, { table: label, field: '按持股比例仟股認購' }) * subShares / origShares
       }
       if (isTarget && (includeStart ? date >= priceWindow.start : date > priceWindow.start) && date <= priceWindow.end) {
@@ -474,6 +475,7 @@ export function deriveWindowsFromPinnedCalendar(lock, calendar) {
     if (!byDate.has(date)) fail(`pinned official trading calendar 缺觀察窗工作日 ${date}`)
   }
 
+  // 開獎驗算從已封存的兩市資料找前一交易日，不含觀察窗首日。
   const previousTradingSession = [...byDate.values()]
     .filter((row) => row.status === 'COMPLETE' && row.date < observation.start)
     .map((row) => row.date)
@@ -672,6 +674,7 @@ async function collectPinnedCalendar(lock, fetcher) {
     marketDays[date] = await collectMarketDay(date, fetcher)
   }
   let previous = null
+  // 開獎收集要往前查兩市行情，不含觀察窗首日。封存後再由日曆驗算。
   for (let offset = 1; offset <= CALENDAR_LOOKBACK_DAYS; offset += 1) {
     const date = addCalendarDays(observation.start, -offset)
     const weekday = parseIsoDate(date, 'previous trading session probe').getUTCDay()

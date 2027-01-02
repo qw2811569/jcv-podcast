@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readTelegramCredentials, telegramTransport } from './lib/telegram-transport.mjs'
 import { readTelegramChannelConfig, safeErrorKind } from './lib/telegram-channel-config.mjs'
+import { TLS_CHECK_FAILED, tlsCertHint } from './lib/tls-alert-hint.mjs'
 
 const THIS_FILE = fileURLToPath(import.meta.url)
 export const OPS_RESEND_MS = 60 * 60_000
@@ -35,7 +36,9 @@ function claim(dir, key, run) {
   throw Object.assign(Error('OPS_ALERT_LOCK_FAILED'), { code: r.error?.code ?? `EXIT_${r.status}` })
 }
 
-export async function sendOpsAlert({ podcastDir, title, body, dedupBody = null, env = process.env, now = new Date(), transport = null, lockRun = spawnSync, once = false }) {
+export async function sendOpsAlert({ podcastDir, title, body,
+  dedupBody = /** @type {string | null} */ (null), env = process.env, now = new Date(),
+  transport = /** @type {ReturnType<typeof telegramTransport> | null} */ (null), lockRun = spawnSync, once = false }) {
   if (env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return { action: 'disabled' }
   const notifyDir = path.join(podcastDir, 'data', 'production-notify')
   const config = readTelegramChannelConfig(podcastDir)
@@ -61,8 +64,17 @@ export async function sendOpsAlert({ podcastDir, title, body, dedupBody = null, 
     // Mainline STOP messages already identify the day, episode and reason.
     if (Number.isFinite(sinceLast) && (once || (sinceLast >= 0 && sinceLast < OPS_RESEND_MS))) return { action: 'deduped', key }
     const send = transport ?? telegramTransport({ credentials: readTelegramCredentials({ env, envFile: config.envFile }) })
+    // A broken marker list must not prevent its own alert or the original notification.
+    let hint = ''
+    if (title !== TLS_CHECK_FAILED) {
+      try { hint = tlsCertHint(`${title}\n${body}`) } catch { hint = TLS_CHECK_FAILED }
+    }
+    // Telegram joins title and body. Keep the original text for the key and log.
+    const message = hint
+      ? { title: `${hint}\n${title.replace(hint, '').trimStart()}`, body: body.replace(hint, '').trimStart() }
+      : { title, body }
     let sent
-    try { sent = await send({ title, body }) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } }
+    try { sent = await send(message) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } }
     const outcome = sent?.outcome === 'sent' ? 'sent' : 'failed'
     const error = outcome === 'failed' ? (typeof sent?.error === 'string' && SAFE_ERRORS.test(sent.error) ? sent.error : 'TRANSPORT_ERROR_UNLISTED') : null
     const record = { key: `ops-alert:${key}`, channel: 'telegram', title, outcome, error, semantics: 'transport_accepted_not_read', at: now.toISOString() }

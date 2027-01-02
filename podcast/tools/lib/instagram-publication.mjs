@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay } from './research-mainline-strategy.mjs'
+import { resolvePinnedPython } from './pinned-python.mjs'
 
 // One JS authority for accepted IG post URLs. Reject raw delimiters before parsing.
 export const IG_POST_URL = /^https:\/\/www\.instagram\.com\/(?:jiucaivoice\/)?p\/([A-Za-z0-9_-]+)\/$/u
@@ -251,7 +252,7 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDire
   // The archived receipt supplies the two human/model reads, never live publication proof.
   const temp = bundleDirectory ? path.resolve(bundleDirectory) : fs.mkdtempSync(path.join(os.tmpdir(), 'owner-ig-live-'))
   try {
-    const fetched = spawnSync('python3', [path.join(podcastDir, 'tools/public-release-context.py'),
+    const fetched = spawnSync(resolvePinnedPython({ podcastDir }), [path.join(podcastDir, 'tools/public-release-context.py'),
       bundleDirectory ? '--verify-ig-evidence' : '--fetch-ig-evidence', url, '--frozen-at', snapshot.recorded_at, '--evidence-dir', temp],
     { encoding: 'utf8', timeout: 150_000, maxBuffer: 2 * 1024 * 1024 })
     requireThat(!fetched.error && fetched.status === 0, `現抓 IG 失敗：${fetched.stderr || fetched.error?.message}`)

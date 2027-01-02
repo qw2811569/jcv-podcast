@@ -70,6 +70,7 @@ test('定時入口說明尚未收到稿；收到後不重查、不覆蓋收件�
   const f = fixture(t)
   const lines = []
   const reminder = now => runRecordingPreflightCli({ argv: [], podcastDir: f.podcastDir, now,
+    env: { PODCAST_PYTHON_BIN: process.execPath }, runTls: () => ({ status: 0, stdout: 'a.test｜通｜ok' }),
     notify: async () => assert.fail('reminder repeated the notification'), log: line => lines.push(JSON.parse(line)) })
   for (const now of beforeDue.slice(0, 3)) {
     assert.equal(await reminder(now), 0)
