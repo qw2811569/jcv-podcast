@@ -10,6 +10,7 @@ import {
   CANONICAL_RESEARCH_MAINLINE_INDEX,
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   RESEARCH_MAINLINE_SETTLEMENT_CONTRACT,
   RESEARCH_MAINLINE_STRATEGY_ID,
   isResearchMainlineTradingDay,
@@ -35,9 +36,8 @@ const policy = JSON.parse(raw('data/strategy-evaluation/research-mainline-shadow
 const index = JSON.parse(raw('data/strategy-evaluation/research-mainline-shadow-index.json'))
 const policyRef = index.active_policy_ref
 
-function issuance() {
+function issuance(selectionDate = '2026-10-02') {
   const episode = 'ep60'
-  const selectionDate = '2026-10-02'
   const refs = ['MAINLINE', 'UNIVERSE', 'CODEX_MEMO', 'CLAUDE_MEMO', 'MUTUAL_REVIEW'].map(role => ({
     role,
     path: `${episode}/${role === 'MAINLINE' ? `research-mainline-thesis-${selectionDate}.md`
@@ -56,7 +56,7 @@ function issuance() {
     sequence: 5,
     status: 'FROZEN',
     selection_date: selectionDate,
-    issued_at: '2026-10-02T20:00:00+08:00',
+    issued_at: `${selectionDate}T20:00:00+08:00`,
     evidence_as_of: selectionDate,
     policy_ref: policyRef,
     execution: {
@@ -131,7 +131,66 @@ test('共用臨時停市登記自動併入真實年度表：07/10 與 10/23 皆�
   ])), /同時被標成交易與/u)
 })
 
-test('只改 emergency-closures.json 加入假臨時停市日，所有 JS 交易日入口同步跟著變', (t) => {
+function octoberIssuance(version) {
+  const frozen = issuance('2026-10-16')
+  Object.assign(frozen.execution, { entry_date: '2026-10-19', exit_date: '2026-10-23', skipped_closed_dates: [] })
+  if (version === 'v3') return frozen
+  return {
+    ...frozen,
+    contract_version: RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
+    selection_provenance: {
+      picker_channel: '寫稿對話', picker_model: 'test', owner_approved_at: frozen.issued_at,
+      revision: 0, received_at: frozen.issued_at, issued_at_inferred: true, verifier_tool_sha256: null,
+    },
+    candidate_pool: ['下週有法說或公告', '同一條供應鏈'].map((discovery_source, i) => ({
+      stock_id: String(9998 + i), name: `測試${i}`, market: 'TWSE', discovery_source,
+      deep_dived: true, prior_week_return_pct: 0, decision_reason: '測試',
+    })),
+    calls: [{ kind: 'CASH', reason: '測試日曆' }],
+    source_refs: [
+      ...frozen.source_refs.filter(ref => ref.role === 'CALENDAR'),
+      ...['CANDIDATE_REVIEW', 'BROADCAST_SCRIPT', 'DELIVERY_RECEIPT'].map(role => ({
+        role, path: `${frozen.episode}/${role}.md`, sha256: hash(role),
+      })),
+    ],
+  }
+}
+
+for (const version of ['v3', 'v4']) {
+  const validate = frozen => validateResearchMainlineIssuance(frozen, {
+    policy, calendar, allowCrossPolicyCorrection: version === 'v4',
+  })
+  test(`${version} 10/16 發行時尚未知 10/23 停市，保留原出場日與空休市清單`, () => {
+    const frozen = octoberIssuance(version)
+    assert.equal(validate(frozen), frozen)
+    assert.ok(calendar.closed_dates.includes('2026-10-23'))
+  })
+  test(`${version} 10/16 名單也接受現行日曆的 10/22 出場並跳過 10/23`, () => {
+    const frozen = octoberIssuance(version)
+    frozen.execution.exit_date = '2026-10-22'
+    frozen.execution.skipped_closed_dates = ['2026-10-23']
+    assert.equal(validate(frozen), frozen)
+  })
+  test(`${version} 10/16 名單拒絕錯誤進出場日及混搭的休市清單`, () => {
+    const frozen = octoberIssuance(version)
+    const check = changes => validate({ ...frozen, execution: { ...frozen.execution, ...changes } })
+    assert.throws(() => check({ exit_date: '2026-10-21' }), /execution\.exit_date/u)
+    assert.throws(() => check({ entry_date: '2026-10-20' }), /execution\.entry_date/u)
+    assert.throws(() => check({ skipped_closed_dates: ['2026-10-23'] }), /execution\.skipped_closed_dates/u)
+  })
+}
+
+test('年度表也列為休市的日期，不能因發行時尚未知臨時停市就拿掉', () => {
+  const raw = JSON.stringify([...JSON.parse(calendarRaw), {
+    Name: '測試休市', Date: '1151023', Weekday: '五', Description: '休市一日',
+  }])
+  const cal = parseResearchMainlineTradingCalendar(raw)
+  const frozen = octoberIssuance('v3')
+  frozen.source_refs.find(ref => ref.role === 'CALENDAR').sha256 = hash(raw)
+  assert.throws(() => validateResearchMainlineIssuance(frozen, { policy, calendar: cal }), /出場日：2026-10-22/u)
+})
+
+function toolsWithEmergencyClosures(t, dates) {
   const tmp = fs.mkdtempSync(join(os.tmpdir(), 'emergency-closure-'))
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }))
   const tools = join(tmp, 'tools')
@@ -149,16 +208,48 @@ test('只改 emergency-closures.json 加入假臨時停市日，所有 JS 交易
   ]) {
     fs.copyFileSync(join(root, 'tools', rel), join(tools, rel))
   }
-  const fakeDate = '2026-11-18'
   const emergency = JSON.parse(readFileSync(join(root, 'tools/lib/emergency-closures.json'), 'utf8'))
-  emergency.closures[fakeDate] = {
-    last_complete_session: '2026-11-17',
-    reason: '測試假颱風',
-    announcement_url: null,
-    evidence: '測試用假臨時停市',
-    market_data_only: false,
+  for (const [date, previous] of Object.entries(dates)) {
+    emergency.closures[date] = {
+      last_complete_session: previous,
+      reason: '測試假颱風',
+      announcement_url: null,
+      evidence: '測試用假臨時停市',
+      market_data_only: false,
+    }
   }
   fs.writeFileSync(join(tools, 'lib/emergency-closures.json'), `${JSON.stringify(emergency, null, 2)}\n`)
+  return tools
+}
+
+test('週三臨時停市只改休市清單，發行時的空清單仍有效', async t => {
+  const tools = toolsWithEmergencyClosures(t, { '2026-11-18': '2026-11-17' })
+  const strategy = await import(join(tools, 'lib/research-mainline-strategy.mjs'))
+  const cal = strategy.parseResearchMainlineTradingCalendar(calendarRaw)
+  assert.ok(cal.closed_dates.includes('2026-11-18'))
+  const frozen = issuance('2026-11-13')
+  Object.assign(frozen.execution, { entry_date: '2026-11-16', exit_date: '2026-11-20', skipped_closed_dates: [] })
+  assert.equal(strategy.validateResearchMainlineIssuance(frozen, { policy, calendar: cal }), frozen)
+})
+
+test('v4 補登以台北發行日為準，保留前一天與當天的臨時停市', async t => {
+  const tools = toolsWithEmergencyClosures(t, { '2026-10-19': '2026-10-16', '2026-10-20': '2026-10-16' })
+  const strategy = await import(join(tools, 'lib/research-mainline-strategy.mjs'))
+  const cal = strategy.parseResearchMainlineTradingCalendar(calendarRaw)
+  const frozen = octoberIssuance('v4')
+  frozen.issued_at = '2026-10-19T16:30:00Z'
+  frozen.selection_provenance.received_at = frozen.issued_at
+  frozen.execution.entry_date = '2026-10-21'
+  frozen.execution.skipped_closed_dates = ['2026-10-19', '2026-10-20']
+  const validate = () => strategy.validateResearchMainlineIssuance(frozen, { policy, calendar: cal, allowCrossPolicyCorrection: true })
+  assert.equal(validate(), frozen)
+  frozen.execution.skipped_closed_dates.shift()
+  assert.throws(validate, /execution\.skipped_closed_dates/u)
+})
+
+test('只改 emergency-closures.json 加入假臨時停市日，所有 JS 交易日入口同步跟著變', (t) => {
+  const fakeDate = '2026-11-18'
+  const tools = toolsWithEmergencyClosures(t, { [fakeDate]: '2026-11-17' })
   const calPath = join(root, 'tools/fixtures/research-mainline/twse-holiday-schedule-2026.json')
   const probe = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import fs from 'node:fs'
