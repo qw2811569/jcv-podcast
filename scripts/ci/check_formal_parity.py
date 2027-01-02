@@ -28,6 +28,7 @@ PARITY_FILES = (
     "podcast/tools/lib/market-closure.mjs",
     "podcast/tools/lib/scorecard-window.mjs",
     "podcast/tools/lib/sha256.mjs",
+    "podcast/tools/lib/pinned-python.mjs",
 )
 
 

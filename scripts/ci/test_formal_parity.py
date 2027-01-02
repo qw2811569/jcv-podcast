@@ -26,6 +26,9 @@ def _git(cwd: Path, *args: str) -> str:
 
 
 class FormalParityTest(unittest.TestCase):
+    def test_shared_python_resolver_is_checked(self) -> None:
+        self.assertIn("podcast/tools/lib/pinned-python.mjs", mod.PARITY_FILES)
+
     def _make_remote_and_clone(self, base: Path, *, with_formal_branch: bool = True) -> tuple[Path, Path]:
         remote = base / "remote.git"
         seed = base / "seed"
