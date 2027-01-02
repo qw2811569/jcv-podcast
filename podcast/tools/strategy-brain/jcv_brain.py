@@ -46,8 +46,6 @@ def fm(dataset, **p):
             last = str(d.get("msg"))[:80]
         except (OSError, ValueError) as e:
             last = f"{type(e).__name__} {getattr(e, 'code', '')}"
-            if reason := getattr(e, "reason", None):
-                last += f" {type(reason).__name__}: {str(reason)[:80]}"
         time.sleep(3 * (i + 1))
     raise RuntimeError(f"FinMind {dataset} 抓不到（{last}）")
 

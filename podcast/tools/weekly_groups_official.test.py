@@ -32,8 +32,8 @@ REPO = Path(__file__).resolve().parents[2]
 OFFICIAL_SCRIPT = REPO / 'podcast/tools/weekly_groups_official.py'
 WEEKLY_GROUPS = REPO / 'podcast/tools/weekly-groups.py'
 BRAIN_SCRIPT = REPO / 'podcast/tools/strategy-brain/jcv_brain.py'
-EXPECTED_BRAIN_BYTES = 21399
-EXPECTED_BRAIN_SHA256 = '9daed0a1250be39f6803b06c94c22752a362edb627248fb885b7f4f8028bbab1'
+EXPECTED_BRAIN_BYTES = 21274
+EXPECTED_BRAIN_SHA256 = '26fc7d5c8db6918fdf1cc1dabce32c72ca9a666144cff13e2766d10898515e32'
 FAKE_TOKEN = 'FAKE_FINMIND_SECRET_TOKEN_JP126'
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
 FOLDER_MIME = 'application/vnd.google-apps.folder'
@@ -466,17 +466,6 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                 self.assertRaises(self.mod.NotReady) as missing:
             self.mod._safe_get(fetch, 'https://fixture.invalid/', '上櫃')
         self.assertIn('全市場股價還沒齊（URLError）', str(missing.exception))
-
-    def test_finmind_error_reason_is_bounded(self):
-        import urllib.error
-        brain = self.mod._brain()
-        failure = urllib.error.URLError('x' * 80 + 'private-tail')
-        with mock.patch.object(brain, 'token', return_value=FAKE_TOKEN), \
-                mock.patch.object(urllib.request, 'urlopen', side_effect=failure), \
-                mock.patch.object(brain.time, 'sleep'), self.assertRaises(RuntimeError) as err:
-            brain.fm('fixture')
-        self.assertIn('x' * 80, str(err.exception))
-        self.assertNotIn('private-tail', str(err.exception))
 
     def test_official_day_not_ready_cases(self):
         urls = make_urls()
@@ -1938,6 +1927,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                 '--day', DAY, '--now', f'{DAY}T18:45:00+08:00',
                 '--clock-step-sec', '600', '--retry-interval-sec', '0',
             ],
+            env={**os.environ, 'PODCAST_PYTHON_BIN': str(self.tmp_dir / 'offline')},
             capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(r.returncode, 1)

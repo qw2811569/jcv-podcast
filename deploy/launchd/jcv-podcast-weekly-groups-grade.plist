@@ -9,7 +9,7 @@
     <array>
         <string>/usr/bin/perl</string>
         <string>-e</string>
-        <string>alarm 5400; exec @ARGV; die "exec failed: $!\n"</string>
+        <string>alarm 5400; exec @ARGV or die "exec failed: $!\n"</string>
         <string>--</string>
         <string>/Volumes/JCV-Projects/runtime/_toolchains/python-3.14.11-ca1/bin/python3.14</string>
         <string>-I</string>

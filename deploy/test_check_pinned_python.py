@@ -56,7 +56,7 @@ class CheckPinnedPythonTest(unittest.TestCase):
         (repo / "podcast/tools/sample.py").write_text("import sys\ncmd = [sys.executable, '-I']\n", encoding="utf-8")
         (repo / "podcast/tools/sample.mjs").write_text("import fs from 'node:fs'\n", encoding="utf-8")
         for name in ("jcv-podcast-weekly-groups.plist", "jcv-podcast-weekly-groups-grade.plist"):
-            doc = {"Label": name, "ProgramArguments": ["/usr/bin/perl", "-e", 'exec @ARGV; die "exec failed: $!\\n"', "--", pinned, "-I", "x.py"]}
+            doc = {"Label": name, "ProgramArguments": ["/usr/bin/perl", "-e", 'alarm 5400; exec @ARGV or die "exec failed: $!\\n"', "--", pinned, "-I", "x.py"]}
             (repo / "deploy/launchd" / name).write_bytes(plistlib.dumps(doc))
         return repo
 
@@ -110,6 +110,35 @@ class CheckPinnedPythonTest(unittest.TestCase):
             (repo / "podcast/tools/sample.py").write_text("cmd = [\n    'python3', '-I', 'x.py'\n]\n")
             errors = mod.check_repo(repo)["violations"]
             self.assertTrue(any("BARE_PYTHON podcast/tools/sample.py:2" in v for v in errors), errors)
+
+    def test_rejects_multiline_spawn_sync(self) -> None:
+        mod = _load_checker()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fixture_repo(Path(tmp))
+            (repo / "podcast/tools/sample.mjs").write_text("spawnSync(\n    'python3', ['-I'])\n")
+            errors = mod.check_repo(repo)["violations"]
+            self.assertTrue(any("BARE_PYTHON podcast/tools/sample.mjs:2" in v for v in errors), errors)
+
+    def test_rejects_python_command_tuple(self) -> None:
+        mod = _load_checker()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fixture_repo(Path(tmp))
+            (repo / "podcast/tools/sample.py").write_text("subprocess.run(('python3', '-I', 'x.py'))\n")
+            errors = mod.check_repo(repo)["violations"]
+            self.assertTrue(any("BARE_PYTHON podcast/tools/sample.py:1" in v for v in errors), errors)
+
+    def test_rejects_unsupported_plist_exec(self) -> None:
+        mod = _load_checker()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._build_fixture_repo(Path(tmp))
+            for path in (repo / "deploy/launchd").glob("*.plist"):
+                with self.subTest(plist=path.name):
+                    doc = plistlib.loads(path.read_bytes())
+                    args = doc["ProgramArguments"]
+                    args[2] = args[2].replace(" or die", "; die")
+                    path.write_bytes(plistlib.dumps(doc))
+                    errors = mod.check_repo(repo)["violations"]
+                    self.assertTrue(any(f"PLIST_EXEC_MISMATCH deploy/launchd/{path.name}" in v for v in errors), errors)
 
     def test_rejects_homebrew_cellar_path(self) -> None:
         mod = _load_checker()

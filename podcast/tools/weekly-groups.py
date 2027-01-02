@@ -461,7 +461,7 @@ def _classify_brain_error(cmd, combined):
     if cmd == 'list' and '全市場股價還沒齊' in combined:
         return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊' + hint, retryable=True)
     if re.search(r'FinMind[^\n]*抓不到', combined):
-        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到' + hint, retryable=True)
+        return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到', retryable=True)
     return SafeError('BRAIN_FAILED' if cmd == 'list' else 'GRADE_REJECTED',
                      ('名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗') + hint)
 
@@ -596,7 +596,19 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
+def _finmind_certificate_failed():
+    try:
+        pin = _load('wg_pin', 'lib/pinned_python.py')
+        detail, _ = pin.check_pinned_python_tls(TOOLS_DIR.parents[1], 'drive-feed')
+        return any(pin.certificate_verification_failed(RuntimeError(line))
+                   for line in (detail or '').splitlines() if line.startswith('api.finmindtrade.com｜不通｜'))
+    except Exception:
+        return False  # A diagnostic failure must not suppress the original alert.
+
+
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    if code == 'WAITING_FINMIND' and _finmind_certificate_failed():
+        body = f'（CERTIFICATE_VERIFY_FAILED）{body}'
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')

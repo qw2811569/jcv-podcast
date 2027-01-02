@@ -456,7 +456,7 @@ sys.exit(main())
             self.assertEqual(verify.returncode,0,verify.stderr)
             self.assertEqual(json.loads(verify.stdout)['status'],'VERIFIED_ONLY')
             brain=pinned/'podcast/tools/strategy-brain/jcv_brain.py'
-            self.assertEqual(hashlib.sha256(brain.read_bytes()).hexdigest(),'9daed0a1250be39f6803b06c94c22752a362edb627248fb885b7f4f8028bbab1')
+            self.assertEqual(hashlib.sha256(brain.read_bytes()).hexdigest(),'26fc7d5c8db6918fdf1cc1dabce32c72ca9a666144cff13e2766d10898515e32')
             current=base/'current'; current.symlink_to(pinned)
             wgo_help=subprocess.run([sys.executable,'-I',str(current/'podcast/tools/weekly_groups_official.py'),'--help'],
                 capture_output=True,text=True)

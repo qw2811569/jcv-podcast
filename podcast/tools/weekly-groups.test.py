@@ -30,8 +30,8 @@ WEEKLY_GROUPS = REPO / 'podcast/tools/weekly-groups.py'
 BRAIN_SCRIPT = REPO / 'podcast/tools/strategy-brain/jcv_brain.py'
 LIST_PLIST = REPO / 'deploy/launchd/jcv-podcast-weekly-groups.plist'
 GRADE_PLIST = REPO / 'deploy/launchd/jcv-podcast-weekly-groups-grade.plist'
-EXPECTED_BRAIN_BYTES = 21399
-EXPECTED_BRAIN_SHA256 = '9daed0a1250be39f6803b06c94c22752a362edb627248fb885b7f4f8028bbab1'
+EXPECTED_BRAIN_BYTES = 21274
+EXPECTED_BRAIN_SHA256 = '26fc7d5c8db6918fdf1cc1dabce32c72ca9a666144cff13e2766d10898515e32'
 FAKE_TOKEN = 'FAKE_FINMIND_SECRET_TOKEN_XYZ987654321'
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
 FOLDER_MIME = 'application/vnd.google-apps.folder'
@@ -320,6 +320,12 @@ class WeeklyLaunchTest(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertRegex(result.stderr, r'^exec failed: .+\n$')
 
+    def test_scheduler_accepts_alarm_exec_format(self):
+        for path in (LIST_PLIST, GRADE_PLIST):
+            with self.subTest(path=path):
+                args = plistlib.loads(path.read_bytes())['ProgramArguments']
+                self.assertRegex(args[2], r'^alarm [0-9]+; exec @ARGV or die "[^"]+"$')
+
     def test_launchd_plists_contract(self):
         expected_prog = '/Volumes/JCV-Projects/runtime/jcv-podcast/.host-runtime/share/jcv-podcast/drive-feed/current/podcast/tools/weekly-groups.py'
         pinned_python = json.loads((REPO / 'podcast/tools/lib/pinned-python.json').read_text(encoding='utf-8'))['pinned_python']
@@ -332,7 +338,7 @@ class WeeklyLaunchTest(unittest.TestCase):
             self.assertFalse(doc['RunAtLoad'])
             self.assertEqual(doc['Umask'], 0o077)
             pa = doc['ProgramArguments']
-            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV; die "exec failed: $!\\n"', '--'])
+            self.assertEqual(pa[:4], ['/usr/bin/perl', '-e', f'alarm {alarm}; exec @ARGV or die "exec failed: $!\\n"', '--'])
             self.assertEqual(pa[4], pinned_python)
             self.assertNotEqual(pa[4], '/opt/homebrew/bin/python3')
             self.assertIn(expected_prog, pa)
@@ -1193,7 +1199,8 @@ class WeeklyGroupsTest(unittest.TestCase):
         self._write_list_pair('EP96', '2027-01-14', prev_day='2027-01-07')
         self.set_brain_mode({'fail_until': 99, 'fail_msg': 'RuntimeError: FinMind TaiwanStockPriceAdj 抓不到（TimeoutError）'})
         r_g = self.run_cli('grade', '--day', '2027-01-14', '--confirmed-last-day', '--list-day', '2027-01-07',
-                           '--now', '2027-01-14T19:15:00+08:00')
+                           '--now', '2027-01-14T19:15:00+08:00',
+                           env_override={'PODCAST_PYTHON_BIN': str(self.root / 'offline')})
         self.assertEqual(r_g.returncode, 1)
         hint_g = self.read_alerts()[-1]['body']
         self.assertIn('--day 2027-01-14', hint_g)
@@ -1390,6 +1397,9 @@ class WeeklyGroupsAlertTitleTest(unittest.TestCase):
         read = Path.read_text
         for mode, case, reason, cert in (
             ('grade', 'finmind', 'FinMind 暫時抓不到', True),
+            ('list', 'retry', 'FinMind 暫時抓不到', True),
+            ('list', 'other_host', 'FinMind 暫時抓不到', False),
+            ('grade', 'crash', 'FinMind 暫時抓不到', False),
             ('list', 'empty', '沒有大盤資料', False),
             ('list', 'tpex', '全市場股價還沒齊', True),
             ('grade', 'disconnect', 'FinMind 暫時抓不到', False),
@@ -1418,7 +1428,7 @@ case = """ + repr(case) + """
 def fetch(request, **kwargs):
     with Path(__file__).with_name('requests').open('a') as log:
         print(request.host, file=log)
-    if case == 'disconnect':
+    if case in ('disconnect', 'other_host', 'crash'):
         raise urllib.error.URLError(ConnectionResetError('private-detail'))
     if case == 'timeout':
         raise TimeoutError('private-detail')
@@ -1454,8 +1464,25 @@ const transport = telegramTransport({{
 }})
 export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2026-12-31T18:45:00+08:00') }})
 """)
+                events = []
+
                 def offline(cmd, **kwargs):
-                    self.assertTrue(str(child) in cmd or cmd[0] == wg.NODE, 'unexpected extra probe')
+                    if str(wg.TOOLS_DIR / 'check-pinned-python-tls.py') in cmd:
+                        events.append(('probe', cmd[-1]))
+                        if case == 'timeout':
+                            raise subprocess.TimeoutExpired(cmd, kwargs['timeout'])
+                        if case == 'crash':
+                            raise RuntimeError('private-detail')
+                        error = 'ConnectionResetError: private-detail'
+                        if case in ('finmind', 'retry'):
+                            error = 'SSLCertVerificationError: private-detail'
+                        output = f'api.finmindtrade.com｜不通｜{error}\n'
+                        if case == 'other_host':
+                            output += 'www.tpex.org.tw｜不通｜CERTIFICATE_VERIFY_FAILED 櫃買\n'
+                        rc = 2 if case in ('finmind', 'retry', 'other_host') else 1
+                        return subprocess.CompletedProcess(cmd, rc, output, '')
+                    self.assertTrue(str(child) in cmd or cmd[0] == wg.NODE, 'unexpected subprocess')
+                    events.append('brain' if str(child) in cmd else 'alert')
                     return real_run(cmd, **kwargs)
 
                 def read_config(path, *args, **kwargs):
@@ -1463,21 +1490,37 @@ export const sendOpsAlert = args => send({{ ...args, transport, now: new Date('2
                         raise FileNotFoundError()
                     return read(path, *args, **kwargs)
 
-                clock = wg.Clock('2026-12-31T18:45:00+08:00', 0)
+                args.retry_interval_sec = 0
+                args.clock_step_sec = 600
+                start = '18:15' if case == 'retry' else '18:45'
+                clock = wg.Clock(f'2026-12-31T{start}:00+08:00', 0)
                 command = wg.cmd_list if mode == 'list' else wg.cmd_grade
                 with patch.object(wg, 'SEND_OPS_ALERT_SCRIPT', sender), \
                         patch.object(wg._drive_cycle(), 'valid_notification_root', return_value=True), \
-                        patch.dict(os.environ, {'PODCAST_DISABLE_TELEGRAM_ALERT': '0'}), \
+                        patch.dict(os.environ, {'PODCAST_PYTHON_BIN': sys.executable}), \
+                        patch.object(wg, 'send_ops_alert', wraps=wg.send_ops_alert) as alert, \
                         patch.object(Path, 'read_text', read_config), \
                         patch.object(subprocess, 'run', side_effect=offline):
                     self.assertEqual(command(args, clock, dt.date(2026, 12, 31)), 1)
-                text = (root / 'sent.txt').read_text()
+                expected = ['brain'] * (4 if case == 'retry' else 1)
+                if case not in ('empty', 'tpex', 'missing'):
+                    expected.append(('probe', 'drive-feed'))
+                alert.assert_called_once()
+                if os.environ.get('PODCAST_DISABLE_TELEGRAM_ALERT') == '1':
+                    self.assertEqual(events, expected)
+                    self.assertFalse((root / 'sent.txt').exists())
+                    text = alert.call_args.args[1]
+                else:
+                    self.assertEqual(events, expected + ['alert'])
+                    text = (root / 'sent.txt').read_text()
+                    self.assertEqual('憑證' in text.splitlines()[0], cert)
                 hosts = (root / 'requests').read_text().splitlines()
                 self.assertIn('api.finmindtrade.com', hosts)
                 self.assertEqual('www.tpex.org.tw' in hosts, case == 'tpex')
                 self.assertIn(reason, text)
+                self.assertNotIn('www.tpex.org.tw', text)
+                self.assertNotIn('櫃買', text)
                 self.assertNotIn('private-detail', text)
-                self.assertEqual('憑證' in text.splitlines()[0], cert)
                 self.assertEqual('CERTIFICATE_VERIFY_FAILED' in text, cert)
 
     def test_certificate_failure_in_list_upload_reaches_alert(self):

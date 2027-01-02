@@ -382,6 +382,26 @@ def _setup_world(base: Path, sha1: str = "a" * 40) -> dict:
     }
 
 
+def _write_fake_tls_probe(source: Path, failure: str = "", exit_code: int = 0) -> None:
+    tools = source / "podcast/tools"
+    lib = tools / "lib"
+    lib.mkdir(parents=True, exist_ok=True)
+    for name in ("pinned_python.py", "pinned-python.json"):
+        shutil.copy2(REPO_ROOT / "podcast/tools/lib" / name, lib / name)
+    (tools / "check-pinned-python-tls.py").write_text(f"""\
+import json
+from pathlib import Path
+import sys
+
+assert sys.argv[1:] == ["drive-feed"]
+config = json.loads((Path(__file__).parent / "lib/pinned-python.json").read_text(encoding="utf-8"))
+for index, host in enumerate(config["tls_hosts"]["drive-feed"]):
+    error = {failure!r} if index == 0 else ""
+    print(host + ("｜不通｜" + error if error else "｜通｜ok"))
+sys.exit({exit_code})
+""", encoding="utf-8")
+
+
 def _write_fake_installer(bin_dir: Path, world: dict, *, extra_diff: str | None = None,
                           python_path: str | None = None, wrap_override: str | None = None,
                           record_repo_file: Path | None = None,
@@ -1678,38 +1698,25 @@ out.mkdir(parents=True, exist_ok=True)
             # _run_tls_check delegates to shared check_pinned_python_tls:
             # missing helper -> exit 1; timeout (rc 1) -> exit 75; cert/cafile (rc 2) -> exit 1; ok (rc 0) -> pass.
             tls_src = w["base"] / "src-tls"
-            tls_lib = tls_src / "podcast/tools/lib"
-            tls_script = tls_src / "podcast/tools/check-pinned-python-tls.py"
             with patch.object(feed_release, "__file__", str(tls_src / "deploy/cd/feed_release.py")):
                 with self.assertRaises(feed_release.FeedReleaseError) as ctx_miss:
                     feed_release._run_tls_check(tls_src)
                 self.assertEqual(ctx_miss.exception.code, "PINNED_PYTHON_TLS_CHECK_MISSING")
                 self.assertEqual(ctx_miss.exception.exit_code, 1)
-                tls_lib.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(REPO_ROOT / "podcast/tools/lib/pinned_python.py", tls_lib / "pinned_python.py")
-                (tls_lib / "pinned-python.json").write_text(
-                    json.dumps({
-                        "schema": "jcv-podcast-pinned-python/v1",
-                        "pinned_python": sys.executable,
-                        "env_override": "PODCAST_PYTHON_BIN",
-                    }) + "\n",
-                    encoding="utf-8",
-                )
-                tls_env = {k: v for k, v in os.environ.items() if k != "PODCAST_PYTHON_BIN"}
-                with patch.dict(os.environ, tls_env, clear=True):
-                    for mode, body, exp_rc, exp_text in (
-                        ("timeout", "print('www.twse.com.tw｜不通｜TimeoutError: timed out'); sys.exit(1)\n", feed_release.EXIT_BUSY, "www.twse.com.tw"),
-                        ("cert", "print('www.twse.com.tw｜不通｜SSLCertVerificationError: bad cert'); sys.exit(2)\n", 1, "www.twse.com.tw"),
-                        ("cafile", "print('TLS_ENV｜不通｜cafile 不在工具資料夾底下'); sys.exit(2)\n", 1, "cafile"),
+                with patch.dict(os.environ, {"PODCAST_PYTHON_BIN": sys.executable}):
+                    for error, probe_rc, expected_rc in (
+                        ("TimeoutError: timed out", 1, feed_release.EXIT_BUSY),
+                        ("SSLCertVerificationError: bad cert", 2, 1),
+                        ("cafile 不在工具資料夾底下", 2, 1),
                     ):
-                        with self.subTest(tls_mode=mode):
-                            tls_script.write_text("import sys\n" + body, encoding="utf-8")
+                        with self.subTest(error=error):
+                            _write_fake_tls_probe(tls_src, error, probe_rc)
                             with self.assertRaises(feed_release.FeedReleaseError) as ctx_fail:
                                 feed_release._run_tls_check(tls_src)
                             self.assertEqual(ctx_fail.exception.code, "PINNED_PYTHON_TLS_FAILED")
-                            self.assertEqual(ctx_fail.exception.exit_code, exp_rc)
-                            self.assertIn(exp_text, ctx_fail.exception.detail)
-                    tls_script.write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+                            self.assertEqual(ctx_fail.exception.exit_code, expected_rc)
+                            self.assertIn(error, ctx_fail.exception.detail)
+                    _write_fake_tls_probe(tls_src)
                     feed_release._run_tls_check(tls_src)
 
     def _prepare_fixture(self, tmp: str) -> tuple[dict, list[str], list[str]]:
@@ -1734,11 +1741,7 @@ out.mkdir(parents=True, exist_ok=True)
             cfg = dict(w["cfg"], installer_mode="cli")
             (w["rt"] / ".cd-host-config.json").write_text(json.dumps(cfg))
             source = Path(prepare[prepare.index("--source-dir") + 1])
-            lib = source / "podcast/tools/lib"
-            lib.mkdir(parents=True)
-            shutil.copy2(REPO_ROOT / "podcast/tools/lib/pinned_python.py", lib)
-            (lib.parent / "check-pinned-python-tls.py").write_text(
-                "import sys\nsys.exit(1 if 'drive-feed' in sys.argv[1:] else 2)\n")
+            _write_fake_tls_probe(source, "TimeoutError: timed out", 1)
             old = w["plist_path"].read_bytes()
             with patch.object(feed_release, "_build_prod_installer_cmd", side_effect=AssertionError("installer reached")) as installer:
                 self.assertEqual(feed_release.main(prepare), 75)

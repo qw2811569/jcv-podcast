@@ -1,7 +1,6 @@
 """Minimal single-source resolver for the locked formal Python executable (Python 3.9+ stdlib only)."""
 from __future__ import annotations
 
-import errno
 import json
 import os
 from pathlib import Path
@@ -228,34 +227,19 @@ def run_tls_checks(
     return probe_tls_hosts(hosts, probe, ctx, timeout, out, markers)
 
 
-def _network_failure(reason: str, markers: tuple[str, ...]) -> bool:
-    if _certificate_error_text(reason, markers):
-        return False
-    kind, _, message = reason.partition(":")
-    if kind == "OSError":
-        # TCP connect can report an unreachable network without a specific subclass.
-        return message.strip() == "no address" or message.strip().startswith(tuple(
-            f"[Errno {code}]" for code in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
-        ))
-    return kind in {
-        "TimeoutError", "timeout", "gaierror", "herror", "ConnectionError", "ConnectionRefusedError",
-        "ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError", "SSLEOFError",
-    }
-
-
 def _retryable_tls_output(stdout: str, stderr: str, hosts: list[str], markers: tuple[str, ...]) -> bool:
     # Exit 1 also covers an interpreter that never loaded the probe (e.g. missing _ssl).
-    if stderr.strip():
+    if stderr:
         return False
     network_failure = False
     for line in stdout.splitlines():
-        fields = line.split("｜", 2)
+        fields = line.split("｜")
         if len(fields) != 3 or fields[0] not in hosts:
             return False
         _, status, reason = fields
         if status == "通" and reason == "ok":
             continue
-        if status != "不通" or not _network_failure(reason, markers):
+        if status != "不通" or not reason.strip() or _certificate_error_text(reason, markers):
             return False
         network_failure = True
     return network_failure
@@ -297,7 +281,7 @@ def check_pinned_python_tls(source_dir: Path, target: str, *, timeout: float = 3
         return f"TLS 檢查啟動失敗：{exc}", False
     lines = proc.stdout.splitlines()
     bad = [line.strip() for line in lines if "｜不通｜" in line]
-    if proc.returncode == 0 and not bad and any(f"{host}｜通｜ok" in lines for host in hosts):
+    if proc.returncode == 0 and not bad and all(f"{host}｜通｜ok" in lines for host in hosts):
         return None, False
     retry = proc.returncode == 1 and _retryable_tls_output(proc.stdout, proc.stderr, hosts, markers)
     detail = "\n".join(bad or lines) + "\n" + proc.stderr

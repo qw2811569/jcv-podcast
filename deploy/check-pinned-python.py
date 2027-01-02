@@ -55,7 +55,8 @@ BARE_PY_JS_RE = re.compile(
     r"|\bpythonBin\s*=\s*['\"]python3?(?:\.\d+)?['\"]"
     r"|\bfile\s*:\s*['\"]python3?(?:\.\d+)?['\"]"
 )
-BARE_PY_ARRAY_RE = re.compile(r"\[\s*['\"]python3?(?:\.\d+)?['\"]\s*,")
+BARE_PY_SEQUENCE_RE = re.compile(r"(?:\[|(?:^|[=(,])\s*\()\s*['\"]python3?(?:\.\d+)?['\"]\s*,")
+PLIST_EXEC_RE = re.compile(r'alarm [0-9]+; exec @ARGV or die "[^"]+"')
 BARE_PY_PLIST_RE = re.compile(r"<string>\s*python3?(?:\.\d+)?\s*</string>")
 BARE_PY_SH_RE = re.compile(r"(?:^|[;&|(\s])python3?(?:\.\d+)?\s+")
 EXPECTED_VER_RE = re.compile(r"EXPECTED_PYTHON_VERSION\s*=\s*['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"]")
@@ -170,8 +171,8 @@ def _scan_text(rel: str, raw: str, pinned_path: str, violations: list[str], *,
     suffix = Path(rel).suffix
     previous = ""
     for ln, line in _active_lines(raw, suffix):
-        # An argv array may start on the previous active line.
-        array_line = "[" + line if previous.endswith("[") else line
+        # The command or its argv may start on the previous active line.
+        command_line = previous + line if previous.endswith(("[", "(")) else line
         previous = line.rstrip()
         if not allow_pinned_literal and pinned_path and pinned_path in line:
             violations.append(f"DUPLICATE_PINNED_PATH {rel}:{ln}: 鎖定路徑只能寫在 {PINNED_CONFIG_REL} 或固定 plist")
@@ -182,9 +183,9 @@ def _scan_text(rel: str, raw: str, pinned_path: str, violations: list[str], *,
             violations.append(f"HOMEBREW_PYTHON {rel}:{ln}: {line.strip()[:140]}")
         if SYSTEM_PYTHON_RE.search(line) and not allowed_system_reason.strip():
             violations.append(f"UNLISTED_SYSTEM_PYTHON {rel}:{ln}: /usr/bin/python3 未列入例外清單")
-        if suffix in (".mjs", ".js", ".cjs") and BARE_PY_JS_RE.search(line):
+        if suffix in (".mjs", ".js", ".cjs") and BARE_PY_JS_RE.search(command_line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")
-        elif suffix in (".py", ".mjs", ".js", ".cjs", ".json") and BARE_PY_ARRAY_RE.search(array_line):
+        elif suffix in (".py", ".mjs", ".js", ".cjs", ".json") and BARE_PY_SEQUENCE_RE.search(command_line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")
         elif suffix == ".plist" and BARE_PY_PLIST_RE.search(line):
             violations.append(f"BARE_PYTHON {rel}:{ln}: {line.strip()[:140]}")
@@ -248,6 +249,8 @@ def check_repo(repo_root: Path = REPO_ROOT, *, plist_dir: Path | None = None) ->
             try:
                 doc = plistlib.loads(raw.encode("utf-8"))
                 pa = doc.get("ProgramArguments", []) if isinstance(doc, dict) else []
+                if len(pa) < 3 or not PLIST_EXEC_RE.fullmatch(pa[2]):
+                    violations.append(f"PLIST_EXEC_MISMATCH {rel}: 須用 alarm N; exec @ARGV or die")
                 if pinned_path not in pa:
                     violations.append(f"PLIST_PINNED_MISMATCH {rel}: ProgramArguments 未包含 {pinned_path}")
             except Exception as exc:
