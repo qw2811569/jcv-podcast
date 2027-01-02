@@ -1,3 +1,4 @@
+import { openRuntimeFlock } from './runtime-flock.mjs'
 import { sha256, sha256File } from './sha256.mjs'
 import {
   closeSync,
@@ -627,7 +628,7 @@ export function canonicalEvaluationPaths(podcastDir) {
     sources: resolve(root, 'sources'),
     failures: resolve(root, 'failures'),
     collectors: resolve(root, 'collectors'),
-    lock: resolve(root, '.loop.lock'),
+    lock: resolve(root, '.loop.flock'),
   }
 }
 
@@ -1236,38 +1237,21 @@ export function assertCacheMatchesDiscovery(podcastDir) {
   return { paths, cache, cacheRaw: readFileSync(paths.cache, 'utf8'), discovered }
 }
 
-export function withLoopLock(paths, callback) {
+function acquireLoopLock(paths) {
   mkdirSync(paths.root, { recursive: true })
-  let fd
-  try {
-    fd = openSync(paths.lock, 'wx', 0o600)
-  } catch (error) {
-    if (error.code === 'EEXIST') fail(`strategy evaluation loop lock 已存在：${paths.lock}`)
-    throw error
-  }
-  try {
-    return callback()
-  } finally {
-    if (fd !== undefined) closeSync(fd)
-    if (existsSync(paths.lock)) unlinkSync(paths.lock)
-  }
+  const lock = openRuntimeFlock(paths.lock)
+  if ('busy' in lock) throw new EvaluationContractError(`strategy evaluation loop lock 已存在：${paths.lock}`)
+  return lock
+}
+
+export function withLoopLock(paths, callback) {
+  const lock = acquireLoopLock(paths)
+  try { return callback() } finally { lock.release() }
 }
 
 export async function withLoopLockAsync(paths, callback) {
-  mkdirSync(paths.root, { recursive: true })
-  let fd
-  try {
-    fd = openSync(paths.lock, 'wx', 0o600)
-  } catch (error) {
-    if (error.code === 'EEXIST') fail(`strategy evaluation loop lock 已存在：${paths.lock}`)
-    throw error
-  }
-  try {
-    return await callback()
-  } finally {
-    if (fd !== undefined) closeSync(fd)
-    if (existsSync(paths.lock)) unlinkSync(paths.lock)
-  }
+  const lock = acquireLoopLock(paths)
+  try { return await callback() } finally { lock.release() }
 }
 
 export function atomicCasWrite(path, value, expectedRaw) {

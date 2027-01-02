@@ -8,6 +8,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { testPythonBin } from './testlib/python-bin.mjs'
+import { openRuntimeFlock } from './lib/runtime-flock.mjs'
+import { RECEIPT_LOCK_DIRNAME } from './lib/cowork-handoff-receipt-store.mjs'
 import { rocSlash } from './lib/market-fetch.mjs'
 
 const triggerSource = path.join(import.meta.dirname, 'post-close-trigger.sh')
@@ -68,6 +70,7 @@ function setupFixtureDir(t, {
   fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'cowork-handoff-receipt-store.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'calendar-date.mjs'), path.join(toolsDir, 'lib', 'calendar-date.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(toolsDir, 'lib', 'sha256.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'runtime-flock.mjs'), path.join(toolsDir, 'lib', 'runtime-flock.mjs'))
   for (const name of ['ensure-production-episode.mjs', 'rollover-episode-registry.mjs', 'sync-published-registry.py']) {
     fs.copyFileSync(path.join(import.meta.dirname, name), path.join(toolsDir, name))
   }
@@ -257,9 +260,10 @@ const WEDNESDAY_EP53 = {
 // fake node 把每一次呼叫記進 invocations，並在交接當下把 witness 複製一份出來——
 // 「交接後 witness 沒被改寫」這種動態宣稱只能從被測程序**外面**取證，
 // 讀 shell 原始碼看不出來。
-const RAW_FIRST_FAKE_NODE = (handoffExit, checkExit) => `#!/bin/bash
+const RAW_FIRST_FAKE_NODE = (handoffExit, checkExit, extra = '') => `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 printf '%s\\n' "$*" >> invocations
+${extra}
 if [[ "$1" == *run-cowork-handoff.mjs ]]; then
   cp .tmp/post-close/latest.json witness-at-handoff.json
   exit ${handoffExit}
@@ -1070,7 +1074,33 @@ exit 0
   assert.match(merged, /rss-last-good/u)
 })
 
-test('strategy evaluation 非零只留 release witness，不擋錄音、不告警', (t) => {
+test('JP-139 策略成績失敗只通知一次，不替後續交接失敗回報 handled', t => {
+  const fixture = setupFixtureDir(t, WEDNESDAY_EP53)
+  installTestSender(fixture)
+  const run = (handoffExit) => runTrigger(fixture, RAW_FIRST_FAKE_NODE(handoffExit, 0, `
+if [[ "$1" == *strategy-evaluation-loop.mjs ]]; then exit 7; fi
+if [[ "$1" == *send-ops-alert.mjs ]]; then exec "${process.execPath}" "$@"; fi
+`), {
+    ...WEDNESDAY_EP53, env: { HOME: fixture.podcastDir, PODCAST_DISABLE_TELEGRAM_ALERT: '0' },
+  })
+  const first = run(0)
+  const body = '2026-09-09 策略成績沒算成（結束碼 7），交稿不受影響'
+  assert.equal(first.child.status, 0, first.logText())
+  assert.equal(first.witness.strategy_evaluation_exit_code, 7)
+  assert.deepEqual(first.lines('sent').map(line => JSON.parse(line).body), [body])
+  assert.equal(first.child.output[3], '')
+
+  // 重跑計算，保留同一天的通知去重紀錄。
+  fs.unlinkSync(fixture.witnessPath)
+  const next = run(9)
+  assert.equal(next.child.status, 9, next.logText())
+  assert.equal(next.lines('invocations').filter(line => line.endsWith(`--postclose-missing ${body}`)).length, 2)
+  assert.equal(next.lines('sent').length, 2)
+  assert.match(JSON.parse(next.lines('sent')[1]).body, /cowork-prepare（EXIT_9）/u)
+  assert.equal(next.child.output[3], 'handled\n')
+})
+
+test('strategy evaluation 非零且停用 Telegram 時保留 release witness，不擋錄音、不發送', (t) => {
   const fixture = makeFixture(t, `#!/bin/bash
 if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
 printf '%s\n' "$*" >> "$(dirname "$0")/invocations"
@@ -1086,6 +1116,7 @@ esac
   assert.deepEqual(fixture.alerts, [])
   const invocations = fs.readFileSync(path.join(fixture.podcastDir, 'invocations'), 'utf8')
   assert.match(invocations, /strategy-evaluation-loop\.mjs --as-of 2026-08-26/)
+  assert.doesNotMatch(invocations, /send-ops-alert/u)
 })
 
 test('release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0', (t) => {
@@ -3426,13 +3457,16 @@ fi
 
 test('JP-113：寫收據拿不到鎖時不讓外層中斷，照舊回 75、寫 log、發原通知文案', (t) => {
   const f = setupFixtureDir(t, WEDNESDAY_EP53)
-  const lockDir = path.join(f.podcastDir, '.tmp/post-close/.cowork-handoff-receipt.lock')
-  fs.mkdirSync(lockDir, { recursive: true })
+  const lockPath = path.join(f.podcastDir, '.tmp/post-close', RECEIPT_LOCK_DIRNAME)
+  fs.mkdirSync(path.dirname(lockPath), { recursive: true })
+  const lock = openRuntimeFlock(lockPath)
+  assert.ok('release' in lock)
+  t.after(lock.release)
   const r = runTrigger(f, RAW_FIRST_FAKE_NODE(0, 0), WEDNESDAY_EP53)
   assert.equal(r.child.status, 75, r.logText())
   assert.match(r.logText(), /COWORK_HANDOFF_RECEIPT_BUSY/u)
   assert.match(r.logText(), /Cowork 交接收據寫入失敗：ep53 exit=75；原錄音 witness 保留/u)
-  assert.equal(fs.existsSync(lockDir), true)
+  assert.deepEqual(openRuntimeFlock(lockPath), { busy: true })
 })
 
 test('JP-127 測試13：週三 15:01 已有休市調整卡只重驗；02-10 無交易週不收不驗且重試也跳過', (t) => {

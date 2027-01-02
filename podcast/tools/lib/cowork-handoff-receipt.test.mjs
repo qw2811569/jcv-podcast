@@ -20,6 +20,7 @@ import {
   tryAutomaticReconcile,
   writeProducerCoworkHandoffReceipt,
 } from './cowork-handoff-receipt.mjs'
+import { openRuntimeFlock } from './runtime-flock.mjs'
 import * as receiptStore from './cowork-handoff-receipt-store.mjs'
 
 const HANDOFF_TOOL = path.join(import.meta.dirname, '..', 'run-cowork-handoff.mjs')
@@ -195,8 +196,8 @@ test('當版來源一致時對帳不報漂移，producer 欄位與 raw witness �
   assert.equal(fs.readFileSync(path.join(fixture.postClose, 'latest.json'), 'utf8'), fixture.witness)
   assert.deepEqual(
     fs.readdirSync(fixture.postClose).sort(),
-    [HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
-    '不留 tmp 殘骸、不建 lock 殘骸',
+    [RECEIPT_LOCK_DIRNAME, HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
+    '不留 tmp 殘骸，保留鎖檔',
   )
 })
 
@@ -400,7 +401,7 @@ test('history object 被外力改過內容就整個放棄，不覆寫也不把�
     /history object 內容與檔名 hash 不符/u,
   )
   assert.deepEqual(fs.readFileSync(fixture.receiptPath), original, '收據原檔一 byte 未動')
-  assert.equal(fs.existsSync(path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)), false, 'lock 已釋放')
+  assertReceiptUnlocked(fixture)
 })
 
 test('history 目錄被換成指向 root 外的 symlink 就拒絕，不把 bytes 寫出去', (t) => {
@@ -420,12 +421,46 @@ test('history 目錄被換成指向 root 外的 symlink 就拒絕，不把 bytes
   assert.deepEqual(fs.readdirSync(outside), [], '一個 byte 都沒寫到 root 外面')
 })
 
+function assertReceiptUnlocked(fixture) {
+  assert.equal(receiptStore.withReceiptWriterLock(fixture.postClose, () => true), true)
+}
+
+test('JP-139 openRuntimeFlock 只有真實競爭回 busy，開檔失敗拋錯', t => {
+  const fixture = makeFixture(t)
+  const file = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
+  const lock = openRuntimeFlock(file)
+  assert.ok('release' in lock)
+  try {
+    assert.deepEqual(openRuntimeFlock(file), { busy: true })
+  } finally {
+    lock.release()
+  }
+  assertReceiptUnlocked(fixture)
+  const link = path.join(fixture.postClose, 'symlink')
+  fs.symlinkSync(file, link)
+  assert.throws(() => openRuntimeFlock(link), { code: 'ELOOP' })
+})
+
+test('JP-139 交接收據持鎖時 SIGKILL，下一輪立即寫完', t => {
+  const fixture = makeFixture(t)
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { withReceiptWriterLock } from './cowork-handoff-receipt-store.mjs'
+    withReceiptWriterLock(process.argv[1], () => process.kill(process.pid, 'SIGKILL'))
+  `, fixture.postClose], { cwd: import.meta.dirname, encoding: 'utf8' })
+  assert.equal(child.signal, 'SIGKILL', child.stderr)
+  const next = runProducer(fixture, { runId: 'AFTER-KILL' })
+  assert.equal(next.status, 0, next.stderr)
+  assert.equal(readJson(fixture.receiptPath).run_id, 'AFTER-KILL')
+})
+
 test('lock 被別人持有時只拒絕，不搶不刪、也不看 mtime', (t) => {
   const fixture = makeFixture(t)
-  const lockDir = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
-  fs.mkdirSync(lockDir)
+  const lockPath = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
+  const lock = openRuntimeFlock(lockPath)
+  assert.ok('release' in lock)
+  t.after(lock.release)
   const stale = new Date('2000-01-01T00:00:00Z')
-  fs.utimesSync(lockDir, stale, stale)
+  fs.utimesSync(lockPath, stale, stale)
   const before = fs.readFileSync(fixture.receiptPath, 'utf8')
 
   assert.throws(
@@ -435,8 +470,8 @@ test('lock 被別人持有時只拒絕，不搶不刪、也不看 mtime', (t) =>
     /另一個收據 writer 正在進行/u,
   )
   assert.equal(fs.readFileSync(fixture.receiptPath, 'utf8'), before)
-  assert.equal(fs.existsSync(lockDir), true, 'lock 原樣保留，不因為看起來很舊就接管')
-  assert.equal(Math.floor(fs.statSync(lockDir).mtimeMs / 1000), Math.floor(stale.getTime() / 1000))
+  assert.equal(fs.existsSync(lockPath), true, 'lock 原樣保留，不因為看起來很舊就接管')
+  assert.equal(Math.floor(fs.statSync(lockPath).mtimeMs / 1000), Math.floor(stale.getTime() / 1000))
 })
 
 test('對帳期間收據被別人改寫就整個放棄，不拿舊觀察蓋掉新收據', (t) => {
@@ -457,7 +492,7 @@ test('對帳期間收據被別人改寫就整個放棄，不拿舊觀察蓋掉�
   )
   assert.equal(fs.readFileSync(fixture.receiptPath, 'utf8'), intruder)
   // 在鎖內發現 sha 變了就放棄：連 history 目錄都不該被建出來（還沒進到存檔那一步）。
-  assert.deepEqual(fs.readdirSync(fixture.postClose).sort(), ['cowork-handoff-latest.json', 'latest.json'])
+  assert.deepEqual(fs.readdirSync(fixture.postClose).sort(), [RECEIPT_LOCK_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'])
 })
 
 test('自動 hook 的集數閘門與吞例外行為：早於起始集只跳過，失敗只回報', (t) => {
@@ -756,7 +791,7 @@ test('producer writer 壞情況：舊收據非 JSON、history 非陣列、symlin
   assert.equal(tamperedRes.status, 2, tamperedRes.stderr)
   assert.match(tamperedRes.stderr, /COWORK_HANDOFF_RECEIPT_REFUSED.*hash 不符/u)
   assert.deepEqual(fs.readFileSync(tampered.receiptPath), orig)
-  assert.equal(fs.existsSync(path.join(tampered.postClose, RECEIPT_LOCK_DIRNAME)), false)
+  assertReceiptUnlocked(tampered)
 
   // 5. .tmp/post-close 目錄不可寫：建鎖失敗 → exit 2 + COWORK_HANDOFF_RECEIPT_REFUSED
   if (process.getuid?.() !== 0) {
@@ -789,7 +824,7 @@ test('producer writer 壞情況：舊收據非 JSON、history 非陣列、symlin
       assert.equal(roObjRc, 1)
       assert.ok(roObjErrors.length >= 1)
       assert.deepEqual(fs.readFileSync(roObj.receiptPath), roObjOrig)
-      assert.equal(fs.existsSync(path.join(roObj.postClose, RECEIPT_LOCK_DIRNAME)), false)
+      assertReceiptUnlocked(roObj)
     } finally {
       fs.chmodSync(objDir, 0o755)
     }
@@ -798,27 +833,30 @@ test('producer writer 壞情況：舊收據非 JSON、history 非陣列、symlin
 
 test('producer writer 在鎖被持有時有界重試；等不到就 BUSY 且一個 byte 都不寫，不看 mtime 不接管', (t) => {
   const fixture = makeFixture(t)
-  const lockDir = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
-  fs.mkdirSync(lockDir)
+  const lockPath = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
+  const lock = openRuntimeFlock(lockPath)
+  assert.ok('release' in lock)
+  t.after(lock.release)
   const stale = new Date('2000-01-01T00:00:00Z')
-  fs.utimesSync(lockDir, stale, stale)
+  fs.utimesSync(lockPath, stale, stale)
   const before = fs.readFileSync(fixture.receiptPath)
 
   const busy = runProducer(fixture, { runId: 'BUSY-RUN' })
   assert.equal(busy.status, 75, busy.stderr)
   assert.match(busy.stderr, /COWORK_HANDOFF_RECEIPT_BUSY/u)
   assert.deepEqual(fs.readFileSync(fixture.receiptPath), before, '收據一 byte 未動')
-  assert.equal(fs.existsSync(lockDir), true, 'lock 原樣保留，不因為 mtime 很舊就接管')
-  assert.equal(Math.floor(fs.statSync(lockDir).mtimeMs / 1000), Math.floor(stale.getTime() / 1000))
+  assert.equal(fs.existsSync(lockPath), true, 'lock 原樣保留，不因為 mtime 很舊就接管')
+  assert.equal(Math.floor(fs.statSync(lockPath).mtimeMs / 1000), Math.floor(stale.getTime() / 1000))
   assert.equal(fs.existsSync(path.join(fixture.postClose, HISTORY_DIRNAME)), false, '沒拿到鎖就不該建 history')
 })
 
 test('producer writer 的重試是真的在等：鎖中途釋放就接手成功，不是立刻失敗', async (t) => {
   const fixture = makeFixture(t)
-  const lockDir = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
-  fs.mkdirSync(lockDir)
+  const lockPath = path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)
+  const lock = openRuntimeFlock(lockPath)
+  assert.ok('release' in lock)
   const startedAt = Date.now()
-  const timer = setTimeout(() => fs.rmdirSync(lockDir), 400)
+  const timer = setTimeout(lock.release, 400)
   t.after(() => clearTimeout(timer))
 
   const done = await new Promise((resolve) => {
@@ -833,7 +871,7 @@ test('producer writer 的重試是真的在等：鎖中途釋放就接手成功�
   assert.equal(done.code, 0, done.stderr)
   assert.ok(Date.now() - startedAt >= 350, '它真的等了鎖，不是碰巧沒撞到')
   assert.equal(readJson(fixture.receiptPath).run_id, 'WAITED-RUN')
-  assert.equal(fs.existsSync(lockDir), false)
+  assertReceiptUnlocked(fixture)
 })
 
 test('producer 下一輪不會沖掉歷史：舊那份的原始 bytes 仍逐 byte 取得回來', (t) => {
@@ -900,10 +938,10 @@ test('真跨 writer：producer 在 reconcile 的觀察期間整輪寫完，recon
   assert.equal(final.current_delivery_state, 'NOT_RECONCILED')
   // producer 自己把 v0 的原始 bytes 存起來了，所以放棄的那一輪也沒有弄丟任何版本。
   assert.deepEqual(historyObjectBytes(fixture, digestOf(v0)), v0)
-  assert.equal(fs.existsSync(path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)), false, '兩邊都把鎖放掉了')
+  assertReceiptUnlocked(fixture)
   assert.deepEqual(
     fs.readdirSync(fixture.postClose).sort(),
-    [HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
+    [RECEIPT_LOCK_DIRNAME, HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
   )
 })
 
@@ -951,10 +989,10 @@ test('真併發：producer 與 reconcile 同時開跑，新 run 永遠不會被�
     }
     // 每一個曾經存在過的版本都取得回原文。
     assert.deepEqual(historyObjectBytes(fixture, digestOf(v0)), v0)
-    // 沒有 tmp 殘骸、沒有鎖殘骸。
+    // 沒有 tmp 殘骸，保留鎖檔。
     assert.deepEqual(
       fs.readdirSync(fixture.postClose).sort(),
-      [HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
+      [RECEIPT_LOCK_DIRNAME, HISTORY_DIRNAME, 'cowork-handoff-latest.json', 'latest.json'].sort(),
       `round ${round} 留下殘骸`,
     )
     outcomes.push(reconcile.code === 0 ? 'reconciled' : 'aborted')
@@ -1028,7 +1066,7 @@ test('JP-113 R1 major 3：寫收據 rename 失敗後重跑，index.jsonl 不得�
   assert.equal(failedOnce, true)
   assert.match(firstErrors.join('\n'), /simulated EIO/u)
   assert.deepEqual(fs.readFileSync(fixture.receiptPath), v0, 'rename 失敗時原收據未動')
-  assert.equal(fs.existsSync(path.join(fixture.postClose, RECEIPT_LOCK_DIRNAME)), false, '失敗後鎖已釋放')
+  assertReceiptUnlocked(fixture)
 
   const indexAfterFirst = fs.readFileSync(indexPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
   assert.deepEqual(indexAfterFirst.map((entry) => entry.sha256), [v0Sha])
