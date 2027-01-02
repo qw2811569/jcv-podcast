@@ -128,6 +128,7 @@ def fmt_yoy(cur, prev):
     return fmt_dec((cur / prev - Decimal('1')) * Decimal('100'), 2)
 
 
+# 埋伏選股料以這裡的未取位漲跌分組。研究稿另依版本驗算，V4 先取六位。
 def weekly_price_change_and_bucket(prev_close, last_close):
     if prev_close is None or prev_close <= 0 or last_close is None or last_close <= 0:
         return NO, NO
@@ -182,6 +183,7 @@ def format_cash_dividend(cash, ex_kind=''):
     return '待公告'
 
 
+# 埋伏選股料用這裡的整張數，掃描與飆漲前籌碼研究另留小數張，才能看出零股差異。
 def shares_to_whole_lots(val):
     return int((val / Decimal('1000')).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
 
@@ -421,6 +423,7 @@ def md_date(iso):
     return '%d/%d' % (int(iso[5:7]), int(iso[8:10]))
 
 
+# 埋伏週表從週一到週五扣掉休市日。只有研究策略另認週末例外開市。
 def is_trading_day(d, closed_dates):
     return d.weekday() < 5 and d.isoformat() not in closed_dates
 
@@ -437,6 +440,7 @@ def compute_dates(air_date_str, closed_dates):
             week_days.append(cur.isoformat())
         cur += dt.timedelta(days=1)
 
+    # 埋伏週漲跌取週一之前的收盤，不含週一。含當天的查法見 market-closure。
     def prev_trading_before(day_exclusive):
         probe = day_exclusive - dt.timedelta(days=1)
         for _ in range(30):
@@ -1628,6 +1632,7 @@ def build_ambush_data(
         fl_src = twse_fl if mk == '上市' else tpex_fl
         if fl_complete:
             present = [fl_src[d][c] for d in week_days if c in fl_src[d]]
+            # 埋伏週表先加總整週股數再取整張，外資含外資自營。掃描排除，飆漲前籌碼研究分列。
             totals = [shares_to_whole_lots(sum(v[i] for v in present)) for i in range(4)] if present else [0, 0, 0, 0]
             f_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 0)
             t_daily = daily_lots(fl_src, fl_ok_days, week_days, c, 1)

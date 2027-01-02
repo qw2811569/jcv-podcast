@@ -453,6 +453,20 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
         self.assertEqual(len(raw), EXPECTED_BRAIN_BYTES)
         self.assertEqual(hashlib.sha256(raw).hexdigest(), EXPECTED_BRAIN_SHA256)
 
+    def test_safe_get_preserves_certificate_status_only(self):
+        import ssl
+        import urllib.error
+        failure = urllib.error.URLError(ssl.SSLCertVerificationError('private-detail'))
+        fetch = mock.Mock(side_effect=failure)
+        with self.assertRaises(self.mod.NotReady) as err:
+            self.mod._safe_get(fetch, 'https://fixture.invalid/', '上櫃')
+        self.assertIn('CERTIFICATE_VERIFY_FAILED', str(err.exception))
+        self.assertNotIn('private-detail', str(err.exception))
+        with mock.patch.object(Path, 'read_text', side_effect=OSError('missing')), \
+                self.assertRaises(self.mod.NotReady) as missing:
+            self.mod._safe_get(fetch, 'https://fixture.invalid/', '上櫃')
+        self.assertIn('全市場股價還沒齊（URLError）', str(missing.exception))
+
     def test_official_day_not_ready_cases(self):
         urls = make_urls()
         twse_p, twse_d, tpex_p, tpex_d = self._standard_twse_tpex(5)
@@ -1913,6 +1927,7 @@ class WeeklyGroupsOfficialTest(unittest.TestCase):
                 '--day', DAY, '--now', f'{DAY}T18:45:00+08:00',
                 '--clock-step-sec', '600', '--retry-interval-sec', '0',
             ],
+            env={**os.environ, 'PODCAST_PYTHON_BIN': str(self.tmp_dir / 'offline')},
             capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(r.returncode, 1)

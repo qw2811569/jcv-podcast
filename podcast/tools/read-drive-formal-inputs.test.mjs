@@ -4,11 +4,13 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawnSync } from 'node:child_process'
+import childProcess, { spawnSync } from 'node:child_process'
+import { syncBuiltinESMExports } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } from './read-drive-formal-inputs.mjs'
 import { buildSession, INBOX, PACKET_ID } from './prepare-drive-session.mjs'
 import { buildCardMaterials } from './lib/drive-session/card-materials.mjs'
+process.env.PODCAST_PYTHON_BIN ??= spawnSync('which', ['python3'], { encoding: 'utf8' }).stdout.trim()
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
 const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
@@ -47,9 +49,11 @@ test('JP-7 Mac collector reads and rechecks the EP78 source without starting the
       slot_type: 'fri', phase: 'research', required_inputs: [row(original, Buffer.from(JSON.stringify(value)))] })
     let qualified = true, failOnce = false, mounted = true, ownership = false, clonePin = null
     const before = fs.readFileSync(path.join(formal, original))
+    const testPython = process.env.PODCAST_PYTHON_BIN
+    assert.ok(testPython.startsWith('/'))
     const commands = []
     const run = (bin, args, opts) => {
-      assert.equal(bin, 'python3')
+      assert.equal(bin, testPython)
       assert.deepEqual(args, ['-I', '-'])
       commands.push(bin)
       const marker = '\nprint(json.dumps(mac_stage('
@@ -102,7 +106,7 @@ urllib.request.urlopen = forbidden
     assert.equal(snapshot.identity.volume_uuid_sha256, uuidSha(volumeUuid))
     assert.deepEqual(snapshot.files.find(x => x.path === original).sha256, sha(before))
     assert.deepEqual(fs.readFileSync(path.join(formal, original)), before)
-    assert.deepEqual(commands, ['python3', 'python3', 'python3'])
+    assert.deepEqual(commands, [testPython, testPython, testPython])
     assert.equal(collected.models, 0)
     assert.equal(collected.writes, 0)
     const out = path.join(dir, 'packet'), options = { macLocal: true, dataAsOf: request.air_date, formalRoot: formal }
@@ -185,7 +189,36 @@ urllib.request.urlopen = forbidden
     t.diagnostic(missingResult.status + ' · ' + missingResult.core_gaps.join('; '))
     assert.throws(() => collectFormal({ macLocal: true, target, request, run, formalRoot: formal }), /OUTPUT_EXISTS/u)
     assert.equal(fs.lstatSync(config).mode & 0o777, 0o600)
-  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('JP-137 reader rejects a missing interpreter before collection on every platform', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jp137-reader-'))
+  const saved = process.env
+  const alert = t.mock.method(childProcess, 'spawnSync', () => ({ status: 0 }))
+  syncBuiltinESMExports()
+  try {
+    const missing = path.join(dir, 'missing-python')
+    const request = { episode: 'auto', slot: 'fri', air_date: '2026-12-04', require_active: true }
+    for (const disabled of [false, true]) {
+      process.env = { ...saved, PODCAST_PYTHON_BIN: missing }
+      if (disabled) process.env.PODCAST_DISABLE_TELEGRAM_ALERT = '1'
+      else delete process.env.PODCAST_DISABLE_TELEGRAM_ALERT
+      alert.mock.resetCalls()
+      const run = () => assert.fail('must stop before launching Python')
+      assert.throws(() => collectFormal({ macLocal: true, target: path.join(dir, 'out.json'), request, run }),
+        { code: 'PINNED_PYTHON_MISSING', pythonPath: missing })
+      assert.equal(alert.mock.callCount(), disabled ? 0 : 1)
+      if (!disabled) assert.match(alert.mock.calls[0].arguments[1][0], /send-ops-alert\.mjs$/u)
+    }
+  } finally {
+    process.env = saved
+    alert.mock.restore()
+    syncBuiltinESMExports()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('JP-7 Mac CLI refuses the retired cloud route before executing an operator', { skip: process.platform !== 'darwin' }, () => {

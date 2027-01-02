@@ -36,7 +36,7 @@ logged or written to the receipt.
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, hashlib, http.client, http.server, json, os, re, secrets, stat
+import argparse, base64, hashlib, http.client, http.server, importlib.util, json, os, re, secrets, stat
 import time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path, PurePosixPath
 
@@ -129,6 +129,24 @@ def inside_repo(path):
         return True
 
 
+def _cert_verify_failed(error):
+    spec = importlib.util.spec_from_file_location('pinned_python_tls', Path(__file__).resolve().with_name('pinned_python.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        return mod.certificate_verification_failed(error)
+    except (OSError, ValueError):
+        raise Transport(f'{type(error).__name__}: TLS_CHECK_FAILED') from None
+
+
+def certificate_error_code(detail):
+    """Classify alert text without letting a broken marker list suppress the alert."""
+    try:
+        return 'CERTIFICATE_VERIFY_FAILED' if _cert_verify_failed(RuntimeError(detail)) else ''
+    except Exception:
+        return ''
+
+
 class Http:
     def __init__(self, timeout=60):
         self.timeout = timeout
@@ -146,7 +164,7 @@ class Http:
                 data = b''
             return error.code, dict(error.headers or {}), data
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as error:
-            raise Transport(type(error).__name__) from None
+            raise Transport('CERTIFICATE_VERIFY_FAILED' if _cert_verify_failed(error) else type(error).__name__) from None
 
 
 def _google_reason(raw):

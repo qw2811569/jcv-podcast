@@ -179,6 +179,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     parser.add_argument('--supplement', action='store_true', help='same-process research supplement after pack 1')
     args = parser.parse_args(argv)
+    node_env = {**os.environ, 'PODCAST_PYTHON_BIN': sys.executable}
     if args.supplement:
         if not args.previous_manifest or args.late_first or args.feed_number != 1:
             parser.error('supplement requires --previous-manifest and feed_number=1 without --late-first')
@@ -318,7 +319,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             collect_cmd += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
             c_intent = history.record('collect', 'STARTED', missing=last.get('gaps', []))
             try:
-                c_result = runner(collect_cmd, capture_output=True, timeout=timeout)
+                c_result = runner(collect_cmd, env=node_env, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired as error:
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record('collect', 'ERROR', error=collector_error(fb_snapshot, raw_error),
@@ -396,7 +397,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                                              deadline_reached=(force_deadline_reached or final or now() >= deadline))
             p_intent = history.record('prepare', 'STARTED', missing=last.get('gaps', []))
             try:
-                p_result = runner(prep_cmd, capture_output=True, timeout=30)
+                p_result = runner(prep_cmd, env=node_env, capture_output=True, timeout=30)
             except subprocess.TimeoutExpired as error:
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record('prepare', 'ERROR', error=raw_error.decode(errors='replace'),
@@ -497,7 +498,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                             continue
                         return None
                     command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
-                result = runner(command, capture_output=True, timeout=timeout)
+                result = runner(command, env=node_env, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired as error:
                 raw_error = str(error).encode() + b'\n' + (error.stdout or b'') + (error.stderr or b'')
                 history.record(phase, 'ERROR', error=collector_error(snapshot, raw_error) if index == 0 else raw_error.decode(errors='replace'),

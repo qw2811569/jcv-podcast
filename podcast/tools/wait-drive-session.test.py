@@ -1,8 +1,11 @@
+import os
 import shutil
 import sys
 sys.dont_write_bytecode = True
 import base64, contextlib, datetime, hashlib, importlib.util, io, json, subprocess, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
+os.environ.setdefault('PODCAST_PYTHON_BIN', sys.executable)
 spec = importlib.util.spec_from_file_location('wait_drive', Path(__file__).with_name('wait-drive-session.py'))
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
@@ -769,7 +772,7 @@ try {{
   process.exitCode = 1;
 }}
 """
-            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kwargs.get('timeout', 30))
+            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, env=kwargs.get('env'), timeout=kwargs.get('timeout', 30))
         if command[1].endswith('prepare-drive-session.mjs'):
             def opt(flag):
                 return command[command.index(flag) + 1] if flag in command else None
@@ -794,7 +797,7 @@ const res = buildSession({{
 console.log(JSON.stringify(res));
 if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitCode = 3;
 """
-            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, timeout=kwargs.get('timeout', 30))
+            return subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, env=kwargs.get('env'), timeout=kwargs.get('timeout', 30))
         return subprocess.run(command, **kwargs)
 
     def test_jp82_fix14_mac_local_real_brief_binding_mismatch_ships_numbers_and_supplement_stops_or_recovers(self):
@@ -806,11 +809,14 @@ if (['NOT_READY', 'STOPPED', 'NO_NEW_FILES'].includes(res.status)) process.exitC
             # Pack 1 (--mac-local): brief pin mismatch -> falls back to --without-brief and ships numbers at 15:35.
             calls = []
             def runner1(cmd, **kw):
+                self.assertEqual(kw.get('env', {}).get('PODCAST_PYTHON_BIN'), sys.executable)
                 calls.append(cmd)
                 return self._run_mac_local_real(formal, cmd, **kw)
             args1 = ['--mac-local', '--root', str(root / 'pack1'), '--method-root', str(methods),
                      '--episode', 'auto', '--air-date', '2026-11-04', '--slot', 'wed']
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(io.StringIO()), patch.dict(os.environ, {
+                'PODCAST_PYTHON_BIN': str(root / 'wrong-python'),
+            }):
                 rc1 = m.main(args1, wall_now=datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI),
                              now=lambda: 0, sleep=self.fail, runner=runner1)
             self.assertEqual(rc1, 0)

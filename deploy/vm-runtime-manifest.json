@@ -991,7 +991,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "90ba213cb3afe329a7518571352947fb43f2c02eb28b604c3617ced1659680e5"
+      "sha256": "769578aa7733f410fd6507fbd80e012edaa252cea0a20965041866a9b0cc6f53"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
@@ -1032,6 +1032,10 @@
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
       "sha256": "9cb6f64eeb6a3968120999886c25de4c92c2e98f6d1f9eb8579aadcf4edb22c9"
+    },
+    {
+      "path": "podcast/tools/lib/pinned-python.json",
+      "sha256": "cfe58b68a54b8ffa84a00e70da9ebbbbaf2c0467baaad19c84111eb54fd06ea6"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1384,6 +1388,10 @@
     {
       "path": "podcast/tools/lib/threshold-grammar.mjs",
       "sha256": "b063f9ad1421df85ead6e3baba1aa92bbdaf41d85fbcabb805b3d5f1f72e82db"
+    },
+    {
+      "path": "podcast/tools/lib/tls-alert-hint.mjs",
+      "sha256": "0b88f8ac0ed2eb5cf9b873fdb28756cb48c7731773957259e7e3d7360426c9ca"
     },
     {
       "path": "podcast/tools/lib/transcript-authority.mjs",
@@ -1739,7 +1747,7 @@
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
-      "sha256": "8a9e0f9cdcd31ee69e178394626f995acc9d394075daed1589f46e0420c741ee"
+      "sha256": "5af1a59f98bf31d1fb9a5455798af8b7be6bdc92867bcfd3fbedafa200879806"
     },
     {
       "path": "podcast/tools/serve-imap-alert.mjs",

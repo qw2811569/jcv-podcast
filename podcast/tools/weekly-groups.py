@@ -408,7 +408,7 @@ def lookup_friday_episode(registry_path, day_date):
 def manual_rerun_hint(args, base_str, *, typhoon_hint=False, prev_day=None):
     need_placeholder = typhoon_hint and not args.confirmed_last_day
     day_arg = 'YYYY-MM-DD' if need_placeholder else base_str
-    parts = ['python3', '-I', str(Path(__file__).resolve()), args.cmd, '--day', day_arg]
+    parts = [sys.executable, '-I', str(Path(__file__).resolve()), args.cmd, '--day', day_arg]
     if typhoon_hint or args.confirmed_last_day:
         parts.append('--confirmed-last-day')
     if args.cmd == 'grade':
@@ -452,16 +452,18 @@ def run_brain(brain_script, cmd_args, token, tmp_home, clock, *, timeout_sec=600
 
 
 def _classify_brain_error(cmd, combined):
+    cert = _uploader().certificate_error_code(combined)
+    hint = f'（{cert}）' if cert else ''
     if cmd == 'grade' and ('指紋對不上' in combined or '名單檔被改過' in combined):
-        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本')
+        return SafeError('GRADE_SHA_REJECTED', '名單指紋對不上，已拒絕且未寫入帳本' + hint)
     if '沒有大盤資料' in combined or (cmd == 'grade' and '大盤資料不齊' in combined):
-        return SafeError('WAITING_INDEX_DATA', '沒有大盤資料' if cmd == 'list' else '大盤資料不齊', retryable=True)
+        return SafeError('WAITING_INDEX_DATA', ('沒有大盤資料' if cmd == 'list' else '大盤資料不齊') + hint, retryable=True)
     if cmd == 'list' and '全市場股價還沒齊' in combined:
-        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊', retryable=True)
+        return SafeError('WAITING_MARKET_PRICES', '全市場股價還沒齊' + hint, retryable=True)
     if re.search(r'FinMind[^\n]*抓不到', combined):
         return SafeError('WAITING_FINMIND', 'FinMind 暫時抓不到', retryable=True)
     return SafeError('BRAIN_FAILED' if cmd == 'list' else 'GRADE_REJECTED',
-                     '名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗')
+                     ('名單程式執行失敗' if cmd == 'list' else '對答案程式執行失敗') + hint)
 
 
 def _install_pair(tmp_json, tmp_md, dest_json, dest_md):
@@ -531,9 +533,10 @@ def upload_groups_pair(json_path, md_path, groups_dir, ep, day_str, *, api_base=
             ops.append(row['operation'])
         return ops
     err_code = _redact(receipt.get('error') or 'UPLOAD_FAILED', token)
+    detail = ' '.join(filter(None, (err_code, _uploader().certificate_error_code(receipt.get('error_detail')))))
     if proc.returncode == 2 and receipt.get('write_state') == 'NOT_WRITTEN' and err_code in TRANSIENT_UPLOAD_ERRORS:
-        raise SafeError(err_code, f'Drive 暫時無法連線（{err_code}）', retryable=True)
-    raise SafeError(err_code, f'Drive 上傳停止（{err_code}）')
+        raise SafeError(err_code, f'Drive 暫時無法連線（{detail}）', retryable=True)
+    raise SafeError(err_code, f'Drive 上傳停止（{detail}）')
 
 
 def load_grades_ledger(grades_path):
@@ -593,7 +596,19 @@ def _resolve_base_day(args, run_date):
     return base_str
 
 
+def _finmind_certificate_failed():
+    try:
+        pin = _load('wg_pin', 'lib/pinned_python.py')
+        detail, _ = pin.check_pinned_python_tls(TOOLS_DIR.parents[1], 'drive-feed')
+        return any(pin.certificate_verification_failed(RuntimeError(line))
+                   for line in (detail or '').splitlines() if line.startswith('api.finmindtrade.com｜不通｜'))
+    except Exception:
+        return False  # A diagnostic failure must not suppress the original alert.
+
+
 def _emit_alert_and_log(ts, args, *, ep, day_str, attempt, code, title, body, hint='', token=''):
+    if code == 'WAITING_FINMIND' and _finmind_certificate_failed():
+        body = f'（CERTIFICATE_VERIFY_FAILED）{body}'
     res = _alert(args, title, body, hint, token)
     log_event(ts, args.cmd, ep=ep, day=day_str, attempt=attempt, result=code,
               extra=f'alert={_alert_code(res)}')
