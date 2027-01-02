@@ -1999,6 +1999,17 @@ test('empty hand-filled cache/index cannot hide an independently discovered sett
   )
 })
 
+test('JP-139 策略成績持鎖時 SIGKILL，下一輪立即完成計算', async t => {
+  const { podcastDir } = makeLegacyFixture(t)
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { canonicalEvaluationPaths, withLoopLockAsync } from './lib/strategy-evaluation-loop.mjs'
+    await withLoopLockAsync(canonicalEvaluationPaths(process.argv[1]), () => process.kill(process.pid, 'SIGKILL'))
+  `, podcastDir], { cwd: import.meta.dirname, encoding: 'utf8' })
+  assert.equal(child.signal, 'SIGKILL', child.stderr)
+  await runAutomaticEvaluationLoop({ podcastDir, asOfDate: '2026-08-16' })
+  assert.ok(existsSync(canonicalEvaluationPaths(podcastDir).report))
+})
+
 test('two automatic writers share one canonical lock; only one may mutate', async (t) => {
   const fixture = makeLegacyFixture(t)
   const results = await Promise.allSettled([

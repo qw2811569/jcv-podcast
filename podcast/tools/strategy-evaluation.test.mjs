@@ -14,6 +14,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { openRuntimeFlock } from './lib/runtime-flock.mjs'
 
 import {
   EXPERIMENT_ID,
@@ -599,9 +600,11 @@ test('duplicate settle rejects and leaves append-only ledger bytes unchanged', (
   assert.deepEqual(readFileSync(fx.ledgerPath), before)
 })
 
-test('exclusive lock refuses a racing writer and leaves no partial ledger', () => {
+test('exclusive lock refuses a racing writer and leaves no partial ledger', t => {
   const fx = fixture()
-  writeFileSync(`${fx.ledgerPath}.lock`, 'held\n')
+  const lock = openRuntimeFlock(`${fx.ledgerPath}.flock`)
+  assert.ok('release' in lock)
+  t.after(lock.release)
   const raced = run(SETTLE, settleArgs(fx))
   assert.equal(raced.status, 1)
   assert.match(raced.stderr, /ledger lock 已存在/)

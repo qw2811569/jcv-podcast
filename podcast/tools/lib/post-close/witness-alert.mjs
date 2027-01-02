@@ -219,6 +219,12 @@ export async function missingAlert(ctx, phase, kind, extraStockIds = '') {
   }
   ctx.missingBody = body
   logLine(ctx, `POSTCLOSE_MISSING ${body}`)
+  const result = await sendPostcloseAlert(ctx, body, baseBody)
+  if (result === 'notified' || result === 'deduped') acknowledgeAlert(ctx)
+}
+
+/** @param {PostCloseContext} ctx @param {string} body @param {string} [baseBody] */
+export async function sendPostcloseAlert(ctx, body, baseBody = body) {
   if (ctx.env.PODCAST_DISABLE_TELEGRAM_ALERT === '1') return
   const alertArgs = ['tools/send-ops-alert.mjs', '--postclose-missing', body]
   if (body !== baseBody) alertArgs.push('--dedup-body', baseBody)
@@ -230,7 +236,7 @@ export async function missingAlert(ctx, phase, kind, extraStockIds = '') {
   if (res.stderr) logLine(ctx, res.stderr.replace(/\n$/u, ''))
   const result = res.stdout.replace(/\n$/u, '')
   logLine(ctx, `POSTCLOSE_NOTIFICATION ${result}`)
-  if (result === 'notified' || result === 'deduped') acknowledgeAlert(ctx)
+  return result
 }
 
 export function retryActionMessage(env = process.env) {

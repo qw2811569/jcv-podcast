@@ -2,6 +2,7 @@
 // 鎖、content-addressed 歷史存檔、symlink/regular-file 檢查與 producer writer。
 // reconcile（cowork-handoff-receipt.mjs）與 post-close/handoff.mjs 共用本檔。
 
+import { openRuntimeFlock } from './runtime-flock.mjs'
 import { sha256 } from './sha256.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 export const HANDOFF_RECEIPT_RELATIVE = '.tmp/post-close/cowork-handoff-latest.json'
 export const RAW_WITNESS_RELATIVE = '.tmp/post-close/latest.json'
-export const RECEIPT_LOCK_DIRNAME = '.cowork-handoff-receipt.lock'
+export const RECEIPT_LOCK_DIRNAME = '.cowork-handoff-receipt.flock'
 export const HISTORY_DIRNAME = 'cowork-handoff-history'
 export const HISTORY_OBJECTS_DIRNAME = 'objects'
 export const HISTORY_INDEX_BASENAME = 'index.jsonl'
@@ -90,27 +91,21 @@ export function readRegularFile(root, target, label) {
 
 /** @template T @param {string} directory @param {() => T} action @param {{ attempts: number, sleepMs: number, onBusy: (lockDir: string) => never, onLockError: (error: unknown, lockDir: string) => never }} opts @returns {T} */
 function withReceiptLockCore(directory, action, { attempts, sleepMs, onBusy, onLockError }) {
-  const lockDir = path.join(directory, RECEIPT_LOCK_DIRNAME)
+  const lockPath = path.join(directory, RECEIPT_LOCK_DIRNAME)
   const maxAttempts = Math.max(1, attempts)
-  let acquired = false
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let lock
     try {
-      fs.mkdirSync(lockDir, { recursive: false })
-      acquired = true
-      break
+      lock = openRuntimeFlock(lockPath)
     } catch (error) {
-      if (errCode(error) === 'EEXIST') {
-        if (attempt === maxAttempts - 1) break
-        if (sleepMs > 0) Atomics.wait(SLEEP_BUFFER, 0, 0, sleepMs)
-        continue
-      }
-      onLockError(error, lockDir)
+      return onLockError(error, lockPath)
     }
+    if ('release' in lock) {
+      try { return action() } finally { lock.release() }
+    }
+    if (attempt < maxAttempts - 1 && sleepMs > 0) Atomics.wait(SLEEP_BUFFER, 0, 0, sleepMs)
   }
-  if (!acquired) onBusy(lockDir)
-  try { return action() } finally {
-    try { fs.rmdirSync(lockDir) } catch { /* best effort：留著只會擋下一次，不會弄髒收據 */ }
-  }
+  return onBusy(lockPath)
 }
 
 /** @template T @param {string} directory @param {() => T} action @returns {T} */

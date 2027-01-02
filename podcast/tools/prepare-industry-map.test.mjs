@@ -5,7 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { prepareIndustryMap, dateLabel, sshReader } from './prepare-industry-map.mjs'
+import { withIndustryMapLock, prepareIndustryMap, dateLabel, sshReader } from './prepare-industry-map.mjs'
 import { loadIndustryMapPolicy, parseIndustryMapPolicy } from './lib/industry-map-policy.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -199,14 +199,25 @@ test('expected judgment and rubric hashes are verified', t => {
   assert.equal(prepareIndustryMap({ ...env.options, expectedRubricSha256: 'c'.repeat(64) }).plan.reason, 'schema-invalid')
 })
 
+test('JP-139 產業地圖持鎖時 SIGKILL，下一輪立即完成匯入', t => {
+  const env = setup(t)
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { withIndustryMapLock } from './prepare-industry-map.mjs'
+    withIndustryMapLock(process.argv[1], () => process.kill(process.pid, 'SIGKILL'))
+  `, env.podcastDir], { cwd: import.meta.dirname, encoding: 'utf8' })
+  assert.equal(child.signal, 'SIGKILL', child.stderr)
+  assert.equal(prepareIndustryMap(env.options).plan.action, 'cache-only')
+})
+
 test('cache corrupt, lock contention and symlink escape fail closed', t => {
   const env = setup(t)
   prepareIndustryMap(env.options)
   const version = path.join(env.podcastDir, 'data/industry-map/versions', `${sha(env.raw)}.json`)
   fs.writeFileSync(version, 'corrupt')
   assert.throws(() => prepareIndustryMap(env.options), /IMAP_CACHE_CORRUPT/u)
-  fs.mkdirSync(path.join(env.podcastDir, 'data/industry-map/.import-lock'))
-  assert.throws(() => prepareIndustryMap(env.options), /IMAP_IMPORT_LOCKED/u)
+  withIndustryMapLock(env.podcastDir, () => {
+    assert.throws(() => prepareIndustryMap(env.options), /IMAP_IMPORT_LOCKED/u)
+  })
   const second = setup(t)
   fs.mkdirSync(path.join(second.podcastDir, 'data'))
   fs.symlinkSync(env.root, path.join(second.podcastDir, 'data/industry-map'))

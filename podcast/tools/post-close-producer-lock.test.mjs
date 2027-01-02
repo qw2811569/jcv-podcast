@@ -37,6 +37,7 @@ function fixture(t) {
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'emergency-closures.json'), path.join(tools, 'lib', 'emergency-closures.json'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'scorecard-window.mjs'), path.join(tools, 'lib', 'scorecard-window.mjs'))
   fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'sha256.mjs'), path.join(tools, 'lib', 'sha256.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'runtime-flock.mjs'), path.join(tools, 'lib', 'runtime-flock.mjs'))
   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({
     active_episode: 'ep53',
     episodes: { ep53: { episode: 53, air_date: '2026-09-09', slot_type: 'wed', status: 'in_production' } },

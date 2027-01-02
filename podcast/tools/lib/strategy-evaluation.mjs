@@ -1,3 +1,4 @@
+import { openRuntimeFlock } from './runtime-flock.mjs'
 import { sha256 as sha256Text } from './sha256.mjs'
 import {
   closeSync,
@@ -1531,15 +1532,10 @@ export function readLedger(ledgerPath) {
 }
 
 function writeAtomicLocked(path, raw, { expectedRaw } = {}) {
-  const lockPath = `${path}.lock`
+  const lockPath = `${path}.flock`
   const tempPath = `${path}.tmp-${process.pid}`
-  let lockFd
-  try {
-    lockFd = openSync(lockPath, 'wx', 0o600)
-  } catch (error) {
-    if (error.code === 'EEXIST') fail(`ledger lock 已存在：${lockPath}`)
-    throw error
-  }
+  const lock = openRuntimeFlock(lockPath)
+  if ('busy' in lock) throw new EvaluationContractError(`ledger lock 已存在：${lockPath}`)
   try {
     const currentRaw = existsSync(path) ? readFileSync(path, 'utf8') : null
     if (currentRaw !== expectedRaw) fail('ledger 在取得 lock 後與讀取版本不同；拒絕併發覆寫，請重跑')
@@ -1552,9 +1548,11 @@ function writeAtomicLocked(path, raw, { expectedRaw } = {}) {
     fsyncSync(parentFd)
     closeSync(parentFd)
   } finally {
-    if (existsSync(tempPath)) unlinkSync(tempPath)
-    if (lockFd !== undefined) closeSync(lockFd)
-    if (existsSync(lockPath)) unlinkSync(lockPath)
+    try {
+      if (existsSync(tempPath)) unlinkSync(tempPath)
+    } finally {
+      lock.release()
+    }
   }
 }
 

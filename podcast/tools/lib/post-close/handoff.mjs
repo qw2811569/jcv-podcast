@@ -11,7 +11,7 @@ import {
   runCommand,
 } from './runtime.mjs'
 import { runOrBlock } from './retry-collect.mjs'
-import { blockRun, emitAlert, missingAlert, writeWitness } from './witness-alert.mjs'
+import { blockRun, emitAlert, missingAlert, sendPostcloseAlert, writeWitness } from './witness-alert.mjs'
 import { wednesdayIntakeAndRaw } from './wednesday-raw.mjs'
 import { writeProducerCoworkHandoffReceipt } from '../cowork-handoff-receipt-store.mjs'
 
@@ -176,6 +176,20 @@ export async function partialResearchHandoff(ctx, skipCode) {
 }
 
 /** @param {PostCloseContext} ctx */
+async function evaluateStrategy(ctx) {
+  const evalRes = await runCommand(
+    ctx.targetNodeBin,
+    ['tools/strategy-evaluation-loop.mjs', '--as-of', ctx.today],
+    { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
+  )
+  ctx.evaluationRc = evalRes.rc
+  if (ctx.evaluationRc !== 0) {
+    // Only a later handoff failure may acknowledge the round's alert.
+    await sendPostcloseAlert(ctx, `${ctx.today} 策略成績沒算成（結束碼 ${ctx.evaluationRc}），交稿不受影響`)
+  }
+}
+
+/** @param {PostCloseContext} ctx */
 export async function rawFirstHandoff(ctx) {
   const epNum = parseEpisodeNumber(ctx.activeEpisode)
   if (ctx.dow !== 5) {
@@ -243,12 +257,7 @@ export async function rawFirstHandoff(ctx) {
     await blockRun(ctx, 'recording-producer', ctx.recordingRc, `run-slot recording lane 未完成（exit ${ctx.recordingRc}）；release/evaluation 未執行`)
   }
 
-  const evalRes = await runCommand(
-    ctx.targetNodeBin,
-    ['tools/strategy-evaluation-loop.mjs', '--as-of', ctx.today],
-    { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
-  )
-  ctx.evaluationRc = evalRes.rc
+  await evaluateStrategy(ctx)
   ctx.releaseRc = -1
 
   writeWitness(ctx, {
@@ -302,12 +311,7 @@ export async function legacyReleaseFirstHandoff(ctx) {
     logLine(ctx, `${logStamp(new Date(), ctx.env)} release actual 已跳過：dry-run exit=${relDryRes.rc} sentinel=${ctx.releaseRc}`)
   }
 
-  const evalRes = await runCommand(
-    ctx.targetNodeBin,
-    ['tools/strategy-evaluation-loop.mjs', '--as-of', ctx.today],
-    { ctx, cwd: ctx.podcastDir, env: ctx.env, logPath: ctx.logPath },
-  )
-  ctx.evaluationRc = evalRes.rc
+  await evaluateStrategy(ctx)
 
   logLine(ctx, `${logStamp(new Date(), ctx.env)} post-close trigger 結束 exit=0`)
   if (relDryRes.rc !== 0 || (ctx.releaseRc !== 0 && ctx.releaseRc !== 3) || ctx.evaluationRc !== 0) {

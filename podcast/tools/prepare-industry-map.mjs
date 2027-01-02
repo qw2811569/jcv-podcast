@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
+import { openRuntimeFlock } from './lib/runtime-flock.mjs'
 import { planImport } from './lib/industry-map-import-plan.mjs'
 import { loadIndustryMapPolicy } from './lib/industry-map-policy.mjs'
 import { createProducerReader, isProducerReader } from './lib/imap-producer-reader.mjs'
@@ -190,9 +191,9 @@ export function withIndustryMapLock(podcastDir, action) {
   const root = fs.realpathSync(podcastDir)
   const cache = contained(root, 'data/industry-map')
   fs.mkdirSync(cache, { recursive: true, mode: 0o700 })
-  const lock = contained(root, 'data/industry-map/.import-lock')
-  try { fs.mkdirSync(lock, { mode: 0o700 }) } catch { throw new Error('IMAP_IMPORT_LOCKED') }
-  try { return action(root) } finally { fs.rmdirSync(lock) }
+  const lock = openRuntimeFlock(contained(root, 'data/industry-map/.import.flock'))
+  if ('busy' in lock) throw new Error('IMAP_IMPORT_LOCKED')
+  try { return action(root) } finally { lock.release() }
 }
 
 export function protectEpisode(root, episode, mode) {
